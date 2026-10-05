@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { searchSchema } from "@/validations/property";
 import { searchPublicProperties } from "@/services/property.service";
 import { listMapMarkers } from "@/services/map.service";
-import { PropertyMapBrowser } from "@/components/property/property-map-browser";
+import { PropertyMapBrowser } from "@/components/property/property-map-browser-lazy";
 import { toPersianDigits } from "@/lib/format";
 import { SORT_OPTIONS, labelOf } from "@/config/catalog";
 

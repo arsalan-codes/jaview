@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MapView } from "@/components/property/map-view";
+import { MapView } from "@/components/property/map-view-lazy";
 import { getAgentById, getAgentProperties } from "@/services/agent.service";
 import { toPersianDigits, formatNumber } from "@/lib/format";
 import { Verified, Star, MessageCircle, Phone, MapPin } from "lucide-react";

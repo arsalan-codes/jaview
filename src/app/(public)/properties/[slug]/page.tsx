@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ContactAgentCard } from "@/components/property/contact-agent-card";
 import { PropertyGallery } from "@/components/property/property-gallery";
-import { MapView } from "@/components/property/map-view";
+import { MapView } from "@/components/property/map-view-lazy";
 import { PropertyCard } from "@/components/property/property-card";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Badge } from "@/components/ui/badge";
