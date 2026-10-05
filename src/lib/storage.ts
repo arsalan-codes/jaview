@@ -1,0 +1,192 @@
+import { mkdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+
+import { logger } from "@/lib/logger";
+
+/**
+ * Storage abstraction (spec §File Storage).
+ *
+ * - LocalStorageAdapter: dev default — writes normalized WebP
+ *   files under public/uploads and serves them through Next.js.
+ * - S3StorageAdapter: production — works with AWS S3 and
+ *   Cloudflare R2 (S3-compatible) via @aws-sdk/client-s3.
+ *
+ * Selected with STORAGE_DRIVER=local|s3.
+ */
+
+export interface StoredFile {
+  key: string;
+  url: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+}
+
+export interface StorageAdapter {
+  store(
+    buffer: Buffer,
+    meta: { originalName: string; contentType: string },
+  ): Promise<StoredFile>;
+  delete(key: string): Promise<void>;
+}
+
+function fileExtension(contentType: string, originalName: string): string {
+  const byMime: Record<string, string> = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+  };
+  const mime = byMime[contentType];
+  if (mime) return mime;
+  const ext = originalName.split(".").pop()?.toLowerCase();
+  return ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp"
+    ? `.${ext}`
+    : ".webp";
+}
+
+// ---------------------------------------------------------------------------
+// Local
+// ---------------------------------------------------------------------------
+
+export class LocalStorageAdapter implements StorageAdapter {
+  constructor(
+    private readonly uploadDir: string,
+    private readonly baseUrl: string,
+  ) {}
+
+  async store(
+    buffer: Buffer,
+    meta: { originalName: string; contentType: string },
+  ): Promise<StoredFile> {
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const key = `${stamp}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}${fileExtension(meta.contentType, meta.originalName)}`;
+
+    const absolute = join(this.uploadDir, key);
+    mkdirSync(join(absolute, ".."), { recursive: true });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(absolute, buffer);
+
+    return {
+      key,
+      url: `${this.baseUrl}/uploads/${key}`,
+      size: buffer.length,
+      width: null,
+      height: null,
+    };
+  }
+
+  async delete(key: string): Promise<void> {
+    try {
+      rmSync(join(this.uploadDir, key), { force: true });
+    } catch (error) {
+      logger.warn("Local file delete failed", {
+        key,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// S3 / Cloudflare R2
+// ---------------------------------------------------------------------------
+
+export class S3StorageAdapter implements StorageAdapter {
+  private readonly client: S3Client;
+
+  constructor(
+    private readonly bucket: string,
+    private readonly region: string,
+    private readonly endpoint: string | undefined,
+    private readonly baseUrl: string | undefined,
+    credentials: { accessKeyId: string; secretAccessKey: string },
+  ) {
+    this.client = new S3Client({
+      region,
+      endpoint,
+      credentials,
+      forcePathStyle: endpoint !== undefined,
+    });
+  }
+
+  async store(
+    buffer: Buffer,
+    meta: { originalName: string; contentType: string },
+  ): Promise<StoredFile> {
+    const key = `${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}${fileExtension(meta.contentType, meta.originalName)}`;
+
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: meta.contentType,
+        ACL: "public-read",
+      }),
+    );
+
+    const url = this.baseUrl
+      ? `${this.baseUrl.replace(/\/$/, "")}/${key}`
+      : `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}`;
+
+    return { key, url, size: buffer.length, width: null, height: null };
+  }
+
+  async delete(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Factory
+// ---------------------------------------------------------------------------
+
+let cached: StorageAdapter | null = null;
+
+export function getStorage(): StorageAdapter {
+  if (cached) return cached;
+
+  const driver = process.env.STORAGE_DRIVER ?? "local";
+
+  if (driver === "s3" || driver === "r2") {
+    const {
+      STORAGE_ENDPOINT,
+      STORAGE_BUCKET,
+      STORAGE_REGION = "auto",
+      STORAGE_ACCESS_KEY,
+      STORAGE_SECRET_KEY,
+      STORAGE_PUBLIC_URL,
+    } = process.env;
+
+    if (!STORAGE_BUCKET || !STORAGE_ACCESS_KEY || !STORAGE_SECRET_KEY) {
+      throw new Error(
+        "S3 storage requires STORAGE_BUCKET, STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY.",
+      );
+    }
+
+    cached = new S3StorageAdapter(
+      STORAGE_BUCKET,
+      STORAGE_REGION,
+      STORAGE_ENDPOINT || undefined,
+      STORAGE_PUBLIC_URL || undefined,
+      {
+        accessKeyId: STORAGE_ACCESS_KEY,
+        secretAccessKey: STORAGE_SECRET_KEY,
+      },
+    );
+    return cached;
+  }
+
+  const uploadDir = process.env.STORAGE_UPLOAD_DIR
+    ? join(/*turbopackIgnore: true*/ process.cwd(), process.env.STORAGE_UPLOAD_DIR)
+    : join(process.cwd(), "public", "uploads");
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+
+  cached = new LocalStorageAdapter(uploadDir, baseUrl);
+  return cached;
+}

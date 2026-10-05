@@ -1,0 +1,150 @@
+import type { PropertyStatus, PropertyType, Role, TransactionType } from "@/generated/prisma/enums";
+
+/**
+ * Catalog of domain values with Persian labels (client-safe).
+ *
+ * This module is the single source of truth for enum labels everywhere —
+ * adding a new language later means translating this file, nothing else.
+ */
+
+export type Option<T extends string = string> = {
+  value: T;
+  label: string;
+};
+
+export const TRANSACTION_TYPES: Option<TransactionType>[] = [
+  { value: "SALE", label: "فروش" },
+  { value: "RENT", label: "اجاره" },
+  { value: "MORTGAGE", label: "رهن" },
+];
+
+export const PROPERTY_TYPES: Option<PropertyType>[] = [
+  { value: "APARTMENT", label: "آپارتمان" },
+  { value: "VILLA", label: "ویلا" },
+  { value: "HOUSE", label: "خانه" },
+  { value: "OFFICE", label: "دفتر" },
+  { value: "SHOP", label: "مغازه" },
+  { value: "LAND", label: "زمین" },
+  { value: "COMMERCIAL", label: "تجاری" },
+];
+
+export const PROPERTY_STATUSES: Option<PropertyStatus>[] = [
+  { value: "DRAFT", label: "پیش‌نویس" },
+  { value: "PENDING", label: "در انتظار تأیید" },
+  { value: "PUBLISHED", label: "منتشر شده" },
+  { value: "REJECTED", label: "رد شده" },
+  { value: "ARCHIVED", label: "بایگانی" },
+  { value: "SOLD", label: "فروخته شده" },
+  { value: "RENTED", label: "اجاره داده شده" },
+];
+
+export const ROLES: Option<Role>[] = [
+  { value: "ADMIN", label: "مدیر" },
+  { value: "AGENT", label: "مشاور" },
+  { value: "USER", label: "کاربر" },
+];
+
+export const USER_STATUSES = [
+  { value: "ACTIVE", label: "فعال" },
+  { value: "PENDING", label: "در انتظار" },
+  { value: "DISABLED", label: "غیرفعال" },
+] as const;
+
+export const SORT_OPTIONS = [
+  { value: "newest", label: "جدیدترین" },
+  { value: "cheapest", label: "ارزان‌ترین" },
+  { value: "mostExpensive", label: "گران‌ترین" },
+  { value: "largestArea", label: "بیشترین متراژ" },
+  { value: "smallestArea", label: "کمترین متراژ" },
+  { value: "mostViewed", label: "پربازدیدترین" },
+] as const;
+
+export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
+
+export const AREA_OPTIONS = [
+  { value: "0-50", label: "تا ۵۰ متر" },
+  { value: "50-100", label: "۵۰ تا ۱۰۰ متر" },
+  { value: "100-150", label: "۱۰۰ تا ۱۵۰ متر" },
+  { value: "150-200", label: "۱۵۰ تا ۲۰۰ متر" },
+  { value: "200-300", label: "۲۰۰ تا ۳۰۰ متر" },
+  { value: "300-500", label: "۳۰۰ تا ۵۰۰ متر" },
+  { value: "500-0", label: "بیش از ۵۰۰ متر" },
+];
+
+/** Price buckets in Tomans used by the quick filters. */
+export const PRICE_OPTIONS = [
+  { value: "0-1000000000", label: "تا ۱ میلیارد تومان" },
+  { value: "1000000000-3000000000", label: "۱ تا ۳ میلیارد تومان" },
+  { value: "3000000000-7000000000", label: "۳ تا ۷ میلیارد تومان" },
+  { value: "7000000000-15000000000", label: "۷ تا ۱۵ میلیارد تومان" },
+  { value: "15000000000-0", label: "بیش از ۱۵ میلیارد تومان" },
+];
+
+export const ROOM_OPTIONS = [
+  { value: "0", label: "بدون اتاق" },
+  { value: "1", label: "۱ خواب" },
+  { value: "2", label: "۲ خواب" },
+  { value: "3", label: "۳ خواب" },
+  { value: "4", label: "۴ خواب" },
+  { value: "5", label: "۵ خواب و بیشتر" },
+] as const;
+
+export function labelOf<T extends string>(
+  options: readonly Option<T>[],
+  value: string | null | undefined,
+): string {
+  if (!value) return "—";
+  return options.find((option) => option.value === value)?.label ?? value;
+}
+
+export function optionLabelOf(
+  options: readonly { value: string; label: string }[],
+  value: string | null | undefined,
+): string {
+  if (!value) return "—";
+  return options.find((option) => option.value === value)?.label ?? value;
+}
+
+/** Transaction badge tone for cards. */
+export function transactionBadgeClass(value: TransactionType | string): string {
+  switch (value) {
+    case "SALE":
+      return "bg-success text-white";
+    case "RENT":
+      return "bg-accent-600 text-white";
+    case "MORTGAGE":
+      return "bg-primary-600 text-white";
+    default:
+      return "bg-primary-600 text-white";
+  }
+}
+
+/** Persian label for a property status. */
+export function statusLabel(value: PropertyStatus | string): string {
+  return (
+    PROPERTY_STATUSES.find((option) => option.value === value)?.label ??
+    value
+  );
+}
+
+/** Badge classes for a property status. */
+export function statusClass(value: PropertyStatus | string): string {
+  switch (value) {
+    case "DRAFT":
+      return "bg-primary-100 text-primary-700";
+    case "PENDING":
+      return "bg-warning-soft text-warning";
+    case "PUBLISHED":
+      return "bg-success-soft text-success";
+    case "REJECTED":
+      return "bg-danger-soft text-danger";
+    case "ARCHIVED":
+      return "bg-primary-50 text-muted";
+    case "SOLD":
+      return "bg-accent-100 text-accent-700";
+    case "RENTED":
+      return "bg-accent-100 text-accent-700";
+    default:
+      return "bg-primary-100 text-primary-700";
+  }
+}

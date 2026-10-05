@@ -1,0 +1,440 @@
+import { forbidden, validationError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import { prisma } from "@/lib/prisma";
+import { toPropertyCard } from "@/lib/dto";
+import { AuthUser } from "@/lib/rbac";
+
+/**
+ * Admin domain service — every operation here requires ADMIN role,
+ * enforced at the route layer and re-checked here (defense in depth).
+ */
+
+function requireAdmin(user: AuthUser) {
+  if (user.role !== "ADMIN") {
+    throw forbidden("فقط مدیر سیستم به این بخش دسترسی دارد.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Users
+// ---------------------------------------------------------------------------
+
+export async function listUsersAdmin(
+  user: AuthUser,
+  input: {
+    search?: string;
+    role?: string;
+    status?: string;
+    page: number;
+    limit: number;
+  },
+) {
+  requireAdmin(user);
+
+  const where: Record<string, unknown> = {};
+  if (input.search) {
+    where.OR = [
+      { name: { contains: input.search, mode: "insensitive" } },
+      { email: { contains: input.search, mode: "insensitive" } },
+      { phone: { contains: input.search, mode: "insensitive" } },
+    ];
+  }
+  if (input.role) where.role = input.role;
+  if (input.status) where.status = input.status;
+
+  const [items, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        status: true,
+        avatarUrl: true,
+        createdAt: true,
+        lastLoginAt: true,
+        _count: {
+          select: {
+            properties: true,
+          },
+        },
+        agentProfile: { select: { id: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: (input.page - 1) * input.limit,
+      take: input.limit,
+    }),
+    prisma.user.count({ where }),
+  ]);
+
+  return {
+    items: items.map((row) => ({
+      ...row,
+      listingCount: row._count.properties,
+      isAgent: Boolean(row.agentProfile),
+    })),
+    total,
+    page: input.page,
+    limit: input.limit,
+    totalPages: Math.ceil(total / input.limit),
+  };
+}
+
+export async function changeUserRole(
+  user: AuthUser,
+  targetId: string,
+  role: "ADMIN" | "AGENT" | "USER",
+) {
+  requireAdmin(user);
+  if (targetId === user.id) {
+    throw validationError("نقش خودتان را نمی‌توانید تغییر دهید.");
+  }
+
+  const target = await prisma.user.findUniqueOrThrow({
+    where: { id: targetId },
+  });
+
+  const updated = await prisma.user.update({
+    where: { id: targetId },
+    data: { role },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      action: "CHANGE_ROLE",
+      actorId: user.id,
+      targetType: "USER",
+      targetId,
+      metadata: { from: target.role, to: role },
+    },
+  });
+
+  logger.info("User role changed", { targetId, role, by: user.id });
+  return updated;
+}
+
+export async function setUserStatus(
+  user: AuthUser,
+  targetId: string,
+  status: "ACTIVE" | "PENDING" | "DISABLED",
+) {
+  requireAdmin(user);
+  if (targetId === user.id) {
+    throw validationError("وضعیت خودتان را نمی‌توانید تغییر دهید.");
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: targetId },
+    data: {
+      status,
+      ...(status === "DISABLED" ? { sessions: { deleteMany: {} } } : {}),
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      action: status === "DISABLED" ? "DISABLE_USER" : "ENABLE_USER",
+      actorId: user.id,
+      targetType: "USER",
+      targetId,
+    },
+  });
+
+  logger.info("User status changed", { targetId, status, by: user.id });
+  return updated;
+}
+
+export async function deleteUser(user: AuthUser, targetId: string) {
+  requireAdmin(user);
+  if (targetId === user.id) {
+    throw validationError("خودتان را نمی‌توانید حذف کنید.");
+  }
+
+  await prisma.user.delete({ where: { id: targetId } });
+
+  await prisma.activityLog.create({
+    data: {
+      action: "DELETE_USER",
+      actorId: user.id,
+      targetType: "USER",
+      targetId,
+    },
+  });
+
+  logger.info("User deleted", { targetId, by: user.id });
+}
+
+// ---------------------------------------------------------------------------
+// Properties moderation
+// ---------------------------------------------------------------------------
+
+export async function listPropertiesAdmin(
+  user: AuthUser,
+  input: {
+    search?: string;
+    status?: string;
+    transactionType?: string;
+    propertyType?: string;
+    page: number;
+    limit: number;
+  },
+) {
+  requireAdmin(user);
+
+  const where: Record<string, unknown> = {};
+  if (input.search) {
+    where.OR = [
+      { title: { contains: input.search, mode: "insensitive" } },
+      { slug: { contains: input.search, mode: "insensitive" } },
+      { address: { contains: input.search, mode: "insensitive" } },
+    ];
+  }
+  if (input.status) where.status = input.status;
+  if (input.transactionType) where.transactionType = input.transactionType;
+  if (input.propertyType) where.propertyType = input.propertyType;
+
+  const [items, total] = await Promise.all([
+    prisma.property.findMany({
+      where,
+      include: {
+        images: {
+          where: { isPrimary: true },
+          select: { url: true, alt: true },
+          take: 1,
+        },
+        city: { select: { name: true, slug: true } },
+        district: { select: { name: true, slug: true } },
+        agent: {
+          select: {
+            officeName: true,
+            user: { select: { name: true, avatarUrl: true } },
+          },
+        },
+        createdBy: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: (input.page - 1) * input.limit,
+      take: input.limit,
+    }),
+    prisma.property.count({ where }),
+  ]);
+
+  return {
+    items: items.map((row) => ({
+      ...toPropertyCard(row),
+      status: row.status,
+      createdBy: row.createdBy,
+    })),
+    total,
+    page: input.page,
+    limit: input.limit,
+    totalPages: Math.ceil(total / input.limit),
+  };
+}
+
+export async function moderateProperty(
+  user: AuthUser,
+  propertyId: string,
+  action: "APPROVE" | "REJECT" | "ARCHIVE" | "DELETE" | "PUBLISH",
+  rejectReason?: string,
+) {
+  requireAdmin(user);
+
+  const property = await prisma.property.findUniqueOrThrow({
+    where: { id: propertyId },
+    select: { id: true, slug: true, createdById: true },
+  });
+
+  if (action === "DELETE") {
+    await prisma.property.delete({ where: { id: propertyId } });
+    await logModeration(user, property, "DELETE_PROPERTY");
+    logger.info("Property deleted by admin", { propertyId, by: user.id });
+    return { success: true };
+  }
+
+  const status =
+    action === "APPROVE" || action === "PUBLISH"
+      ? "PUBLISHED"
+      : action === "REJECT"
+        ? "REJECTED"
+        : "ARCHIVED";
+
+  const updated = await prisma.property.update({
+    where: { id: propertyId },
+    data: {
+      status,
+      ...(status === "PUBLISHED" ? { publishedAt: new Date() } : {}),
+    },
+  });
+
+  if (action === "REJECT" && rejectReason) {
+    await prisma.propertyFeature.create({
+      data: {
+        propertyId,
+        key: "rejectReason",
+        value: rejectReason.slice(0, 500),
+      },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: property.createdById,
+        type: "PROPERTY_REJECTED",
+        title: "آگهی شما رد شد",
+        body: rejectReason.slice(0, 500),
+        link: `/properties/${property.slug}`,
+      },
+    });
+  }
+
+  if (action === "APPROVE" || action === "PUBLISH") {
+    await prisma.notification.create({
+      data: {
+        userId: property.createdById,
+        type: "PROPERTY_APPROVED",
+        title: "آگهی شما تأیید شد",
+        body: "آگهی شما بررسی و منتشر شد.",
+        link: `/properties/${property.slug}`,
+      },
+    });
+  }
+
+  await logModeration(user, property, action === "REJECT" ? "REJECT_PROPERTY" : "APPROVE_PROPERTY");
+
+  logger.info("Property moderated", { propertyId, action, by: user.id });
+  return updated;
+}
+
+async function logModeration(
+  user: AuthUser,
+  property: { id: string; slug: string },
+  action: string,
+) {
+  await prisma.activityLog.create({
+    data: {
+      // The activity enum is typed — cast for the generic moderation actions.
+      action: action as Parameters<
+        typeof prisma.activityLog.create
+      >[0]["data"]["action"],
+      actorId: user.id,
+      targetType: "PROPERTY",
+      targetId: property.id,
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Categories & regions management
+// ---------------------------------------------------------------------------
+
+export async function listCategoriesAdmin(user: AuthUser) {
+  requireAdmin(user);
+  return prisma.category.findMany({ orderBy: { sortOrder: "asc" } });
+}
+
+export async function upsertCategory(
+  user: AuthUser,
+  input: {
+    slug: string;
+    name: string;
+    description?: string;
+    icon?: string;
+    href?: string;
+    color?: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  },
+) {
+  requireAdmin(user);
+  const category = await prisma.category.upsert({
+    where: { slug: input.slug },
+    update: { ...input, slug: input.slug },
+    create: input,
+  });
+  logger.info("Category upserted", { slug: input.slug, by: user.id });
+  return category;
+}
+
+export async function deleteCategory(user: AuthUser, slug: string) {
+  requireAdmin(user);
+  await prisma.category.delete({ where: { slug } });
+  logger.info("Category deleted", { slug, by: user.id });
+}
+
+export async function listRegionsAdmin(user: AuthUser) {
+  requireAdmin(user);
+  const [provinces, cities, districts, neighborhoods] = await Promise.all([
+    prisma.province.findMany({ orderBy: { name: "asc" } }),
+    prisma.city.findMany({ orderBy: { name: "asc" } }),
+    prisma.district.findMany({ orderBy: { name: "asc" } }),
+    prisma.neighborhood.findMany({ orderBy: { name: "asc" } }),
+  ]);
+  return { provinces, cities, districts, neighborhoods };
+}
+
+// ---------------------------------------------------------------------------
+// Activity log & settings
+// ---------------------------------------------------------------------------
+
+export async function listActivityLogs(
+  user: AuthUser,
+  input: { page: number; limit: number; action?: string },
+) {
+  requireAdmin(user);
+  const where: Record<string, unknown> = {};
+  if (input.action) where.action = input.action;
+
+  const [items, total] = await Promise.all([
+    prisma.activityLog.findMany({
+      where,
+      include: { actor: { select: { name: true, email: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: (input.page - 1) * input.limit,
+      take: input.limit,
+    }),
+    prisma.activityLog.count({ where }),
+  ]);
+
+  return {
+    items,
+    total,
+    page: input.page,
+    limit: input.limit,
+    totalPages: Math.ceil(total / input.limit),
+  };
+}
+
+export async function getSettings(user: AuthUser) {
+  requireAdmin(user);
+  const settings = await prisma.systemSetting.findMany();
+  return Object.fromEntries(settings.map((s) => [s.key, s.value]));
+}
+
+export async function updateSettings(
+  user: AuthUser,
+  input: Record<string, string>,
+) {
+  requireAdmin(user);
+  await prisma.$transaction(
+    Object.entries(input).map(([key, value]) =>
+      prisma.systemSetting.upsert({
+        where: { key },
+        update: { value },
+        create: { key, value },
+      }),
+    ),
+  );
+
+  await prisma.activityLog.create({
+    data: {
+      action: "UPDATE_SETTINGS",
+      actorId: user.id,
+      targetType: "SYSTEM",
+    },
+  });
+
+  logger.info("Settings updated", { by: user.id, keys: Object.keys(input) });
+  return { success: true };
+}

@@ -1,0 +1,123 @@
+import { toJalaali } from "jalaali-js";
+
+/**
+ * Persian-aware formatting helpers.
+ *
+ * All user-facing numbers/dates in the app go through these functions so the
+ * output is consistent (Persian digits, Jalali dates, 3-digit grouping).
+ */
+
+const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+
+export function toPersianDigits(value: string | number): string {
+  return String(value).replace(/[0-9]/g, (d) => PERSIAN_DIGITS[Number(d)]);
+}
+
+export function toEnglishDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+
+/** Group an integer string by 3 digits: "12500000000" -> "12,500,000,000" */
+function groupDigits(plain: string): string {
+  return plain.replace(/\B(?=(\d{3})+(?!\d))/g, "،");
+}
+
+/** Format a money amount (Rials or Tomans, as string/number) with Persian digits. */
+export function formatPrice(
+  amount: string | number | null | undefined,
+  options?: { currency?: boolean },
+): string {
+  const { currency = true } = options ?? {};
+  if (amount === null || amount === undefined || amount === "") return "—";
+  const numeric = typeof amount === "number" ? amount : Number(amount);
+  if (!Number.isFinite(numeric)) return "—";
+  const plain = Math.round(numeric).toString();
+  const grouped = groupDigits(plain);
+  const withPersian = toPersianDigits(grouped);
+  return currency ? `${withPersian} تومان` : withPersian;
+}
+
+/** Format a plain number with Persian digits: 350 -> "۳۵۰" */
+export function formatNumber(
+  value: number | string | null | undefined,
+  options?: { grouping?: boolean },
+): string {
+  const { grouping = false } = options ?? {};
+  if (value === null || value === undefined || value === "") return "—";
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric)) return "—";
+  const plain = Math.round(numeric).toString();
+  return toPersianDigits(grouping ? groupDigits(plain) : plain);
+}
+
+/** "۳۵۰ متر" */
+export function formatArea(area: number | null | undefined): string {
+  if (area === null || area === undefined) return "—";
+  const rounded = Math.round(area * 10) / 10;
+  if (Number.isInteger(rounded)) return `${toPersianDigits(rounded)} متر`;
+  return `${toPersianDigits(rounded.toString().replace(".", "٫"))} متر`;
+}
+
+const JALALI_MONTHS = [
+  "فروردین",
+  "اردیبهشت",
+  "خرداد",
+  "تیر",
+  "مرداد",
+  "شهریور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دی",
+  "بهمن",
+  "اسفند",
+];
+
+/** "۱۲ مهر ۱۴۰۴" */
+export function formatJalaliDate(
+  date: Date | string | null | undefined,
+): string {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "—";
+  const { jy, jm, jd } = toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`;
+}
+
+/** "۱۴۰۴/۰۷/۱۲" */
+export function formatJalaliShort(
+  date: Date | string | null | undefined,
+): string {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "—";
+  const { jy, jm, jd } = toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const mm = String(jm).padStart(2, "0");
+  const dd = String(jd).padStart(2, "0");
+  return toPersianDigits(`${jy}/${mm}/${dd}`);
+}
+
+/** "۳ روز پیش" / "چند لحظه پیش" */
+export function formatRelativeTime(
+  date: Date | string | null | undefined,
+): string {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "—";
+
+  const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (seconds < 60) return "چند لحظه پیش";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${toPersianDigits(minutes)} دقیقه پیش`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${toPersianDigits(hours)} ساعت پیش`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 31) return `${toPersianDigits(days)} روز پیش`;
+
+  return formatJalaliDate(d);
+}

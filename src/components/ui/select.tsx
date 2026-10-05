@@ -1,0 +1,79 @@
+"use client";
+
+import * as React from "react";
+import * as SelectPrimitive from "radix-ui/select";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+function Select({
+  value,
+  onValueChange,
+  options,
+  placeholder,
+  className,
+  disabled,
+  name,
+}: {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  placeholder?: string;
+  className?: string;
+  disabled?: boolean;
+  name?: string;
+}) {
+  return (
+    <SelectPrimitive.Root
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      name={name}
+    >
+      <SelectPrimitive.Trigger
+        className={cn(
+          "flex h-10 w-full items-center justify-between rounded-input border border-border-soft bg-surface px-3 text-sm text-foreground hover:border-primary-200 focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
+        aria-label={placeholder}
+      >
+        <SelectPrimitive.Value placeholder={placeholder} />
+        <SelectPrimitive.Icon asChild>
+          <ChevronDown className="size-4 opacity-50" aria-hidden="true" />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+      <SelectPrimitive.Portal>
+        <SelectPrimitive.Content
+          className="relative z-50 min-w-[8rem] overflow-hidden rounded-input border border-border-soft bg-surface shadow-pop"
+          position="popper"
+          sideOffset={4}
+        >
+          <SelectPrimitive.ScrollUpButton className="flex items-center justify-center py-1">
+            <ChevronUp className="size-4" aria-hidden="true" />
+          </SelectPrimitive.ScrollUpButton>
+          <SelectPrimitive.Viewport className="p-1">
+            {options.map((option) => (
+              <SelectPrimitive.Item
+                key={option.value}
+                value={option.value}
+                className="relative flex h-9 w-full cursor-pointer items-center rounded-md px-2 pl-8 text-sm outline-none focus:bg-primary-50 focus:text-primary-700 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+              >
+                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <span className="absolute left-2 flex size-4 items-center justify-center">
+                  <SelectPrimitive.ItemIndicator>
+                    <Check className="size-4" aria-hidden="true" />
+                  </SelectPrimitive.ItemIndicator>
+                </span>
+              </SelectPrimitive.Item>
+            ))}
+          </SelectPrimitive.Viewport>
+          <SelectPrimitive.ScrollDownButton className="flex items-center justify-center py-1">
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </SelectPrimitive.ScrollDownButton>
+        </SelectPrimitive.Content>
+      </SelectPrimitive.Portal>
+    </SelectPrimitive.Root>
+  );
+}
+
+export { Select };
