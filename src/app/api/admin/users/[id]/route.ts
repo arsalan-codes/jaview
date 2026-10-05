@@ -1,0 +1,45 @@
+import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { requireRole } from "@/lib/auth";
+import {
+  changeUserRole,
+  deleteUser,
+  setUserStatus,
+} from "@/services/admin.service";
+import { z } from "zod";
+
+export const POST = apiHandler(
+  async (
+    request: Request,
+    ctx: { params: Promise<{ id: string }> },
+  ) => {
+    const user = await requireRole("ADMIN");
+    const { id } = await ctx.params;
+    const body = await parseBody(
+      request,
+      z.object({
+        action: z.enum(["role", "status"]),
+        role: z.enum(["ADMIN", "AGENT", "USER"]).optional(),
+        status: z.enum(["ACTIVE", "PENDING", "DISABLED"]).optional(),
+      }),
+    );
+
+    if (body.action === "role" && body.role) {
+      const updated = await changeUserRole(user, id, body.role);
+      return jsonOk({ user: updated });
+    }
+    if (body.action === "status" && body.status) {
+      const updated = await setUserStatus(user, id, body.status);
+      return jsonOk({ user: updated });
+    }
+    return jsonOk({ error: "عملیات نامعتبر است." }, 400);
+  },
+);
+
+export const DELETE = apiHandler(
+  async (_request: Request, ctx: { params: Promise<{ id: string }> }) => {
+    const user = await requireRole("ADMIN");
+    const { id } = await ctx.params;
+    await deleteUser(user, id);
+    return jsonOk({ success: true });
+  },
+);
