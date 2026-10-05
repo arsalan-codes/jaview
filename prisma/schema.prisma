@@ -1,0 +1,508 @@
+// ============================================================================
+// AmlakPlus — املاک پلاس
+// Prisma 7 schema (PostgreSQL)
+//
+// Design notes:
+//  - Money fields use Decimal(20,0) so values survive JSON serialization as
+//    strings (e.g. "12500000000") instead of BigInt, which Next.js cannot
+//    serialize. All DTOs therefore expose money as `string`.
+//  - `area` is a Float because Iranian listings commonly use half-square-metre
+//    values (72.5 m²).
+//  - Booleans on Property mirror the core amenity flags required for fast
+//    filtering/indexing; the full amenity list lives in PropertyAmenity.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  AGENT
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING
+  DISABLED
+}
+
+enum TransactionType {
+  SALE
+  RENT
+  MORTGAGE
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  HOUSE
+  OFFICE
+  SHOP
+  LAND
+  COMMERCIAL
+}
+
+enum PropertyStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+  SOLD
+  RENTED
+}
+
+enum NotificationType {
+  PROPERTY_APPROVED
+  PROPERTY_REJECTED
+  PROPERTY_PUBLISHED
+  NEW_MESSAGE
+  FAVORITE_UPDATE
+  SYSTEM
+}
+
+enum ActivityAction {
+  LOGIN
+  LOGOUT
+  REGISTER
+  CREATE_PROPERTY
+  UPDATE_PROPERTY
+  DELETE_PROPERTY
+  APPROVE_PROPERTY
+  REJECT_PROPERTY
+  PUBLISH_PROPERTY
+  ARCHIVE_PROPERTY
+  CHANGE_ROLE
+  DISABLE_USER
+  ENABLE_USER
+  DELETE_USER
+  UPDATE_SETTINGS
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+}
+
+// ---------------------------------------------------------------------------
+// Identity & access
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  phone         String?    @unique
+  passwordHash  String
+  role          Role       @default(USER)
+  status        UserStatus @default(ACTIVE)
+  avatarUrl     String?
+  bio           String?
+  phoneVerified Boolean    @default(false)
+  emailVerified Boolean    @default(false)
+  lastLoginAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  agentProfile  AgentProfile?
+  sessions      Session[]
+  properties    Property[]                @relation("PropertyCreator")
+  favorites     Favorite[]
+  views         PropertyView[]
+  sentMessages  Message[]                 @relation("MessageSender")
+  participants  ConversationParticipant[]
+  notifications Notification[]
+  activityLogs  ActivityLog[]
+  resetTokens   PasswordResetToken[]
+
+  @@index([role, status])
+  @@index([createdAt])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AgentProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  officeName    String?
+  officeAddress String?
+  licenseNumber String?
+  bio           String?
+  whatsapp      String?
+  website       String?
+  rating        Decimal  @default(0) @db.Decimal(3, 2)
+  reviewCount   Int      @default(0)
+  totalSales    Int      @default(0)
+  isVerified    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  properties Property[]
+
+  @@index([isVerified])
+}
+
+// ---------------------------------------------------------------------------
+// Regions: Country → Province → City → District → Neighborhood
+// ---------------------------------------------------------------------------
+
+model Province {
+  id         String     @id @default(cuid())
+  name       String
+  slug       String     @unique
+  isPopular  Boolean    @default(false)
+  cities     City[]
+  properties Property[]
+
+  @@index([slug])
+}
+
+model City {
+  id         String     @id @default(cuid())
+  name       String
+  slug       String
+  provinceId String
+  province   Province   @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  isPopular  Boolean    @default(false)
+  imageUrl   String?
+  districts  District[]
+  properties Property[]
+
+  @@unique([provinceId, slug])
+  @@index([slug])
+  @@index([isPopular])
+}
+
+model District {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String
+  cityId        String
+  city          City           @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  isPopular     Boolean        @default(false)
+  neighborhoods Neighborhood[]
+  properties    Property[]
+
+  @@unique([cityId, slug])
+  @@index([slug])
+}
+
+model Neighborhood {
+  id         String     @id @default(cuid())
+  name       String
+  slug       String
+  districtId String
+  district   District   @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  properties Property[]
+
+  @@unique([districtId, slug])
+  @@index([slug])
+}
+
+// ---------------------------------------------------------------------------
+// Taxonomy
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?
+  href        String?
+  color       String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Amenity {
+  id        String            @id @default(cuid())
+  name      String
+  slug      String            @unique
+  icon      String?
+  group     String            @default("general")
+  sortOrder Int               @default(0)
+  isActive  Boolean           @default(true)
+  items     PropertyAmenity[]
+
+  @@index([group, isActive])
+}
+
+// ---------------------------------------------------------------------------
+// Property domain
+// ---------------------------------------------------------------------------
+
+model Property {
+  id          String @id @default(cuid())
+  slug        String @unique
+  title       String
+  description String
+
+  transactionType TransactionType
+  propertyType    PropertyType
+  status          PropertyStatus  @default(DRAFT)
+  featured        Boolean         @default(false)
+
+  // Money — stored in Iranian Rials as strings via Decimal.
+  price   Decimal  @db.Decimal(20, 0)
+  rent    Decimal? @db.Decimal(20, 0)
+  deposit Decimal? @db.Decimal(20, 0)
+
+  area        Float
+  bedrooms    Int   @default(0)
+  bathrooms   Int   @default(0)
+  parking     Int   @default(0)
+  floor       Int?
+  totalFloors Int?
+  yearBuilt   Int?
+
+  // Core amenity flags (fast filters / indexable)
+  hasElevator Boolean @default(false)
+  hasStorage  Boolean @default(false)
+  hasBalcony  Boolean @default(false)
+  hasPool     Boolean @default(false)
+  isFurnished Boolean @default(false)
+
+  provinceId     String
+  cityId         String
+  districtId     String?
+  neighborhoodId String?
+  province       Province      @relation(fields: [provinceId], references: [id], onDelete: Restrict)
+  city           City          @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  district       District?     @relation(fields: [districtId], references: [id], onDelete: SetNull)
+  neighborhood   Neighborhood? @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+
+  latitude  Float?
+  longitude Float?
+  address   String?
+
+  agentId         String?
+  agent           AgentProfile? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  createdById     String
+  createdBy       User          @relation("PropertyCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  updatedById     String?
+
+  images        PropertyImage[]
+  amenities     PropertyAmenity[]
+  features      PropertyFeature[]
+  favorites     Favorite[]
+  viewsEntries  PropertyView[]
+  conversations Conversation[]
+
+  viewCount Int @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+  expiresAt   DateTime?
+
+  // Search-heavy composite indexes
+  @@index([status, createdAt(sort: Desc)])
+  @@index([status, transactionType, price])
+  @@index([status, propertyType])
+  @@index([status, cityId, districtId])
+  @@index([cityId])
+  @@index([districtId])
+  @@index([provinceId])
+  @@index([price])
+  @@index([area])
+  @@index([createdAt(sort: Desc)])
+  @@index([agentId])
+  @@index([createdById])
+  @@index([featured, status])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  url        String
+  key        String?
+  alt        String?
+  width      Int?
+  height     Int?
+  size       Int?
+  sortOrder  Int      @default(0)
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId, sortOrder])
+}
+
+model PropertyAmenity {
+  propertyId String
+  amenityId  String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  sortOrder  Int      @default(0)
+
+  @@id([propertyId, amenityId])
+  @@index([amenityId])
+}
+
+/// Free-form extra attributes (e.g. جنس کف, نوع برق).
+model PropertyFeature {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  key        String
+  value      String
+
+  @@index([propertyId])
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+  @@index([propertyId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model PropertyView {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  viewerId   String?
+  viewer     User?    @relation(fields: [viewerId], references: [id], onDelete: SetNull)
+  viewerIp   String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId, createdAt(sort: Desc)])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Messaging (schema now, UI in a later phase)
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id            String                    @id @default(cuid())
+  propertyId    String?
+  property      Property?                 @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  subject       String?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  lastMessageAt DateTime?
+  participants  ConversationParticipant[]
+  messages      Message[]
+
+  @@index([lastMessageAt(sort: Desc)])
+  @@index([propertyId])
+}
+
+model ConversationParticipant {
+  conversationId String
+  userId         String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  joinedAt       DateTime     @default(now())
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  conversationId String
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  status         MessageStatus @default(SENT)
+  createdAt      DateTime      @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications, audit & settings
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model ActivityLog {
+  id         String         @id @default(cuid())
+  action     ActivityAction
+  actorId    String?
+  actor      User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime       @default(now())
+
+  @@index([action, createdAt(sort: Desc)])
+  @@index([actorId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  label       String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
