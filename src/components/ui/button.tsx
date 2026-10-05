@@ -7,17 +7,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,border-color,transform] duration-[var(--motion-duration-fast)] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2",
   {
     variants: {
       variant: {
-        default: "bg-accent-600 text-white hover:bg-accent-700",
-        primary: "bg-primary-700 text-white hover:bg-primary-800",
-        secondary:
-          "bg-primary-container text-primary hover:bg-primary-container border border-primary-container",
-        outline:
-          "border border-border-soft bg-surface text-foreground hover:bg-primary-container/60",
-        ghost: "text-foreground hover:bg-primary-container/60",
+        default: "bg-accent-600 text-white hover:bg-accent-700 active:bg-accent-800",
+        primary: "bg-primary-700 text-white hover:bg-primary-800 active:bg-primary-900",
+        tonal: "bg-primary-container text-on-primary-container hover:bg-primary-container/85",
+        secondary: "bg-secondary-container text-on-secondary-container hover:bg-secondary-container/85",
+        outline: "border border-outline-variant bg-surface text-foreground hover:bg-surface-container-low",
+        ghost: "text-foreground hover:bg-surface-container-low",
         destructive: "bg-danger text-white hover:bg-danger/90",
         link: "text-secondary underline-offset-4 hover:underline",
       },

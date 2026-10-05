@@ -26,7 +26,7 @@ function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] rounded-card border border-border-soft bg-surface p-6 shadow-pop focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
+            "fixed left-1/2 top-1/2 z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] rounded-lg border border-border-soft bg-surface p-6 shadow-pop focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
             "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
             className,
           )}
@@ -40,7 +40,7 @@ function Dialog({
           )}
           {children}
           <DialogPrimitive.Close
-            className="absolute left-4 top-4 rounded-lg p-1 text-muted hover:bg-primary-container"
+            className="absolute left-4 top-4 rounded-md p-1 text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
             aria-label="بستن"
           >
             <X className="size-4" aria-hidden="true" />

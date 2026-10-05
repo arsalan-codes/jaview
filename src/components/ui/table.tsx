@@ -47,7 +47,7 @@ function TableRow({
   return (
     <tr
       className={cn(
-        "border-b border-border-soft transition-colors hover:bg-primary-container/50 data-[state=selected]:bg-primary-container",
+        "border-b border-border-soft transition-colors hover:bg-surface-container-low data-[state=selected]:bg-primary-container",
         className,
       )}
       {...props}
@@ -62,7 +62,7 @@ function TableHead({
   return (
     <th
       className={cn(
-        "h-11 px-3 text-start align-middle text-xs font-bold text-muted [&:has([role=checkbox])]:pe-0",
+        "h-11 px-3 text-start align-middle text-xs font-bold text-muted bg-surface-container-low [&:has([role=checkbox])]:pe-0",
         className,
       )}
       {...props}

@@ -26,7 +26,7 @@ function EmptyState({
       )}
       {...props}
     >
-      <Icon className="size-10 text-muted/50" aria-hidden="true" />
+      <Icon className="size-10 text-muted/60" aria-hidden="true" />
       <div>
         <p className="text-sm font-bold text-foreground">{title}</p>
         <p className="mt-1 text-xs text-muted">{description}</p>

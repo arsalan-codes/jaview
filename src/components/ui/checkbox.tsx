@@ -12,10 +12,10 @@ function Checkbox({
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer size-4 shrink-0 rounded-[4px] border border-primary-container bg-surface shadow-sm transition-colors",
-        "hover:border-accent-600",
+        "peer size-4 shrink-0 rounded-[4px] border border-outline bg-surface shadow-sm transition-colors",
+        "hover:border-secondary",
         "focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2",
-        "data-[state=checked]:border-accent-600 data-[state=checked]:bg-accent-600",
+        "data-[state=checked]:border-secondary data-[state=checked]:bg-secondary",
         "data-[state=checked]:text-white",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
