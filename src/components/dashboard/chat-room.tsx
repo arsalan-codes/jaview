@@ -107,7 +107,7 @@ export function ChatRoom({
                     "max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-7",
                     mine
                       ? "rounded-tl-sm bg-accent-600 text-white"
-                      : "rounded-tr-sm bg-primary-50 text-foreground",
+                      : "rounded-tr-sm bg-primary-container text-foreground",
                   )}
                 >
                   <p>{message.body}</p>

@@ -72,7 +72,7 @@ export default async function AdminMessagesPage() {
                     <Link
                       href={`/properties/${conversation.property.slug}`}
                       target="_blank"
-                      className="mt-0.5 inline-block text-[11px] font-medium text-accent-600 hover:underline"
+                      className="mt-0.5 inline-block text-[11px] font-medium text-secondary hover:underline"
                     >
                       {conversation.property.title}
                     </Link>

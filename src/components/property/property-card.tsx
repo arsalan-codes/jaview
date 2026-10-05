@@ -99,7 +99,7 @@ export function PropertyCard({
         aria-label={property.title}
       >
         {/* Image */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-primary-50">
+        <div className="relative aspect-[4/3] overflow-hidden bg-primary-container">
           {property.imageUrl ? (
             <Image
               src={property.imageUrl}
@@ -110,7 +110,7 @@ export function PropertyCard({
               loading="lazy"
             />
           ) : (
-            <div className="flex size-full items-center justify-center bg-primary-100">
+            <div className="flex size-full items-center justify-center bg-primary-container">
               <span className="text-4xl text-primary-200">🏠</span>
             </div>
           )}
@@ -169,7 +169,7 @@ export function PropertyCard({
 
           <div className="flex items-end justify-between border-t border-border-soft pt-2">
             <div className="leading-tight">
-              <p className="text-base font-extrabold text-primary-700">
+              <p className="text-base font-extrabold text-primary">
                 {formatPrice(property.price)}
               </p>
               {property.deposit ? (

@@ -44,7 +44,7 @@ export default async function AdminCategoriesPage() {
             key={category.slug}
             className="flex items-center gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card"
           >
-            <span className="flex size-10 items-center justify-center rounded-lg bg-accent-50 text-accent-600">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-secondary-container text-secondary">
               <CategoryIcon name={category.icon} />
             </span>
             <div className="min-w-0 flex-1">

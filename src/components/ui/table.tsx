@@ -47,7 +47,7 @@ function TableRow({
   return (
     <tr
       className={cn(
-        "border-b border-border-soft transition-colors hover:bg-primary-50/50 data-[state=selected]:bg-primary-50",
+        "border-b border-border-soft transition-colors hover:bg-primary-container/50 data-[state=selected]:bg-primary-container",
         className,
       )}
       {...props}

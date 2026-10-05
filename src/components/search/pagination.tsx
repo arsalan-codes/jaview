@@ -62,7 +62,7 @@ export function Pagination({
               "flex size-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
               item === page
                 ? "border-accent-600 bg-accent-600 text-white"
-                : "border-border-soft bg-surface text-foreground hover:bg-primary-50",
+                : "border-border-soft bg-surface text-foreground hover:bg-primary-container",
             )}
           >
             {toPersianDigits(item)}

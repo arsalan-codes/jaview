@@ -104,13 +104,13 @@ export default async function AdminReportsPage() {
               key={property.id}
               className="flex items-center gap-3 rounded-lg border border-border-soft px-3 py-2"
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-50 text-[11px] font-extrabold text-accent-700">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary-container text-[11px] font-extrabold text-secondary">
                 {toPersianDigits(index + 1)}
               </span>
               <Link
                 href={`/properties/${property.slug}`}
                 target="_blank"
-                className="min-w-0 flex-1 truncate text-sm font-medium text-accent-600 hover:underline"
+                className="min-w-0 flex-1 truncate text-sm font-medium text-secondary hover:underline"
               >
                 {property.title}
               </Link>

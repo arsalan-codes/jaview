@@ -20,6 +20,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/lib/auth-client";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/rbac";
 
@@ -72,14 +73,14 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-accent-50 text-accent-700"
-                    : "text-foreground/80 hover:bg-primary-50",
+                    ? "bg-secondary-container text-secondary"
+                    : "text-foreground/80 hover:bg-primary-container",
                 )}
               >
                 <Icon
                   className={cn(
                     "size-4.5",
-                    active ? "text-accent-600" : "text-muted",
+                    active ? "text-secondary" : "text-muted",
                   )}
                   aria-hidden="true"
                 />
@@ -91,9 +92,9 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
           {user.role === "ADMIN" ? (
             <Link
               href="/admin"
-              className="mt-2 flex items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2.5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50"
+              className="mt-2 flex items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary-container"
             >
-              <Home className="size-4.5 text-primary-600" aria-hidden="true" />
+              <Home className="size-4.5 text-primary" aria-hidden="true" />
               پنل مدیریت
             </Link>
           ) : null}
@@ -105,7 +106,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
           trigger={
             <button
               type="button"
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-primary-50 hover:text-foreground"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-primary-container hover:text-foreground"
             >
               <User className="size-4" aria-hidden="true" />
               حساب کاربری
@@ -123,6 +124,11 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
             خروج
           </DropdownMenuItem>
         </DropdownMenu>
+
+        <div className="mt-1 flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted">
+          <span>ظاهر سامانه</span>
+          <ThemeToggle className="flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-primary-container hover:text-foreground" />
+        </div>
       </div>
     </aside>
   );

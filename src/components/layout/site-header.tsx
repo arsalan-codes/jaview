@@ -4,6 +4,7 @@ import { mainNav, site } from "@/config/site";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import type { AuthUser } from "@/lib/rbac";
 
 /**
@@ -62,7 +63,8 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
           ))}
         </nav>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-1">
+          <ThemeToggle className="flex size-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/10 hover:text-white" />
           <NotificationBell user={user} />
           <HeaderActions user={user} />
         </div>

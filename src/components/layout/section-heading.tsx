@@ -38,7 +38,7 @@ export function SectionHeading({
       {actionHref ? (
         <Link
           href={actionHref}
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent-600 transition-colors hover:text-accent-700"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-secondary transition-colors hover:text-secondary"
         >
           {actionLabel}
           <ArrowLeft className="size-4" aria-hidden="true" />

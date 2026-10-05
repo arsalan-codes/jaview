@@ -117,7 +117,7 @@ export function UsersTable({
           {users.map((user) => (
             <tr
               key={user.id}
-              className="border-b border-border-soft transition-colors hover:bg-primary-50/50"
+              className="border-b border-border-soft transition-colors hover:bg-primary-container/50"
             >
               <td className="p-3">
                 <div className="flex items-center gap-2.5">
@@ -146,7 +146,7 @@ export function UsersTable({
                   trigger={
                     <button
                       type="button"
-                      className="cursor-pointer rounded-md border border-border-soft bg-surface px-2 py-1 text-xs font-medium text-foreground hover:bg-primary-50"
+                      className="cursor-pointer rounded-md border border-border-soft bg-surface px-2 py-1 text-xs font-medium text-foreground hover:bg-primary-container"
                       disabled={pendingId === user.id}
                     >
                       {ROLES.find((r) => r.value === user.role)?.label ??
@@ -231,7 +231,7 @@ export function UsersTable({
                     size="sm"
                     disabled={pendingId === user.id}
                     onClick={() => void remove(user.id, user.name)}
-                    className="text-danger hover:bg-danger-soft"
+                    className="text-danger hover:bg-danger-container"
                   >
                     {pendingId === user.id ? (
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

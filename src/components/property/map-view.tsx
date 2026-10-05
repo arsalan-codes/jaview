@@ -103,7 +103,7 @@ export function MapView({
     return (
       <div
         className={cn(
-          "flex h-64 items-center justify-center rounded-card bg-primary-50 text-sm text-muted",
+          "flex h-64 items-center justify-center rounded-card bg-primary-container text-sm text-muted",
           className,
         )}
         role="note"

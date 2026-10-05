@@ -59,7 +59,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
 
   if (!current) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-card bg-primary-100 text-muted">
+      <div className="flex aspect-[4/3] items-center justify-center rounded-card bg-primary-container text-muted">
         تصویری در دسترس نیست
       </div>
     );
@@ -69,7 +69,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
     <div className="flex flex-col gap-2">
       {/* Main image */}
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary-50"
+        className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary-container"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -114,7 +114,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
                 "relative h-16 w-20 shrink-0 overflow-hidden rounded-md border-2 transition-colors",
                 thumbIndex === index
                   ? "border-accent-600"
-                  : "border-border-soft hover:border-primary-300",
+                  : "border-border-soft hover:border-primary-container",
               )}
             >
               <Image

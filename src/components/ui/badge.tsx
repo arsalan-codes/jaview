@@ -10,11 +10,11 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-100 text-primary-700",
-        secondary: "bg-primary-50 text-primary-700",
-        success: "bg-success-soft text-success",
-        warning: "bg-warning-soft text-warning",
-        danger: "bg-danger-soft text-danger",
+        default: "bg-primary-container text-primary",
+        secondary: "bg-primary-container text-primary",
+        success: "bg-success-container text-success",
+        warning: "bg-warning-container text-warning",
+        danger: "bg-danger-container text-danger",
         outline: "border border-border-soft text-foreground",
       },
     },

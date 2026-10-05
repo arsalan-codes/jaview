@@ -156,11 +156,11 @@ export default async function PropertyDetailPage({
         aria-label="مسیر ناوبری"
         className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted"
       >
-        <Link href="/" className="hover:text-accent-600">
+        <Link href="/" className="hover:text-secondary">
           صفحه اصلی
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href="/properties" className="hover:text-accent-600">
+        <Link href="/properties" className="hover:text-secondary">
           آگهی‌ها
         </Link>
         {property.city ? (
@@ -168,7 +168,7 @@ export default async function PropertyDetailPage({
             <span aria-hidden="true">/</span>
             <a
               href={`/properties?city=${property.citySlug}`}
-              className="hover:text-accent-600"
+              className="hover:text-secondary"
             >
               {property.city}
             </a>
@@ -235,7 +235,7 @@ export default async function PropertyDetailPage({
               </p>
             </div>
             <div className="text-start">
-              <p className="text-2xl font-extrabold text-primary-700">
+              <p className="text-2xl font-extrabold text-primary">
                 {formatPrice(property.price)}
               </p>
               {property.deposit ? (
@@ -378,7 +378,7 @@ function MobileContactBar({
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-soft bg-surface/95 p-3 shadow-pop backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-7xl items-center gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-extrabold text-primary-700">
+          <p className="truncate text-sm font-extrabold text-primary">
             {formatPrice(property.price)}
           </p>
           <p className="truncate text-[11px] text-muted">
@@ -389,7 +389,7 @@ function MobileContactBar({
         <a
           href={`/dashboard/messages${agent ? `?agent=${agent.id}` : ""}`}
           className={cn(
-            "flex h-11 items-center gap-2 rounded-lg border border-accent-600 px-4 text-sm font-medium text-accent-600",
+            "flex h-11 items-center gap-2 rounded-lg border border-accent-600 px-4 text-sm font-medium text-secondary",
           )}
         >
           پیام

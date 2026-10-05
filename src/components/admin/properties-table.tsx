@@ -74,7 +74,7 @@ export function AdminPropertiesTable({
             key={property.id}
             className="flex gap-4 rounded-card border border-border-soft bg-surface p-4 shadow-card"
           >
-            <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-primary-50">
+            <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-primary-container">
               {property.imageUrl ? (
                 <Image
                   src={property.imageUrl}
@@ -96,7 +96,7 @@ export function AdminPropertiesTable({
                   href={`/properties/${property.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="line-clamp-1 text-sm font-bold text-accent-600 hover:underline"
+                  className="line-clamp-1 text-sm font-bold text-secondary hover:underline"
                 >
                   {property.title}
                 </a>
@@ -114,7 +114,7 @@ export function AdminPropertiesTable({
                 {" — "}
                 {formatArea(property.area)}
                 {" — "}
-                <span className="font-bold text-primary-700">
+                <span className="font-bold text-primary">
                   {formatPrice(property.price)}
                 </span>
               </p>

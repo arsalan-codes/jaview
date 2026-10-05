@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { getSessionUser } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { adminNav } from "@/config/site";
 
 /**
@@ -37,15 +38,18 @@ export default async function AdminLayout({
         <span className="text-sm font-extrabold text-foreground">
           پنل مدیریت
         </span>
-        <span className="hidden rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-bold text-primary-700 sm:inline">
+        <span className="hidden rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-bold text-primary sm:inline">
           مدیر سیستم
         </span>
-        <Link
-          href="/"
-          className="ms-auto text-xs font-medium text-accent-600 hover:underline"
-        >
-          مشاهده سایت
-        </Link>
+        <div className="ms-auto flex items-center gap-2">
+          <ThemeToggle className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-container-high hover:text-foreground" />
+          <Link
+            href="/"
+            className="text-xs font-medium text-secondary hover:underline"
+          >
+            مشاهده سایت
+          </Link>
+        </div>
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">

@@ -305,8 +305,8 @@ export function FilterSidebar({
               className={`rounded-md px-2 py-1 text-start text-xs transition-colors ${
                 optionLabelOf(PRICE_OPTIONS, `${filters.minPrice}-${filters.maxPrice}`) ===
                 option.label
-                  ? "bg-accent-50 text-accent-700"
-                  : "text-muted hover:bg-primary-50"
+                  ? "bg-secondary-container text-secondary"
+                  : "text-muted hover:bg-primary-container"
               }`}
             >
               {option.label}

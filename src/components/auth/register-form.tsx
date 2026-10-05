@@ -146,11 +146,11 @@ export function RegisterForm() {
 
       <p className="text-center text-xs text-muted">
         با ثبت‌نام،{" "}
-        <Link href="/terms" className="text-accent-600 hover:underline">
+        <Link href="/terms" className="text-secondary hover:underline">
           شرایط استفاده
         </Link>{" "}
         و{" "}
-        <Link href="/privacy" className="text-accent-600 hover:underline">
+        <Link href="/privacy" className="text-secondary hover:underline">
           حریم خصوصی
         </Link>{" "}
         را می‌پذیرید.

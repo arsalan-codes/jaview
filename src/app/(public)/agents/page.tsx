@@ -56,7 +56,7 @@ export default async function AgentsPage() {
                     {agent.name}
                     {agent.isVerified ? (
                       <Verified
-                        className="size-4 shrink-0 text-accent-600"
+                        className="size-4 shrink-0 text-secondary"
                         aria-label="تأیید شده"
                       />
                     ) : null}

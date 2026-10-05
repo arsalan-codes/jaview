@@ -60,14 +60,14 @@ export function AdminSidebar({
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-accent-50 text-accent-700"
-                  : "text-foreground/80 hover:bg-primary-50",
+                  ? "bg-secondary-container text-secondary"
+                  : "text-foreground/80 hover:bg-primary-container",
               )}
             >
               <Icon
                 className={cn(
                   "size-4.5",
-                  active ? "text-accent-600" : "text-muted",
+                  active ? "text-secondary" : "text-muted",
                 )}
                 aria-hidden="true"
               />

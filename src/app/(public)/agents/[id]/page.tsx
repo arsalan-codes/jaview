@@ -115,19 +115,19 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
           </div>
 
           <dl className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg bg-primary-50 px-4 py-3">
+            <div className="rounded-lg bg-primary-container px-4 py-3">
               <dt className="text-[10px] text-muted">آگهی‌ها</dt>
               <dd className="text-lg font-extrabold text-foreground">
                 {toPersianDigits(agent.listingCount)}
               </dd>
             </div>
-            <div className="rounded-lg bg-primary-50 px-4 py-3">
+            <div className="rounded-lg bg-primary-container px-4 py-3">
               <dt className="text-[10px] text-muted">معاملات</dt>
               <dd className="text-lg font-extrabold text-foreground">
                 {toPersianDigits(agent.totalSales)}
               </dd>
             </div>
-            <div className="rounded-lg bg-primary-50 px-4 py-3">
+            <div className="rounded-lg bg-primary-container px-4 py-3">
               <dt className="text-[10px] text-muted">امتیاز</dt>
               <dd className="text-lg font-extrabold text-foreground">
                 {agent.rating.toFixed(1)}

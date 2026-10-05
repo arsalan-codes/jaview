@@ -90,7 +90,7 @@ export default async function DashboardPage() {
             href={kpi.href}
             className="group rounded-card border border-border-soft bg-surface p-4 shadow-card transition-shadow hover:shadow-pop"
           >
-            <span className="flex size-10 items-center justify-center rounded-lg bg-accent-50 text-accent-600 transition-colors group-hover:bg-accent-100">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-secondary-container text-secondary transition-colors group-hover:bg-secondary-container">
               <kpi.icon className="size-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-2xl font-extrabold text-foreground">
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
       {/* Quick actions */}
       <Card className="p-4 shadow-card">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
-          <TrendingUp className="size-4 text-accent-600" aria-hidden="true" />
+          <TrendingUp className="size-4 text-secondary" aria-hidden="true" />
           دسترسی سریع
         </h2>
         <div className="grid gap-2 sm:grid-cols-3">

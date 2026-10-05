@@ -76,7 +76,7 @@ export default async function MessagesPage({
                   href={`/dashboard/messages/${conversation.id}`}
                   className="flex items-center gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card transition-shadow hover:shadow-pop"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-50 text-accent-600">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary-container text-secondary">
                     <MessageSquare className="size-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">

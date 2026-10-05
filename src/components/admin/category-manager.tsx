@@ -158,7 +158,7 @@ export function CategoryActions({ slug }: { slug: string }) {
       size="iconSm"
       onClick={() => void remove()}
       disabled={pending}
-      className="text-danger hover:bg-danger-soft"
+      className="text-danger hover:bg-danger-container"
       aria-label={`حذف ${slug}`}
     >
       <Trash2 className="size-4" aria-hidden="true" />

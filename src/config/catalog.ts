@@ -131,20 +131,20 @@ export function statusLabel(value: PropertyStatus | string): string {
 export function statusClass(value: PropertyStatus | string): string {
   switch (value) {
     case "DRAFT":
-      return "bg-primary-100 text-primary-700";
+      return "bg-primary-container text-primary";
     case "PENDING":
-      return "bg-warning-soft text-warning";
+      return "bg-warning-container text-warning";
     case "PUBLISHED":
-      return "bg-success-soft text-success";
+      return "bg-success-container text-success";
     case "REJECTED":
-      return "bg-danger-soft text-danger";
+      return "bg-danger-container text-danger";
     case "ARCHIVED":
-      return "bg-primary-50 text-muted";
+      return "bg-primary-container text-muted";
     case "SOLD":
-      return "bg-accent-100 text-accent-700";
+      return "bg-secondary-container text-secondary";
     case "RENTED":
-      return "bg-accent-100 text-accent-700";
+      return "bg-secondary-container text-secondary";
     default:
-      return "bg-primary-100 text-primary-700";
+      return "bg-primary-container text-primary";
   }
 }

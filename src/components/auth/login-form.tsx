@@ -111,7 +111,7 @@ export function LoginForm() {
       <div className="flex items-center justify-between text-xs">
         <Link
           href="/register"
-          className="font-medium text-accent-600 hover:underline"
+          className="font-medium text-secondary hover:underline"
         >
           ثبت‌نام
         </Link>

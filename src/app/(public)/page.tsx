@@ -109,7 +109,7 @@ export default async function HomePage() {
               href={category.href}
               className="flex flex-col items-center gap-2 rounded-card border border-border-soft bg-surface py-4 shadow-card transition-colors hover:border-accent-500 hover:shadow-pop"
             >
-              <span className="flex size-11 items-center justify-center rounded-full bg-accent-50 text-accent-600">
+              <span className="flex size-11 items-center justify-center rounded-full bg-secondary-container text-secondary">
                 <category.icon className="size-5" aria-hidden="true" />
               </span>
               <span className="text-sm font-medium text-foreground">
@@ -129,7 +129,7 @@ export default async function HomePage() {
                 key={feature.title}
                 className="flex flex-col items-center gap-3 text-center"
               >
-                <span className="flex size-14 items-center justify-center rounded-full bg-accent-50 text-accent-600">
+                <span className="flex size-14 items-center justify-center rounded-full bg-secondary-container text-secondary">
                   <feature.icon className="size-6" aria-hidden="true" />
                 </span>
                 <h3 className="text-sm font-bold text-foreground">
@@ -171,7 +171,7 @@ export default async function HomePage() {
               <Link
                 key={city.id}
                 href={`/properties?city=${city.slug}`}
-                className="group relative flex h-28 items-end overflow-hidden rounded-card bg-primary-100 shadow-card"
+                className="group relative flex h-28 items-end overflow-hidden rounded-card bg-primary-container shadow-card"
               >
                 {city.imageUrl ? (
                   <Image

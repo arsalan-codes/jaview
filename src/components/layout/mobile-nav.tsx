@@ -45,7 +45,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
             key={item.href}
             href={item.href}
             onClick={() => setOpen(false)}
-            className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-50"
+            className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
           >
             {item.label}
           </Link>
@@ -70,7 +70,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-50"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
               >
                 {item.label}
               </Link>
@@ -79,7 +79,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-50"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
               >
                 پنل مدیریت
               </Link>
@@ -90,7 +90,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
                 setOpen(false);
                 void logout();
               }}
-              className="rounded-lg px-3 py-2.5 text-right text-sm font-medium text-danger hover:bg-danger-soft"
+              className="rounded-lg px-3 py-2.5 text-right text-sm font-medium text-danger hover:bg-danger-container"
             >
               خروج
             </button>
@@ -100,14 +100,14 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
             >
               ورود
             </Link>
             <Link
               href="/register"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
             >
               ثبت‌نام
             </Link>
@@ -128,7 +128,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
 export function MobileBrand() {
   return (
     <div className="flex items-center justify-center gap-2 lg:hidden">
-      <span className="text-sm font-extrabold text-primary-700">
+      <span className="text-sm font-extrabold text-primary">
         {site.name}
       </span>
     </div>

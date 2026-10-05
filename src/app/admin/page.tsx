@@ -96,7 +96,7 @@ export default async function AdminPage() {
             href={kpi.href}
             className="group rounded-card border border-border-soft bg-surface p-4 shadow-card transition-shadow hover:shadow-pop"
           >
-            <span className="flex size-10 items-center justify-center rounded-lg bg-accent-50 text-accent-600 transition-colors group-hover:bg-accent-100">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-secondary-container text-secondary transition-colors group-hover:bg-secondary-container">
               <kpi.icon className="size-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-2xl font-extrabold text-foreground">
@@ -157,7 +157,7 @@ export default async function AdminPage() {
             </h2>
             <Link
               href="/admin/activity"
-              className="inline-flex items-center gap-1 text-xs font-medium text-accent-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-secondary hover:underline"
             >
               مشاهده همه
               <ArrowLeft className="size-3.5" aria-hidden="true" />

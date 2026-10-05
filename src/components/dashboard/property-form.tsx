@@ -402,7 +402,7 @@ export function PropertyForm({
                 className={cn(
                   "hidden text-center text-[10px] sm:block",
                   index === step
-                    ? "font-bold text-accent-700"
+                    ? "font-bold text-secondary"
                     : "text-muted",
                 )}
               >
@@ -765,7 +765,7 @@ export function PropertyForm({
               />
               <FieldError form={form} name="price" />
               {watchedPrice ? (
-                <p className="text-sm font-bold text-primary-700">
+                <p className="text-sm font-bold text-primary">
                   {formatPrice(String(watchedPrice))}
                 </p>
               ) : null}
@@ -867,7 +867,7 @@ export function PropertyForm({
                 return (
                   <label
                     key={amenity.id}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2 text-sm transition-colors hover:bg-primary-50"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2 text-sm transition-colors hover:bg-primary-container"
                   >
                     <Checkbox
                       checked={selected}
@@ -919,7 +919,7 @@ export function PropertyForm({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading || images.length >= 10}
-              className="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border-soft bg-primary-50/50 py-8 text-sm text-muted transition-colors hover:border-accent-500 hover:text-accent-600 disabled:opacity-50"
+              className="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border-soft bg-primary-container/50 py-8 text-sm text-muted transition-colors hover:border-accent-500 hover:text-secondary disabled:opacity-50"
               aria-label="آپلود تصاویر"
             >
               {uploading ? (
@@ -944,7 +944,7 @@ export function PropertyForm({
                   <li
                     key={image.url}
                     className={cn(
-                      "group relative overflow-hidden rounded-lg border-2 bg-primary-50",
+                      "group relative overflow-hidden rounded-lg border-2 bg-primary-container",
                       image.isPrimary
                         ? "border-accent-600"
                         : "border-border-soft",
@@ -1005,7 +1005,7 @@ export function PropertyForm({
                         variant="ghost"
                         size="iconSm"
                         onClick={() => removeImage(index)}
-                        className="text-danger hover:bg-danger-soft"
+                        className="text-danger hover:bg-danger-container"
                         aria-label="حذف تصویر"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
@@ -1029,7 +1029,7 @@ export function PropertyForm({
           </h3>
 
           <div className="overflow-hidden rounded-lg border border-border-soft">
-            <div className="relative aspect-[16/6] bg-primary-50">
+            <div className="relative aspect-[16/6] bg-primary-container">
               {images[0] ? (
                 <Image
                   src={images[0].url}
@@ -1093,7 +1093,7 @@ export function PropertyForm({
             </dl>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border-soft bg-primary-50/50 p-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border-soft bg-primary-container/50 p-3">
             <Controller
               control={form.control}
               name="submitAs"

@@ -6,6 +6,7 @@ import * as React from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { logout } from "@/lib/auth-client";
 import { dashboardNav } from "@/config/site";
 import { site } from "@/config/site";
@@ -51,10 +52,11 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
         >
           <Menu className="size-5" aria-hidden="true" />
         </Button>
-        <span className="text-sm font-extrabold text-primary-700">
+        <span className="text-sm font-extrabold text-primary">
           {site.name}
         </span>
-        <div className="ms-auto">
+        <div className="ms-auto flex items-center gap-1">
+          <ThemeToggle className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-container-high hover:text-foreground" />
           <Avatar
             src={user.avatarUrl}
             fallback={user.name.slice(0, 1)}
@@ -88,8 +90,8 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium",
                   active
-                    ? "bg-accent-50 text-accent-700"
-                    : "text-foreground hover:bg-primary-50",
+                    ? "bg-secondary-container text-secondary"
+                    : "text-foreground hover:bg-primary-container",
                 )}
               >
                 <Icon className="size-4.5" aria-hidden="true" />
@@ -101,7 +103,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
-              className="mt-2 flex items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2.5 text-sm font-medium text-primary-700"
+              className="mt-2 flex items-center gap-2.5 rounded-lg border border-border-soft px-3 py-2.5 text-sm font-medium text-primary"
             >
               پنل مدیریت
             </Link>
@@ -112,7 +114,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
               setOpen(false);
               void logout();
             }}
-            className="mt-3 rounded-lg px-3 py-2.5 text-right text-sm font-medium text-danger hover:bg-danger-soft"
+            className="mt-3 rounded-lg px-3 py-2.5 text-right text-sm font-medium text-danger hover:bg-danger-container"
           >
             خروج
           </button>

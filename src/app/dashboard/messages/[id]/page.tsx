@@ -57,7 +57,7 @@ export default async function ConversationPage({
           {conversation.property ? (
             <Link
               href={`/properties/${conversation.property.slug}`}
-              className="text-xs text-accent-600 hover:underline"
+              className="text-xs text-secondary hover:underline"
             >
               {conversation.property.title}
             </Link>

@@ -24,7 +24,7 @@ function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-card bg-primary-50 p-1 text-muted",
+        "inline-flex h-10 items-center justify-center rounded-card bg-primary-container p-1 text-muted",
         className,
       )}
       {...props}
@@ -39,7 +39,7 @@ function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-[0.5rem] px-3 py-1.5 text-sm font-medium ring-offset-surface transition-all focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-[0.5rem] px-3 py-1.5 text-sm font-medium ring-offset-surface transition-all focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         className,
       )}
       {...props}
@@ -53,7 +53,7 @@ function TabsContent({
 }: React.ComponentProps<typeof TabsPrimitive.Content>) {
   return (
     <TabsPrimitive.Content
-      className={cn("mt-2 focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2", className)}
+      className={cn("mt-2 focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2", className)}
       {...props}
     />
   );

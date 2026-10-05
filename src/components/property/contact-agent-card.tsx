@@ -49,7 +49,7 @@ export function ContactAgentCard({
           <p className="flex items-center gap-1.5 font-bold text-foreground">
             {agent.name}
             {agent.isVerified ? (
-              <Verified className="size-4 text-accent-600" aria-label="تأیید شده" />
+              <Verified className="size-4 text-secondary" aria-label="تأیید شده" />
             ) : null}
           </p>
           {agent.officeName ? (
@@ -66,13 +66,13 @@ export function ContactAgentCard({
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-2 text-center">
-        <div className="rounded-lg bg-primary-50 px-2 py-2">
+        <div className="rounded-lg bg-primary-container px-2 py-2">
           <dt className="text-[10px] text-muted">تعداد آگهی‌ها</dt>
           <dd className="text-sm font-bold text-foreground">
             {toPersianDigits(agent.listingCount)}
           </dd>
         </div>
-        <div className="rounded-lg bg-primary-50 px-2 py-2">
+        <div className="rounded-lg bg-primary-container px-2 py-2">
           <dt className="text-[10px] text-muted">معاملات انجام‌شده</dt>
           <dd className="text-sm font-bold text-foreground">
             {toPersianDigits(agent.totalSales)}
@@ -140,7 +140,7 @@ export function ContactAgentCard({
       ) : null}
 
       <Badge variant="secondary" className="mt-3">
-        <Link href={`/agents/${agent.id}`} className="text-accent-600">
+        <Link href={`/agents/${agent.id}`} className="text-secondary">
           مشاهده پروفایل مشاور
         </Link>
       </Badge>

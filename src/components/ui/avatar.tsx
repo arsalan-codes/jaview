@@ -27,7 +27,7 @@ function Avatar({
       ) : null}
       <AvatarPrimitive.Fallback
         className={cn(
-          "flex size-full items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700",
+          "flex size-full items-center justify-center rounded-full bg-primary-container text-sm font-bold text-primary",
         )}
         delayMs={300}
       >

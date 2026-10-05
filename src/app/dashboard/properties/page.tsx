@@ -75,7 +75,7 @@ export default async function DashboardPropertiesPage() {
                   <TableCell>
                     <Link
                       href={`/dashboard/properties/${property.slug}/edit`}
-                      className="line-clamp-1 font-medium text-accent-600 hover:underline"
+                      className="line-clamp-1 font-medium text-secondary hover:underline"
                     >
                       {property.title}
                     </Link>
@@ -123,7 +123,7 @@ export default async function DashboardPropertiesPage() {
                         variant="ghost"
                         size="iconSm"
                         aria-label="حذف"
-                        className="text-danger hover:bg-danger-soft"
+                        className="text-danger hover:bg-danger-container"
                       >
                         <Link
                           href={`/dashboard/properties/${property.slug}/delete`}

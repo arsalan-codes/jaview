@@ -58,12 +58,19 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className="h-full">
       <body className="min-h-full bg-background font-sans text-foreground antialiased">
+        {/* Apply the stored theme before first paint (no FOUC). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("amlakplus-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
+          }}
+        />
         <QueryProvider>
           {children}
           <ServiceWorkerRegistrar />
           <Toaster
             position="bottom-center"
             richColors
+            theme="system"
             dir="rtl"
             toastOptions={{
               style: {

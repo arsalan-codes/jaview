@@ -40,7 +40,7 @@ function Dialog({
           )}
           {children}
           <DialogPrimitive.Close
-            className="absolute left-4 top-4 rounded-lg p-1 text-muted hover:bg-primary-50"
+            className="absolute left-4 top-4 rounded-lg p-1 text-muted hover:bg-primary-container"
             aria-label="بستن"
           >
             <X className="size-4" aria-hidden="true" />

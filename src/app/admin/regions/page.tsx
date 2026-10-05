@@ -62,7 +62,7 @@ export default async function AdminRegionsPage() {
                 {cityCountByProvince.get(province.id) ?? 0} شهر
               </Badge>
               {province.isPopular ? (
-                <Badge className="bg-accent-100 text-accent-700">
+                <Badge className="bg-secondary-container text-secondary">
                   محبوب
                 </Badge>
               ) : null}

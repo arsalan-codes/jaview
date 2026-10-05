@@ -90,7 +90,7 @@ export default async function AdminActivityPage({
                   </div>
                 </td>
                 <td className="p-3">
-                  <code className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-bold text-primary-700">
+                  <code className="rounded bg-primary-container px-1.5 py-0.5 text-[11px] font-bold text-primary">
                     {log.action}
                   </code>
                 </td>

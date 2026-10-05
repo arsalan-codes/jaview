@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="text-center">
-        <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-success-soft text-success">
+        <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-success-container text-success">
           <Mail className="size-6" aria-hidden="true" />
         </span>
         <h2 className="text-base font-bold text-foreground">
@@ -62,16 +62,16 @@ export function ForgotPasswordForm() {
           را بررسی کنید.
         </p>
         {devResetUrl ? (
-          <p className="mt-3 break-all rounded-lg border border-warning/30 bg-warning-soft/40 p-3 text-[11px] leading-6 text-muted">
+          <p className="mt-3 break-all rounded-lg border border-warning/30 bg-warning-container/40 p-3 text-[11px] leading-6 text-muted">
             محیط توسعه: سرور ایمیل تنظیم نشده است. لینک بازیابی:{" "}
-            <Link href={devResetUrl} className="font-bold text-accent-600 underline">
+            <Link href={devResetUrl} className="font-bold text-secondary underline">
               {devResetUrl}
             </Link>
           </p>
         ) : null}
         <Link
           href="/login"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent-600 hover:underline"
+          className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-secondary hover:underline"
         >
           بازگشت به صفحه ورود
           <ArrowRight className="size-4" aria-hidden="true" />
