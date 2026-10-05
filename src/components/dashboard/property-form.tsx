@@ -108,7 +108,7 @@ export function PropertyForm({
   const router = useRouter();
   const [step, setStep] = React.useState(0);
   const [pending, setPending] = React.useState(false);
-  const [images, setImages] = React.useState<FormImage[]>(
+  const [images, setImagesState] = React.useState<FormImage[]>(
     initialData?.images ?? [],
   );
   const [uploading, setUploading] = React.useState(false);
@@ -173,6 +173,18 @@ export function PropertyForm({
   const province = regions.find((p) => p.id === watchedProvince);
   const city = province?.cities.find((c) => c.id === watchedCity);
   const district = city?.districts.find((d) => d.id === watchedDistrict);
+
+  // Keep the RHF `images` field in sync with the local gallery state
+  // so zodResolver's createPropertySchema validation sees uploads
+  // on submit.
+  const { setValue } = form;
+  const syncImages = React.useCallback(
+    (next: FormImage[]) => {
+      setImagesState(next);
+      setValue("images", next, { shouldDirty: true });
+    },
+    [setValue],
+  );
 
   const stepSchemas = [
     baseInfoSchema,
@@ -240,18 +252,18 @@ export function PropertyForm({
       const payload = await res.json();
 
       if (!res.ok) {
-        toast.error(payload.error ?? "آپلود تصویر ناموفق بود");
+        toast.error(payload.error?.message ?? "آپلود تصویر ناموفق بود");
         return;
       }
 
-      const uploaded: FormImage[] = (payload.images ?? []).map(
-        (image: { url: string; key: string }) => ({
+      const uploaded: FormImage[] = (payload.data?.images ?? []).map(
+        (image: { url: string; key: string }, i: number) => ({
           url: image.url,
           key: image.key,
-          isPrimary: images.length === 0,
+          isPrimary: images.length === 0 && i === 0,
         }),
       );
-      setImages((prev) => [...prev, ...uploaded]);
+      syncImages([...images, ...uploaded]);
       if (images.length === 0 && uploaded.length > 0) {
         toast.success("تصاویر آپلود شد");
       }
@@ -263,29 +275,23 @@ export function PropertyForm({
   }
 
   function removeImage(index: number) {
-    setImages((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      if (next.length > 0 && !next.some((image) => image.isPrimary)) {
-        next[0] = { ...next[0], isPrimary: true };
-      }
-      return next;
-    });
+    const next = images.filter((_, i) => i !== index);
+    if (next.length > 0 && !next.some((image) => image.isPrimary)) {
+      next[0] = { ...next[0], isPrimary: true };
+    }
+    syncImages(next);
   }
 
   function setPrimary(index: number) {
-    setImages((prev) =>
-      prev.map((image, i) => ({ ...image, isPrimary: i === index })),
-    );
+    syncImages(images.map((image, i) => ({ ...image, isPrimary: i === index })));
   }
 
   function moveImage(index: number, direction: -1 | 1) {
-    setImages((prev) => {
-      const target = index + direction;
-      if (target < 0 || target >= prev.length) return prev;
-      const next = [...prev];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
+    const target = index + direction;
+    if (target < 0 || target >= images.length) return;
+    const next = [...images];
+    [next[index], next[target]] = [next[target], next[index]];
+    syncImages(next);
   }
 
   // -------------------------------------------------------------------------

@@ -14,7 +14,7 @@ export const POST = apiHandler(async (request: Request) => {
   const body = await request.json().catch(() => ({}));
   const parsed = z.object({ propertyId: z.string().min(1) }).safeParse(body);
   if (!parsed.success) {
-    return jsonOk({ error: "propertyId الزامی است." }, 400);
+    return Response.json({ error: { code: "BAD_REQUEST", message: "propertyId الزامی است." } }, { status: 400 });
   }
   await addFavorite(user, parsed.data.propertyId);
   return jsonOk({ success: true });

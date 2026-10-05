@@ -18,18 +18,18 @@ export const POST = apiHandler(async (request: Request) => {
   try {
     formData = await request.formData();
   } catch {
-    return jsonOk({ error: "فرمت درخواست نامعتبر است." }, 400);
+    return Response.json({ error: { code: "BAD_REQUEST", message: "فرمت درخواست نامعتبر است." } }, { status: 400 });
   }
 
   const files = formData.getAll("files");
   if (!files.length || typeof files[0] === "string") {
-    return jsonOk({ error: "فایلی انتخاب نشده است." }, 400);
+    return Response.json({ error: { code: "BAD_REQUEST", message: "فایلی انتخاب نشده است." } }, { status: 400 });
   }
 
   if (files.length > MAX_IMAGES_PER_PROPERTY) {
-    return jsonOk(
-      { error: `حداکثر ${MAX_IMAGES_PER_PROPERTY} تصویر مجاز است.` },
-      400,
+    return Response.json(
+      { error: { code: "BAD_REQUEST", message: `حداکثر ${MAX_IMAGES_PER_PROPERTY} تصویر مجاز است.` } },
+      { status: 400 },
     );
   }
 
@@ -40,7 +40,7 @@ export const POST = apiHandler(async (request: Request) => {
       const uploaded = await uploadImage(file);
       results.push(uploaded);
     } catch (error) {
-      return jsonOk({ error: error instanceof Error ? error.message : "آپلود ناموفق" }, 400);
+      return Response.json({ error: { code: "UPLOAD_FAILED", message: error instanceof Error ? error.message : "آپلود ناموفق" } }, { status: 400 });
     }
   }
 

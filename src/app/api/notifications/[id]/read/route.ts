@@ -16,7 +16,7 @@ export const PATCH = apiHandler(
       select: { id: true },
     });
     if (!notification) {
-      return jsonOk({ error: "نوتیفیکیشن پیدا نشد." }, 404);
+      return Response.json({ error: { code: "NOT_FOUND", message: "نوتیفیکیشن پیدا نشد." } }, { status: 404 });
     }
 
     await prisma.notification.update({

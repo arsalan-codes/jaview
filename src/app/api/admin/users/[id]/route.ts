@@ -31,7 +31,7 @@ export const POST = apiHandler(
       const updated = await setUserStatus(user, id, body.status);
       return jsonOk({ user: updated });
     }
-    return jsonOk({ error: "عملیات نامعتبر است." }, 400);
+    return Response.json({ error: { code: "BAD_REQUEST", message: "عملیات نامعتبر است." } }, { status: 400 });
   },
 );
 
