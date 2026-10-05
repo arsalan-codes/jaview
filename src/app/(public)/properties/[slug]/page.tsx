@@ -1,0 +1,412 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+
+import { ContactAgentCard } from "@/components/property/contact-agent-card";
+import { PropertyGallery } from "@/components/property/property-gallery";
+import { MapView } from "@/components/property/map-view";
+import { PropertyCard } from "@/components/property/property-card";
+import { SectionHeading } from "@/components/layout/section-heading";
+import { Badge } from "@/components/ui/badge";
+import {
+  formatArea,
+  formatJalaliDate,
+  formatNumber,
+  formatPrice,
+} from "@/lib/format";
+import { labelOf, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/config/catalog";
+import { getBaseUrl } from "@/config/site";
+import { getPropertyDetail, trackPropertyView } from "@/services/property.service";
+import { getLatestProperties } from "@/services/property.service";
+import { cn } from "@/lib/utils";
+
+/**
+ * /properties/[slug] — property detail (spec §10, §11, §28, §60).
+ */
+
+type PropertyPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: PropertyPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const property = await getPropertyDetail(slug).catch(() => null);
+  if (!property) {
+    return { title: "آگهی پیدا نشد" };
+  }
+
+  return {
+    title: property.title,
+    description: `${property.title} — ${labelOf(TRANSACTION_TYPES, property.transactionType)} ${labelOf(PROPERTY_TYPES, property.propertyType)} در ${property.city ?? ""}${property.district ? `، ${property.district}` : ""}. ${formatArea(property.area)}، ${formatPrice(property.price)}.`,
+    openGraph: {
+      title: property.title,
+      description: `${property.title} — ${formatPrice(property.price)}`,
+      images: property.images[0]
+        ? [{ url: property.images[0].url }]
+        : undefined,
+      type: "website",
+      locale: "fa_IR",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: property.title,
+      images: property.images[0] ? [property.images[0].url] : undefined,
+    },
+    alternates: {
+      canonical: `${getBaseUrl()}/properties/${property.slug}`,
+    },
+  };
+}
+
+/** Schema.org RealEstateListing structured data. */
+function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: property.title,
+    description: property.description ?? undefined,
+    url: `${getBaseUrl()}/properties/${property.slug}`,
+    datePublished: property.publishedAt ?? undefined,
+    category: labelOf(PROPERTY_TYPES, property.propertyType),
+    floorSize: {
+      "@type": "QuantitativeValue",
+      value: property.area,
+      unitCode: "MTK",
+    },
+    offers: {
+      "@type": "Offer",
+      price: property.price,
+      priceCurrency: "IRR",
+      availability:
+        property.transactionType === "SALE"
+          ? "https://schema.org/ForSale"
+          : property.transactionType === "RENT"
+            ? "https://schema.org/ForRent"
+            : "https://schema.org/OfferOnly",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: property.city ?? undefined,
+      addressRegion: property.province ?? undefined,
+      streetAddress: property.address ?? undefined,
+    },
+    geo:
+      property.latitude && property.longitude
+        ? {
+            "@type": "GeoCoordinates",
+            latitude: property.latitude,
+            longitude: property.longitude,
+          }
+        : undefined,
+    photo: property.images.map((image) => image.url),
+  };
+}
+
+export default async function PropertyDetailPage({
+  params,
+}: PropertyPageProps) {
+  const { slug } = await params;
+
+  let property: Awaited<ReturnType<typeof getPropertyDetail>>;
+  try {
+    property = await getPropertyDetail(slug);
+  } catch {
+    notFound();
+  }
+
+  // Track the view server-side (never blocks render).
+  void trackPropertyView(slug);
+
+  const related = await getLatestProperties(6);
+
+  const specItems = [
+    { key: "قیمت هر متر", value: formatPrice(property.pricePerMeter) },
+    { key: "تعداد اتاق", value: `${formatNumber(property.bedrooms)} خواب` },
+    { key: "تعداد سرویس", value: `${formatNumber(property.bathrooms)} سرویس` },
+    { key: "تعداد پارکینگ", value: `${formatNumber(property.parking)} پارکینگ` },
+    property.floor !== null
+      ? { key: "طبقه", value: formatNumber(property.floor) }
+      : null,
+    property.totalFloors !== null
+      ? { key: "تعداد طبقات", value: formatNumber(property.totalFloors) }
+      : null,
+    property.yearBuilt !== null
+      ? { key: "سال ساخت", value: formatNumber(property.yearBuilt) }
+      : null,
+    { key: "متراژ", value: formatArea(property.area) },
+    { key: "تاریخ انتشار", value: formatJalaliDate(property.publishedAt) },
+    { key: "تعداد بازدید", value: formatNumber(property.viewCount) },
+  ].filter(Boolean) as { key: string; value: string }[];
+
+  const amenityLabels = [
+    ...(property.hasElevator ? ["آسانسور"] : []),
+    ...(property.hasStorage ? ["انباری"] : []),
+    ...(property.hasBalcony ? ["بالکن"] : []),
+    ...(property.hasPool ? ["استخر"] : []),
+    ...(property.isFurnished ? ["مبله"] : []),
+    ...property.amenities.map((a) => a.name),
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="مسیر ناوبری"
+        className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted"
+      >
+        <Link href="/" className="hover:text-accent-600">
+          صفحه اصلی
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/properties" className="hover:text-accent-600">
+          آگهی‌ها
+        </Link>
+        {property.city ? (
+          <>
+            <span aria-hidden="true">/</span>
+            <a
+              href={`/properties?city=${property.citySlug}`}
+              className="hover:text-accent-600"
+            >
+              {property.city}
+            </a>
+          </>
+        ) : null}
+        <span aria-hidden="true">/</span>
+        <span className="text-foreground">{property.title}</span>
+      </nav>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData(property)),
+        }}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* Main column */}
+        <div className="min-w-0">
+          <PropertyGallery images={property.images} title={property.title} />
+
+          {/* Title + price */}
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  className={
+                    property.transactionType === "SALE"
+                      ? "bg-success text-white"
+                      : property.transactionType === "RENT"
+                        ? "bg-accent-600 text-white"
+                        : "bg-primary-600 text-white"
+                  }
+                >
+                  {labelOf(TRANSACTION_TYPES, property.transactionType)}
+                </Badge>
+                <Badge variant="secondary">
+                  {labelOf(PROPERTY_TYPES, property.propertyType)}
+                </Badge>
+                {property.featured ? (
+                  <Badge className="bg-warning text-white">ویژه</Badge>
+                ) : null}
+              </div>
+              <h1 className="mt-2 text-xl font-extrabold text-foreground sm:text-2xl">
+                {property.title}
+              </h1>
+              <p className="mt-1 flex items-center gap-1 text-sm text-muted">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4"
+                  aria-hidden="true"
+                >
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                {[property.province, property.city, property.district, property.neighborhood]
+                  .filter(Boolean)
+                  .join(" - ")}
+              </p>
+            </div>
+            <div className="text-start">
+              <p className="text-2xl font-extrabold text-primary-700">
+                {formatPrice(property.price)}
+              </p>
+              {property.deposit ? (
+                <p className="mt-1 text-sm text-muted">
+                  ودیعه: {formatPrice(property.deposit)}
+                </p>
+              ) : null}
+              {property.rent ? (
+                <p className="mt-1 text-sm text-muted">
+                  اجاره ماهانه: {formatPrice(property.rent)}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Specs grid (spec §10) */}
+          <div className="mt-4 rounded-card border border-border-soft bg-surface shadow-card">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden sm:grid-cols-3">
+              {specItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="bg-surface px-4 py-3"
+                >
+                  <dt className="text-[11px] text-muted">{item.key}</dt>
+                  <dd className="mt-0.5 text-sm font-bold text-foreground">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Description (spec §10) */}
+          {property.description ? (
+            <section className="mt-6">
+              <h2 className="mb-2 text-base font-extrabold text-foreground">
+                توضیحات
+              </h2>
+              <p className="whitespace-pre-line text-sm leading-8 text-foreground/90">
+                {property.description}
+              </p>
+            </section>
+          ) : null}
+
+          {/* Amenities (spec §10) */}
+          {amenityLabels.length > 0 ? (
+            <section className="mt-6">
+              <h2 className="mb-3 text-base font-extrabold text-foreground">
+                امکانات
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {amenityLabels.map((amenity) => (
+                  <li
+                    key={amenity}
+                    className="rounded-full border border-border-soft bg-surface px-3 py-1.5 text-xs text-foreground shadow-card"
+                  >
+                    {amenity}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {/* Extra features */}
+          {property.features.length > 0 ? (
+            <section className="mt-6">
+              <h2 className="mb-3 text-base font-extrabold text-foreground">
+                مشخصات بیشتر
+              </h2>
+              <dl className="grid gap-2 sm:grid-cols-2">
+                {property.features.map((feature) => (
+                  <div
+                    key={feature.key}
+                    className="flex items-center justify-between rounded-lg border border-border-soft bg-surface px-3 py-2 text-xs"
+                  >
+                    <dt className="text-muted">{feature.key}</dt>
+                    <dd className="font-bold text-foreground">
+                      {feature.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+
+          {/* Location (spec §10) */}
+          <section className="mt-6">
+            <h2 className="mb-3 text-base font-extrabold text-foreground">
+              موقعیت
+            </h2>
+            {property.address ? (
+              <p className="mb-3 text-sm text-muted">{property.address}</p>
+            ) : null}
+            <MapView
+              latitude={property.latitude}
+              longitude={property.longitude}
+              title={property.title}
+              className="h-72"
+            />
+          </section>
+        </div>
+
+        {/* Sidebar */}
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <ContactAgentCard property={property} />
+        </aside>
+      </div>
+
+      {/* Related properties */}
+      <section className="mt-12">
+        <SectionHeading
+          title="آگهی‌های مشابه"
+          actionHref="/properties"
+          actionLabel="مشاهده همه"
+        />
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((item) => (
+            <PropertyCard key={item.id} property={item} />
+          ))}
+        </div>
+      </section>
+
+      {/* Mobile sticky contact bar (spec §60) */}
+      <MobileContactBar property={property} />
+    </div>
+  );
+}
+
+function MobileContactBar({
+  property,
+}: {
+  property: Awaited<ReturnType<typeof getPropertyDetail>>;
+}) {
+  const agent = property.agent;
+  const phoneHref = agent?.phone
+    ? `tel:${agent.phone.replace(/\s/g, "")}`
+    : null;
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-soft bg-surface/95 p-3 shadow-pop backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-7xl items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-extrabold text-primary-700">
+            {formatPrice(property.price)}
+          </p>
+          <p className="truncate text-[11px] text-muted">
+            {formatArea(property.area)}
+            {property.bedrooms ? `، ${formatNumber(property.bedrooms)} خواب` : ""}
+          </p>
+        </div>
+        <a
+          href={`/dashboard/messages${agent ? `?agent=${agent.id}` : ""}`}
+          className={cn(
+            "flex h-11 items-center gap-2 rounded-lg border border-accent-600 px-4 text-sm font-medium text-accent-600",
+          )}
+        >
+          پیام
+        </a>
+        {phoneHref ? (
+          <a
+            href={phoneHref}
+            className="flex h-11 items-center gap-2 rounded-lg bg-primary-700 px-4 text-sm font-medium text-white"
+          >
+            تماس
+          </a>
+        ) : (
+          <span className="flex h-11 items-center gap-2 rounded-lg bg-border-soft px-4 text-sm font-medium text-muted">
+            تماس
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

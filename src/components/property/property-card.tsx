@@ -1,0 +1,211 @@
+"use client";
+
+import { Heart } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import * as React from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { transactionBadgeClass } from "@/config/catalog";
+import {
+  formatArea,
+  formatNumber,
+  formatPrice,
+  formatRelativeTime,
+} from "@/lib/format";
+import type { PropertyCardDto } from "@/lib/dto";
+import { cn } from "@/lib/utils";
+
+/**
+ * Property card (spec §9) — used in home sections and the
+ * listing grid. Favorite state is controlled by the parent so
+ * server-rendered pages work without client JS.
+ */
+
+function FavoriteButton({
+  propertyId,
+  initialFavorite,
+}: {
+  propertyId: string;
+  initialFavorite?: boolean;
+}) {
+  const [favorite, setFavorite] = React.useState(Boolean(initialFavorite));
+  const [pending, setPending] = React.useState(false);
+
+  async function toggle() {
+    if (pending) return;
+    setPending(true);
+    try {
+      const method = favorite ? "DELETE" : "POST";
+      const res = await fetch(
+        method === "DELETE"
+          ? `/api/favorites/${propertyId}`
+          : "/api/favorites",
+        {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: method === "POST" ? JSON.stringify({ propertyId }) : undefined,
+        },
+      );
+      if (res.ok) setFavorite(!favorite);
+    } catch {
+      // Network error — state stays unchanged.
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="iconSm"
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void toggle();
+      }}
+      aria-label={favorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+      aria-pressed={favorite}
+      className={cn(
+        "absolute left-2 top-2 z-10 rounded-full bg-surface/90 shadow-sm backdrop-blur",
+        favorite ? "text-danger" : "text-muted",
+      )}
+    >
+      <Heart
+        className={cn("size-4", favorite && "fill-danger")}
+        aria-hidden="true"
+      />
+    </Button>
+  );
+}
+
+export function PropertyCard({
+  property,
+  isFavorite,
+  showFavorite = true,
+}: {
+  property: PropertyCardDto;
+  isFavorite?: boolean;
+  showFavorite?: boolean;
+}) {
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border-soft bg-surface shadow-card transition-shadow hover:shadow-pop">
+      <Link
+        href={`/properties/${property.slug}`}
+        className="flex h-full flex-col"
+        aria-label={property.title}
+      >
+        {/* Image */}
+        <div className="relative aspect-[4/3] overflow-hidden bg-primary-50">
+          {property.imageUrl ? (
+            <Image
+              src={property.imageUrl}
+              alt={property.imageAlt ?? property.title}
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 100vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center bg-primary-100">
+              <span className="text-4xl text-primary-200">🏠</span>
+            </div>
+          )}
+          <Badge
+            className={cn(
+              "absolute bottom-2 start-2",
+              transactionBadgeClass(property.transactionType),
+            )}
+          >
+            {property.transactionType === "SALE"
+              ? "فروش"
+              : property.transactionType === "RENT"
+                ? "اجاره"
+                : "رهن"}
+          </Badge>
+          {showFavorite ? (
+            <FavoriteButton
+              propertyId={property.id}
+              initialFavorite={isFavorite}
+            />
+          ) : null}
+        </div>
+
+        {/* Body */}
+        <div className="flex flex-1 flex-col gap-2 p-3">
+          <h3 className="line-clamp-2 min-h-10 text-sm font-bold text-foreground">
+            {property.title}
+          </h3>
+
+          <p className="flex items-center gap-1 text-xs text-muted">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {property.district
+              ? `${property.district} - ${property.city}`
+              : property.city ?? "—"}
+          </p>
+
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+            <span>{formatArea(property.area)}</span>
+            <span aria-hidden="true">•</span>
+            <span>{formatNumber(property.bedrooms)} خواب</span>
+            <span aria-hidden="true">•</span>
+            <span>{formatNumber(property.parking)} پارکینگ</span>
+          </div>
+
+          <div className="flex items-end justify-between border-t border-border-soft pt-2">
+            <div className="leading-tight">
+              <p className="text-base font-extrabold text-primary-700">
+                {formatPrice(property.price)}
+              </p>
+              {property.deposit ? (
+                <p className="text-[11px] text-muted">
+                  ودیعه: {formatPrice(property.deposit)}
+                </p>
+              ) : null}
+              {property.rent ? (
+                <p className="text-[11px] text-muted">
+                  اجاره ماهانه: {formatPrice(property.rent)}
+                </p>
+              ) : null}
+            </div>
+            <p className="text-[10px] text-muted/80">
+              {formatRelativeTime(property.createdAt)}
+            </p>
+          </div>
+        </div>
+      </Link>
+    </article>
+  );
+}
+
+export function PropertyCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-card border border-border-soft bg-surface shadow-card">
+      <Skeleton className="aspect-[4/3] rounded-none" />
+      <div className="flex flex-col gap-2 p-3">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="h-3 w-2/3" />
+        <div className="flex items-center justify-between pt-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-3 w-12" />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,92 @@
+import { FilterSidebar } from "@/components/search/filter-sidebar";
+import { MobileFilterDrawer } from "@/components/search/mobile-filter-drawer";
+import { Pagination } from "@/components/search/pagination";
+import { PropertyCard } from "@/components/property/property-card";
+import { EmptyState } from "@/components/ui/empty-state";
+
+import { searchSchema } from "@/validations/property";
+import { searchPublicProperties } from "@/services/property.service";
+import { toPersianDigits } from "@/lib/format";
+import { SORT_OPTIONS, labelOf } from "@/config/catalog";
+
+/**
+ * /properties — listing page (spec §8).
+ *
+ * Server-rendered from the URL query string so every filter
+ * combination is shareable (spec §35) and crawlable.
+ */
+
+type PropertiesPageProps = {
+  searchParams: Promise<Record<string, string | string[]>>;
+};
+
+export default async function PropertiesPage({
+  searchParams,
+}: PropertiesPageProps) {
+  const params = await searchParams;
+  const record: Record<string, string> = {};
+  for (const [key, value] of Object.entries(params)) {
+    record[key] = Array.isArray(value) ? value[0] ?? "" : value;
+  }
+
+  const filters = searchSchema.parse(record);
+  const result = await searchPublicProperties(filters);
+  // Changes with every URL update so the filter sidebar
+  // remounts and re-reads its initial state from the URL.
+  const paramsKey = JSON.stringify(record);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* Page header */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+            آگهی‌ها
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {toPersianDigits(result.total)} آگهی یافت شد
+            {filters.sort ? (
+              <span>
+                {" — "}
+                مرتب‌سازی: {labelOf(SORT_OPTIONS, filters.sort)}
+              </span>
+            ) : null}
+          </p>
+        </div>
+        <MobileFilterDrawer paramsKey={paramsKey} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* Filter sidebar — desktop (spec §8, §25) */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-20 rounded-card border border-border-soft bg-surface p-4 shadow-card">
+            <FilterSidebar key={paramsKey} resultCount={result.total} />
+          </div>
+        </aside>
+
+        {/* Results */}
+        <section aria-label="نتایج جستجو">
+          {result.items.length === 0 ? (
+            <EmptyState
+              title="آگهی‌ای با این مشخصات پیدا نشد"
+              description="فیلترها را تغییر دهید یا عبارت جستجو را گسترش دهید."
+              action={{ href: "/properties", label: "مشاهده همه آگهی‌ها" }}
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {result.items.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))}
+            </div>
+          )}
+
+          <Pagination
+            page={result.page}
+            totalPages={result.totalPages}
+            baseUrl="/properties"
+          />
+        </section>
+      </div>
+    </div>
+  );
+}

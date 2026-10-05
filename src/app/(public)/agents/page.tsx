@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+
+import { SectionHeading } from "@/components/layout/section-heading";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { listAgents } from "@/services/agent.service";
+import { toPersianDigits, formatNumber } from "@/lib/format";
+import { Verified, Star } from "lucide-react";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "مشاوران املاک",
+  description:
+    "فهرست مشاوران و دفاتر املاک معتبر با آگهی‌های واقعی در سراسر ایران.",
+};
+
+/**
+ * /agents — agent directory (spec §21).
+ */
+export default async function AgentsPage() {
+  const agents = await listAgents(48);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-8 text-center">
+        <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">
+          مشاوران املاک
+        </h1>
+        <p className="mt-2 text-sm text-muted">
+          {toPersianDigits(agents.length)} مشاور و دفتر املاک معتبر
+        </p>
+      </div>
+
+      {agents.length === 0 ? (
+        <EmptyState
+          title="هنوز مشاوری ثبت نشده است"
+          description="به‌زودی مشاوران املاک اینجا فهرست می‌شوند."
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {agents.map((agent) => (
+            <Link
+              key={agent.id}
+              href={`/agents/${agent.id}`}
+              className="group flex flex-col rounded-card border border-border-soft bg-surface p-4 shadow-card transition-shadow hover:shadow-pop"
+            >
+              <div className="flex items-center gap-3">
+                <Avatar
+                  src={agent.avatar}
+                  fallback={agent.name.slice(0, 1)}
+                  className="size-14 text-lg"
+                />
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1 font-bold text-foreground">
+                    {agent.name}
+                    {agent.isVerified ? (
+                      <Verified
+                        className="size-4 shrink-0 text-accent-600"
+                        aria-label="تأیید شده"
+                      />
+                    ) : null}
+                  </p>
+                  {agent.officeName ? (
+                    <p className="truncate text-xs text-muted">
+                      {agent.officeName}
+                    </p>
+                  ) : null}
+                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
+                    <Star className="size-3 text-warning" aria-hidden="true" />
+                    <span className="font-bold text-foreground">
+                      {agent.rating.toFixed(1)}
+                    </span>
+                    ({formatNumber(agent.reviewCount)} نظر)
+                  </p>
+                </div>
+              </div>
+
+              {agent.bio ? (
+                <p className="mt-3 line-clamp-2 text-xs leading-6 text-muted">
+                  {agent.bio}
+                </p>
+              ) : null}
+
+              <div className="mt-3 flex items-center justify-between border-t border-border-soft pt-3">
+                <div className="flex gap-2 text-[11px] text-muted">
+                  <span>{formatNumber(agent.listingCount)} آگهی</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{formatNumber(agent.totalSales)} معامله</span>
+                </div>
+                {agent.isVerified ? (
+                  <Badge variant="secondary">تأیید شده</Badge>
+                ) : null}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-12">
+        <SectionHeading
+          title="خودتان مشاور املاک هستید؟"
+          subtitle="با ثبت‌نام رایگان، آگهی‌های خود را منتشر کنید."
+        />
+        <div className="mt-4">
+          <Link
+            href="/dashboard/properties/new"
+            className="inline-flex h-11 items-center rounded-lg bg-accent-600 px-6 text-sm font-medium text-white transition-colors hover:bg-accent-700"
+          >
+            شروع ثبت آگهی
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
