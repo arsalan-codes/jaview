@@ -103,7 +103,7 @@ export function ContactAgentCard({
             className="flex-1"
             disabled={!agent.phone}
           >
-            <Link href={`/dashboard/messages?agent=${agent.id}`}>
+            <Link href={`/dashboard/messages?agent=${agent.userId}`}>
               <MessageCircle className="size-4" aria-hidden="true" />
               پیام
             </Link>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { getSessionUser } from "@/lib/auth";
 import { EmptyState } from "@/components/ui/empty-state";
-import { prisma } from "@/lib/prisma";
+import { StartConversation } from "@/components/dashboard/start-conversation";
+import { listMyConversations } from "@/services/message.service";
 import { formatRelativeTime } from "@/lib/format";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
@@ -14,40 +15,36 @@ export const metadata: Metadata = {
 /**
  * /dashboard/messages — conversation list (spec §13, §14).
  *
- * Full chat UI ships in Phase 2; this lists the user's
- * conversations with unread counts.
+ * `?agent=<userId>` kicks off (or resumes) a thread with
+ * that agent, then forwards to the chat page.
  */
-export default async function MessagesPage() {
+export default async function MessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[]>>;
+}) {
   const user = await getSessionUser();
   if (!user) return null;
 
-  const conversations = await prisma.conversation.findMany({
-    where: {
-      participants: { some: { userId: user.id } },
-    },
-    include: {
-      participants: {
-        include: { user: { select: { name: true, avatarUrl: true } } },
-      },
-      property: {
-        select: { id: true, slug: true, title: true },
-      },
-      messages: {
-        select: { id: true, body: true, createdAt: true, senderId: true },
-        orderBy: { createdAt: "desc" },
-        take: 1,
-      },
-      _count: {
-        select: {
-          messages: {
-            where: { senderId: { not: user.id } },
-          },
-        },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-    take: 30,
-  });
+  const params = await searchParams;
+  const agentParam = params.agent;
+  const targetUserId =
+    typeof agentParam === "string" && agentParam.length > 0
+      ? agentParam
+      : null;
+
+  if (targetUserId) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+          پیام‌ها
+        </h1>
+        <StartConversation targetUserId={targetUserId} />
+      </div>
+    );
+  }
+
+  const conversations = await listMyConversations(user);
 
   return (
     <div className="space-y-4">
@@ -71,7 +68,7 @@ export default async function MessagesPage() {
           {conversations.map((conversation) => {
             const other = conversation.participants
               .map((p) => p.user)
-              .find((u) => u.name);
+              .find((u) => u.id !== user.id);
             const lastMessage = conversation.messages[0];
             return (
               <li key={conversation.id}>

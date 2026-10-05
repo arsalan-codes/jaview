@@ -23,6 +23,7 @@ const listInclude = {
   agent: {
     select: {
       officeName: true,
+      userId: true,
       user: { select: { name: true, avatarUrl: true } },
     },
   },

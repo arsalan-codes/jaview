@@ -153,6 +153,7 @@ export type PropertyDetailDto = {
   address: string | null;
   agent: {
     id: string;
+    userId: string;
     officeName: string | null;
     officeAddress: string | null;
     bio: string | null;
@@ -224,6 +225,7 @@ export function toPropertyDetail(
     agent: row.agent
       ? {
           id: row.agent.id,
+          userId: row.agent.userId,
           officeName: row.agent.officeName,
           officeAddress: row.agent.officeAddress,
           bio: row.agent.bio,

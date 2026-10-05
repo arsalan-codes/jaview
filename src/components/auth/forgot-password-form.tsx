@@ -18,6 +18,7 @@ import { forgotPasswordSchema } from "@/validations/auth";
  */
 export function ForgotPasswordForm() {
   const [sent, setSent] = React.useState(false);
+  const [devResetUrl, setDevResetUrl] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState(false);
 
   const form = useForm<z.infer<typeof forgotPasswordSchema>>({
@@ -28,11 +29,16 @@ export function ForgotPasswordForm() {
   async function onSubmit(values: z.infer<typeof forgotPasswordSchema>) {
     setPending(true);
     try {
-      await fetch("/api/auth/forgot-password", {
+      const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
+      const payload = await res.json().catch(() => null);
+      // Development convenience: the API returns the reset URL
+      // because no SMTP server is configured.
+      const devUrl = payload?.data?.resetUrl;
+      if (typeof devUrl === "string") setDevResetUrl(devUrl);
       setSent(true);
     } catch {
       toast.error("خطایی رخ داد. دوباره تلاش کنید.");
@@ -55,6 +61,14 @@ export function ForgotPasswordForm() {
           عبور برای شما ارسال شد. لطفاً صندوق ورودی (و پوشه اسپم) خود
           را بررسی کنید.
         </p>
+        {devResetUrl ? (
+          <p className="mt-3 break-all rounded-lg border border-warning/30 bg-warning-soft/40 p-3 text-[11px] leading-6 text-muted">
+            محیط توسعه: سرور ایمیل تنظیم نشده است. لینک بازیابی:{" "}
+            <Link href={devResetUrl} className="font-bold text-accent-600 underline">
+              {devResetUrl}
+            </Link>
+          </p>
+        ) : null}
         <Link
           href="/login"
           className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent-600 hover:underline"

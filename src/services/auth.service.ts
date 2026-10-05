@@ -144,11 +144,11 @@ export async function changePassword(
 
 export async function requestPasswordReset(
   input: ForgotPasswordInput,
-): Promise<void> {
+): Promise<{ resetUrl: string } | null> {
   const user = await prisma.user.findUnique({
     where: { email: input.email.toLowerCase() },
   });
-  if (!user) return; // Do not leak account existence.
+  if (!user) return null; // Do not leak account existence.
 
   await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
 
@@ -161,8 +161,12 @@ export async function requestPasswordReset(
   });
 
   // In production this would send an email with
-  // `${appUrl}/reset-password?token=${token}`.
-  logger.info("Password reset token created", { userId: user.id, token });
+  // `${appUrl}/reset-password?token=${token}`. For local
+  // development we hand the URL back to the API caller so
+  // the flow can be tested without an SMTP server.
+  logger.info("Password reset token created", { userId: user.id });
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return { resetUrl: `${appUrl}/reset-password?token=${token}` };
 }
 
 export async function resetPassword(

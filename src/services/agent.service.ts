@@ -27,6 +27,7 @@ export async function listAgents(limit = 24) {
 
   return agents.map((agent) => ({
     id: agent.id,
+    userId: agent.userId,
     officeName: agent.officeName,
     officeAddress: agent.officeAddress,
     bio: agent.bio,
@@ -63,6 +64,7 @@ export async function getAgentById(id: string) {
 
   return {
     id: agent.id,
+    userId: agent.userId,
     officeName: agent.officeName,
     officeAddress: agent.officeAddress,
     bio: agent.bio ?? agent.user.bio ?? null,

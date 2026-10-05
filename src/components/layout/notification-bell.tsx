@@ -3,7 +3,7 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,10 +28,11 @@ type Notification = {
 
 /**
  * Notification bell in the header (spec §23).
- * Polls the API every 60s — the endpoint is shaped so a
- * WebSocket/SSE transport can replace polling later.
+ * Primary transport is SSE (/api/notifications/stream);
+ * falls back to 120s polling if EventSource errors.
  */
 export function NotificationBell({ user }: { user: AuthUser | null }) {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["notifications", "unread"],
     queryFn: async () => {
@@ -44,9 +45,20 @@ export function NotificationBell({ user }: { user: AuthUser | null }) {
       };
     },
     enabled: Boolean(user),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
     staleTime: 30_000,
   });
+
+  React.useEffect(() => {
+    if (!user || typeof EventSource === "undefined") return;
+    const source = new EventSource("/api/notifications/stream");
+    source.onmessage = () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["notifications", "unread"],
+      });
+    };
+    return () => source.close();
+  }, [user, queryClient]);
 
   if (!user) return null;
 

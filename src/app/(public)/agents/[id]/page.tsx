@@ -106,7 +106,7 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
                 </Button>
               ) : null}
               <Button asChild variant="outline" size="sm">
-                <a href={`/dashboard/messages?agent=${agent.id}`}>
+                <a href={`/dashboard/messages?agent=${agent.userId}`}>
                   <MessageCircle className="size-4" aria-hidden="true" />
                   ارسال پیام
                 </a>
