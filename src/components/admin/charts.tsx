@@ -19,6 +19,10 @@ import { toPersianDigits } from "@/lib/format";
 
 /**
  * Recharts wrappers with Persian-digit tooltips.
+ *
+ * Chart chrome (grid, ticks, tooltip) follows the active
+ * theme — the palette itself is brand-fixed and readable on
+ * both light and dark surfaces.
  */
 
 const PALETTE = [
@@ -31,6 +35,59 @@ const PALETTE = [
   "#0891b2",
   "#db2777",
 ];
+
+/** Light / dark chrome colors for chart furniture. */
+const CHART_CHROME = {
+  light: {
+    grid: "#e5e9f0",
+    tick: "#64748b",
+    tooltipBg: "#ffffff",
+    tooltipBorder: "#e5e9f0",
+    tooltipText: "#0f2a47",
+    cursor: "rgba(37, 99, 235, 0.06)",
+  },
+  dark: {
+    grid: "#243349",
+    tick: "#94a3b8",
+    tooltipBg: "#111a29",
+    tooltipBorder: "#243349",
+    tooltipText: "#e6edf5",
+    cursor: "rgba(110, 168, 254, 0.12)",
+  },
+} as const;
+
+/** Re-render charts when the `.dark` class flips on <html>. */
+function useChartTheme(): boolean {
+  const [dark, setDark] = React.useState(false);
+  React.useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setDark(el.classList.contains("dark"));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+  return dark;
+}
+
+function useChartChrome() {
+  const dark = useChartTheme();
+  return dark ? CHART_CHROME.dark : CHART_CHROME.light;
+}
+
+type ChartChrome = (typeof CHART_CHROME)[keyof typeof CHART_CHROME];
+
+function tooltipStyle(chrome: ChartChrome) {
+  return {
+    borderRadius: 12,
+    border: `1px solid ${chrome.tooltipBorder}`,
+    background: chrome.tooltipBg,
+    color: chrome.tooltipText,
+    fontFamily: "Vazirmatn, sans-serif",
+    direction: "rtl" as const,
+    fontSize: 12,
+  };
+}
 
 function persianTooltipFormatter(value: unknown): string {
   if (typeof value === "number") return toPersianDigits(value);
@@ -50,6 +107,7 @@ export function TrendChart({
   color?: string;
   height?: number;
 }) {
+  const chrome = useChartChrome();
   return (
     <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
@@ -60,16 +118,16 @@ export function TrendChart({
               <stop offset="100%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e9f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke={chrome.grid} />
           <XAxis
             dataKey={labelKey}
-            tick={{ fontSize: 11, fill: "#64748b" }}
+            tick={{ fontSize: 11, fill: chrome.tick }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(value: string) => String(value).slice(5)}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: "#64748b" }}
+            tick={{ fontSize: 11, fill: chrome.tick }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(value: number) => toPersianDigits(value)}
@@ -80,13 +138,7 @@ export function TrendChart({
               "تعداد",
             ]}
             labelFormatter={(label: unknown) => `تاریخ: ${label}`}
-            contentStyle={{
-              borderRadius: 12,
-              border: "1px solid #e5e9f0",
-              fontFamily: "Vazirmatn, sans-serif",
-              direction: "rtl",
-              fontSize: 12,
-            }}
+            contentStyle={tooltipStyle(chrome)}
           />
           <Area
             type="monotone"
@@ -112,20 +164,21 @@ export function ColumnChart({
   labelKey?: string;
   height?: number;
 }) {
+  const chrome = useChartChrome();
   return (
     <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e9f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke={chrome.grid} />
           <XAxis
             dataKey={labelKey}
-            tick={{ fontSize: 11, fill: "#64748b" }}
+            tick={{ fontSize: 11, fill: chrome.tick }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
           />
           <YAxis
-            tick={{ fontSize: 11, fill: "#64748b" }}
+            tick={{ fontSize: 11, fill: chrome.tick }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(value: number) => toPersianDigits(value)}
@@ -135,14 +188,8 @@ export function ColumnChart({
               persianTooltipFormatter(value),
               "تعداد",
             ]}
-            cursor={{ fill: "rgba(37, 99, 235, 0.06)" }}
-            contentStyle={{
-              borderRadius: 12,
-              border: "1px solid #e5e9f0",
-              fontFamily: "Vazirmatn, sans-serif",
-              direction: "rtl",
-              fontSize: 12,
-            }}
+            cursor={{ fill: chrome.cursor }}
+            contentStyle={tooltipStyle(chrome)}
           />
           <Bar dataKey={dataKey} radius={[6, 6, 0, 0]}>
             {data.map((_, index) => (
@@ -169,6 +216,7 @@ export function DonutChart({
   valueKey?: string;
   height?: number;
 }) {
+  const chrome = useChartChrome();
   return (
     <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
@@ -194,13 +242,7 @@ export function DonutChart({
               persianTooltipFormatter(value),
               "تعداد",
             ]}
-            contentStyle={{
-              borderRadius: 12,
-              border: "1px solid #e5e9f0",
-              fontFamily: "Vazirmatn, sans-serif",
-              direction: "rtl",
-              fontSize: 12,
-            }}
+            contentStyle={tooltipStyle(chrome)}
           />
         </PieChart>
       </ResponsiveContainer>

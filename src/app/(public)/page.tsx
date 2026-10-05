@@ -107,7 +107,7 @@ export default async function HomePage() {
             <Link
               key={category.label}
               href={category.href}
-              className="flex flex-col items-center gap-2 rounded-card border border-border-soft bg-surface py-4 shadow-card transition-colors hover:border-accent-500 hover:shadow-pop"
+              className="flex flex-col items-center gap-2 rounded-card border border-border-soft bg-surface py-4 shadow-card transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-accent-500 hover:shadow-pop"
             >
               <span className="flex size-11 items-center justify-center rounded-full bg-secondary-container text-secondary">
                 <category.icon className="size-5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export default async function HomePage() {
               <Link
                 key={city.id}
                 href={`/properties?city=${city.slug}`}
-                className="group relative flex h-28 items-end overflow-hidden rounded-card bg-primary-container shadow-card"
+              className="group relative flex h-28 items-end overflow-hidden rounded-card bg-primary-container shadow-card transition-[box-shadow,transform] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:shadow-pop"
               >
                 {city.imageUrl ? (
                   <Image
