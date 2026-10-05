@@ -15,6 +15,7 @@ export type MapMarkerRow = {
   area: number;
   bedrooms: number;
   bathrooms: number;
+  parking: number;
   city: string | null;
   district: string | null;
   latitude: number | null;
@@ -76,6 +77,7 @@ export async function listMapMarkers(
       area: true,
       bedrooms: true,
       bathrooms: true,
+      parking: true,
       city: { select: { name: true } },
       district: { select: { name: true } },
       latitude: true,
@@ -100,6 +102,7 @@ export async function listMapMarkers(
     area: row.area,
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
+    parking: row.parking,
     city: row.city?.name ?? null,
     district: row.district?.name ?? null,
     latitude: row.latitude,

@@ -151,3 +151,34 @@ export const unitTypes = [
   { value: "VILLA", label: "ویلا" },
   { value: "HOUSE", label: "خانه" },
 ];
+
+/**
+ * Cities featured on the home page and the city-map picker.
+ * Key: city slug → representative image (seed scene pool).
+ */
+export const POPULAR_CITIES: Record<string, string> = {
+  tehran: "/uploads/seed/scene-03.webp",
+  karaj: "/uploads/seed/scene-05.webp",
+  mashhad: "/uploads/seed/scene-07.webp",
+  isfahan: "/uploads/seed/scene-09.webp",
+  shyraz: "/uploads/seed/scene-11.webp",
+  tbryz: "/uploads/seed/scene-13.webp",
+  fasham: "/uploads/seed/scene-15.webp",
+  shahriar: "/uploads/seed/scene-17.webp",
+  ghm: "/uploads/seed/scene-19.webp",
+  ahvaz: "/uploads/seed/scene-21.webp",
+  rsht: "/uploads/seed/scene-23.webp",
+  yzd: "/uploads/seed/scene-24.webp",
+};
+
+/** Provinces ordered first in region lists. */
+export const POPULAR_PROVINCE_SLUGS: readonly string[] = [
+  "tehran",
+  "alborz",
+  "khorasan-razavi",
+  "isfahan",
+  "fars",
+  "east-azarbaijan",
+  "mazandaran",
+  "gilan",
+];

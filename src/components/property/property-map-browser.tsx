@@ -19,6 +19,7 @@ export type MapMarker = {
   area: number;
   bedrooms: number;
   bathrooms: number;
+  parking: number;
   city: string | null;
   district: string | null;
   latitude: number | null;

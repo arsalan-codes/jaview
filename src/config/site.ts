@@ -24,6 +24,7 @@ export const site = {
 export const mainNav = [
   { href: "/", label: "صفحه اصلی" },
   { href: "/properties", label: "آگهی‌ها" },
+  { href: "/map", label: "نقشه شهر" },
   { href: "/agents", label: "مشاوران" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس با ما" },

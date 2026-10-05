@@ -13,6 +13,8 @@ import {
   cities,
   districts,
   neighborhoods,
+  POPULAR_CITIES,
+  POPULAR_PROVINCE_SLUGS,
   provinces,
 } from "./seed-data";
 import { prisma } from "@/lib/prisma";
@@ -56,20 +58,28 @@ async function cleanup() {
 async function seedRegions() {
   logger.info("Seeding regions…");
   for (const province of provinces) {
+    const isPopular = POPULAR_PROVINCE_SLUGS.includes(province.slug);
     await prisma.province.upsert({
       where: { slug: province.slug },
-      update: {},
-      create: province,
+      update: { isPopular },
+      create: { ...province, isPopular },
     });
   }
   for (const city of cities) {
     const province = await prisma.province.findUniqueOrThrow({
       where: { slug: city.provinceSlug },
     });
+    const imageUrl = POPULAR_CITIES[city.slug] ?? null;
     await prisma.city.upsert({
       where: { provinceId_slug: { provinceId: province.id, slug: city.slug } },
-      update: {},
-      create: { name: city.name, slug: city.slug, provinceId: province.id },
+      update: { isPopular: Boolean(imageUrl), imageUrl },
+      create: {
+        name: city.name,
+        slug: city.slug,
+        provinceId: province.id,
+        isPopular: Boolean(imageUrl),
+        imageUrl,
+      },
     });
   }
   for (const district of districts) {

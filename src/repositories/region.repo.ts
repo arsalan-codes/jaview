@@ -32,7 +32,8 @@ export async function findPopularCities(limit = 12) {
       province: { select: { name: true, slug: true } },
       _count: { select: { properties: { where: { status: "PUBLISHED" } } } },
     },
-    orderBy: [{ isPopular: "desc" }, { name: "asc" }],
+    // Cities with more live listings first — most useful for the picker.
+    orderBy: [{ properties: { _count: "desc" } }, { name: "asc" }],
     take: limit,
   });
 }
@@ -48,6 +49,48 @@ export async function findCitiesByProvince(provinceSlug: string) {
       _count: { select: { properties: { where: { status: "PUBLISHED" } } } },
     },
     orderBy: { name: "asc" },
+  });
+}
+
+/** A single city (+ province) for the city map header. */
+export async function findCityBySlug(slug: string) {
+  return prisma.city.findFirst({
+    where: { slug },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      province: { select: { name: true, slug: true } },
+      _count: {
+        select: {
+          properties: {
+            where: {
+              status: "PUBLISHED",
+              latitude: { not: null },
+              longitude: { not: null },
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+/** All provinces with their cities — for the city picker. */
+export async function findProvincesWithCities() {
+  return prisma.province.findMany({
+    where: { cities: { some: {} } },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      isPopular: true,
+      cities: {
+        select: { id: true, name: true, slug: true, isPopular: true },
+        orderBy: { name: "asc" },
+      },
+    },
+    orderBy: [{ isPopular: "desc" }, { name: "asc" }],
   });
 }
 
