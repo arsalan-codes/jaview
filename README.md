@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# املاک پلاس — AmlakPlus
 
-## Getting Started
+پلتفرم فارسی (RTL) خرید، فروش و اجاره ملک — ملک، ویلا، آپارتمان، زمین، دفتر و مغازه، با مشاوران تأییدشده، نقشه، آگهی‌های واقعی از پایگاه‌داده PostgreSQL و پنل مدیریت.
 
-First, run the development server:
+A production-grade Persian real-estate platform: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4 + Prisma 7/PostgreSQL, custom auth with RBAC, URL-driven search, dashboard, admin panel, PWA.
+
+---
+
+## ویژگی‌ها (Features)
+
+| بخش | توضیح |
+|---|---|
+| صفحه اصلی | جستجوی سریع، دسته‌بندی‌ها، آخرین آگهی‌ها، شهرهای محبوب |
+| جستجو و فیلتر | فیلتر استان/شهر/منطقه/محله، نوع ملک، نوع معامله، قیمت/متراژ، امکانات، مرتب‌سازی — همه در URL قابل اشتراک |
+| جزئیات آگهی | گالری، امکانات، نقشه، SEO (JSON-LD)، آگهی‌های مرتبط |
+| داشبورد | آگهی‌های من، ثبت/ویرایش چندمرحله‌ای با آپلود تصویر، علاقه‌مندی‌ها، پیام‌ها، پروفایل، تغییر رمز |
+| پنل مدیریت | KPI + نمودار (recharts)، کاربران، تأیید/رد آگهی، دسته‌بندی‌ها، مناطق، گزارش‌ها، لاگ فعالیت، تنظیمات |
+| احراز هویت | ثبت‌نام/ورود/خروج/فراموشی و بازیابی رمز — bcrypt + JWT + سشن قابل لغو در DB |
+| دسترسی | ADMIN / AGENT / USER با verifications سمت سرور (`canManageProperty`) |
+| PWA | manifest، service worker، صفحه آفلاین |
+| موبایل | ناوبری پایینی، منوی فیلتر کشویی، نوار تماس ثابت |
+
+## شروع سریع (Quick Start)
 
 ```bash
+# ۱) راه‌اندازی دیتابیس (Docker)
+docker compose up -d
+
+# ۲) تنظیمات محیطی
+cp .env.example .env
+# AUTH_SECRET را مقداردهی کنید
+
+# ۳) نصب وابستگی‌ها، مهاجرت و داده نمونه
+npm install
+npm run db:migrate
+npm run db:seed
+
+# ۴) اجرای سرور توسعه
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+باز کنید: <http://localhost:3000>
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### حساب‌های نمونه (dev only)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| نقش | ایمیل | رمز عبور |
+|---|---|---|
+| مدیر | `admin@example.com` | `123456789` |
+| مشاور | `agent@example.com` | `123456789` |
+| کاربر | `user@example.com` | `123456789` |
 
-## Learn More
+## اسکریپت‌ها
 
-To learn more about Next.js, take a look at the following resources:
+| دستور | کارکرد |
+|---|---|
+| `npm run dev` | سرور توسعه |
+| `npm run build` | `prisma generate` + ساخت production |
+| `npm run start` | سرور production |
+| `npm run lint` | ESLint (flat config) |
+| `npm run typecheck` | TypeScript بدون emit |
+| `npm run test` | تست‌های واحد (Vitest) |
+| `npm run test:e2e` | تست‌های E2E (Playwright) |
+| `npm run db:migrate` | مهاجرت توسعه |
+| `npm run db:deploy` | مهاجرت production |
+| `npm run db:seed` | داده نمونه |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ساختار
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+prisma/            schema، migrations، seed
+src/
+  app/             App Router: (public)، (auth)، dashboard، admin، api
+  components/      ui/ (shadcn-style)، layout/، search/، property/، dashboard/، admin/، auth/
+  config/          catalog (برچسب‌های فارسی enumها)، site
+  hooks/           use-session و …
+  lib/             auth، rbac، prisma، storage، format، slug، validations helpers
+  repositories/    دسترسی به DB
+  services/        منطق کسب‌وکار (RBAC، اعلان‌ها، …)
+  validations/     Zod schemas مشترک کلاینت/سرور
+  generated/       کلاینت تولیدشده Prisma (gitignored)
+tests/
+  unit/            Vitest
+  e2e/             Playwright
+```
 
-## Deploy on Vercel
+## تست
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run test        # واحد
+npm run test:e2e    # اند-تو-اند (نیازمند build و دیتابیس seed‌شده)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+E2E نیازمند `npx playwright install chromium` و ساخت قبلی (`npm run build`) است؛ کانفیگ به‌صورت خودکار `next start` را بالا می‌آورد.
+
+## استقرار (Deployment)
+
+`Dockerfile` چندمرحله‌ای با خروجی standalone:
+
+```bash
+docker build -t amlakplus .
+docker run -p 3000:3000 --env-file .env amlakplus
+```
+
+`output: "standalone"` به‌صورت پیش‌فرض فعال است؛ برای `next start` محلی تغییری لازم نیست.
+
+## ملاحظات امنیتی
+
+- رمز عبور با bcrypt (cost 12) هش می‌شود؛ سشن در DB ذخیره و قابل لغو است (تغییر رمز همه سشن‌ها را می‌بندد).
+- آگهی فقط توسط مالک، مشاور تخصیص‌یافته یا ADMIN قابل ویرایش/حذف است (سمت سرور).
+- آپلود تصویر: فقط jpg/png/webp، حداکثر ۱۰ مگابایت، نرمال‌سازی WebP با sharp.
+- Rate limiting روی endpointهای حساس، هدرهای امنیتی، اعتبارسنجی Zod در تمام ورودی‌ها.
+- مختصات نقشه در نمای عمومی ±۰٫۰۰۲ jitter می‌شود (حریم خصوصی).
+
+## فاز ۲ (به‌زودی)
+
+رابط چت کامل، نوتیفیکیشن پوش FCM، اپلیکیشن اندروید Capacitor. اسکیمای DB از هم‌اکنون آماده است.

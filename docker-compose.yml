@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16
+    container_name: amlakplus-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-amlakplus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amlakplus}
+      POSTGRES_DB: ${POSTGRES_DB:-amlakplus}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - amlakplus_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-amlakplus} -d ${POSTGRES_DB:-amlakplus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: amlakplus-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:-amlakplus}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:-amlakplus}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me-please-32-chars-minimum}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NODE_ENV: production
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_UPLOAD_DIR: /app/uploads
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - amlakplus_uploads:/app/uploads
+
+volumes:
+  amlakplus_pgdata:
+  amlakplus_uploads:
