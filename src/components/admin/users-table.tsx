@@ -90,25 +90,25 @@ export function UsersTable({
       <table className="w-full caption-bottom text-sm">
         <thead>
           <tr className="border-b border-border-soft">
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               کاربر
             </th>
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               نقش
             </th>
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               وضعیت
             </th>
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               آگهی
             </th>
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               ثبت‌نام
             </th>
-            <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               آخرین ورود
             </th>
-            <th className="h-11 px-3 text-end align-middle text-xs font-bold text-muted">
+            <th className="h-11 bg-surface-container-low px-3 text-end align-middle text-xs font-bold text-muted">
               عملیات
             </th>
           </tr>
@@ -117,7 +117,7 @@ export function UsersTable({
           {users.map((user) => (
             <tr
               key={user.id}
-              className="border-b border-border-soft transition-colors hover:bg-primary-container/50"
+              className="border-b border-border-soft transition-colors hover:bg-surface-container-low"
             >
               <td className="p-3">
                 <div className="flex items-center gap-2.5">

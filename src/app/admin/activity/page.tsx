@@ -56,19 +56,19 @@ export default async function AdminActivityPage({
         <table className="w-full caption-bottom text-sm">
           <thead>
             <tr className="border-b border-border-soft">
-              <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+              <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
                 بازیگر
               </th>
-              <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+              <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
                 عملیات
               </th>
-              <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+              <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
                 هدف
               </th>
-              <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+              <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
                 IP
               </th>
-              <th className="h-11 px-3 text-start align-middle text-xs font-bold text-muted">
+              <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
                 زمان
               </th>
             </tr>

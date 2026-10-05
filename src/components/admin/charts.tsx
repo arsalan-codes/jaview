@@ -124,7 +124,7 @@ export function TrendChart({
             tick={{ fontSize: 11, fill: chrome.tick }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value: string) => String(value).slice(5)}
+            tickFormatter={(value: string) => toPersianDigits(String(value).slice(5))}
           />
           <YAxis
             tick={{ fontSize: 11, fill: chrome.tick }}
