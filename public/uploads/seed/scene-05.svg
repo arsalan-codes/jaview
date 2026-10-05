@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="hsl(190, 72%, 70%)"/>
+      <stop offset="1" stop-color="hsl(230, 62%, 88%)"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="hsl(210, 32%, 42%)"/>
+      <stop offset="1" stop-color="hsl(210, 30%, 30%)"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="936" cy="160" r="86" fill="hsl(10, 88%, 66%)"/>
+  <path d="M0 480 L216 288 L432 480 L660 336 L888 480 L1200 352 V800 H0 Z" fill="hsl(190, 28%, 52%)" opacity="0.55"/>
+  <rect y="528" width="1200" height="272" fill="url(#ground)"/>
+  <ellipse cx="240" cy="576" rx="120" ry="70" fill="hsl(190, 34%, 36%)"/>
+  <ellipse cx="1008" cy="592" rx="140" ry="80" fill="hsl(220, 30%, 34%)"/>
+  <g>
+    <rect x="456" y="400" width="312" height="160" rx="6" fill="hsl(40, 45%, 88%)"/>
+    <polygon points="420,400 612,288 804,400" fill="hsl(210, 45%, 32%)"/>
+    <rect x="702" y="320" width="26" height="48" rx="3" fill="hsl(210, 45%, 32%)"/>
+    <rect x="570" y="472" width="52" height="66" rx="4" fill="hsl(210, 45%, 32%)"/>
+    <rect x="491.99999999999994" y="432" width="42" height="40" rx="4" fill="hsl(10, 70%, 82%)" stroke="hsl(210, 45%, 32%)" stroke-width="4"/>
+    <rect x="672.0000000000001" y="432" width="42" height="40" rx="4" fill="hsl(10, 70%, 82%)" stroke="hsl(210, 45%, 32%)" stroke-width="4"/>
+  </g>
+</svg>
