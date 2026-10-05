@@ -96,11 +96,11 @@ test.describe("messaging", () => {
       timeout: 20_000,
     });
 
-    // Send a message.
-    await page.getByLabel("متن پیام").fill("سلام، این یک تست است.");
+    // Send a message (unique text avoids matching a stale
+    // identical message stored from a previous run).
+    const greeting = `سلام، تست شماره ${Date.now() % 100000}`;
+    await page.getByLabel("متن پیام").fill(greeting);
     await page.getByRole("button", { name: /ارسال/ }).click();
-    await expect(
-      page.getByText("سلام، این یک تست است."),
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(greeting)).toBeVisible({ timeout: 10_000 });
   });
 });
