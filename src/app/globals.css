@@ -58,17 +58,11 @@
   --shadow-header: 0 1px 0 0 rgb(15 42 71 / 0.06);
 }
 
-/* Semantic CSS variables (switchable for dark mode later) */
+/* Semantic CSS variables */
 :root {
   --background: #f4f6f9;
   --foreground: #0f2a47;
   --muted: #64748b;
-}
-
-.dark {
-  --background: #0b1220;
-  --foreground: #e6edf5;
-  --muted: #94a3b8;
 }
 
 @theme inline {
@@ -140,6 +134,16 @@ body {
 /* Persian numerals in tabular data helpers */
 .num {
   font-feature-settings: "tnum";
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Utility: hide scrollbar on horizontal chip rows */
