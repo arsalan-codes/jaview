@@ -42,7 +42,7 @@ export function LoginForm() {
         return;
       }
 
-      toast.success("به املاک پلاس خوش آمدید");
+      toast.success("به املاک پلاس پلاس خوش آمدید");
       router.push("/dashboard");
       router.refresh();
     } catch {

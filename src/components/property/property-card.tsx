@@ -92,7 +92,7 @@ export function PropertyCard({
   showFavorite?: boolean;
 }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border-soft bg-surface shadow-card transition-shadow hover:shadow-pop">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border-soft bg-surface shadow-card transition-shadow hover:shadow-pop hover:-translate-y-0.5">
       <Link
         href={`/properties/${property.slug}`}
         className="flex h-full flex-col"
@@ -136,7 +136,7 @@ export function PropertyCard({
 
         {/* Body */}
         <div className="flex flex-1 flex-col gap-2 p-3">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-bold text-foreground">
+          <h3 className="font-display line-clamp-2 min-h-10 text-sm font-bold text-foreground">
             {property.title}
           </h3>
 

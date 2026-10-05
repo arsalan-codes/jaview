@@ -82,7 +82,7 @@ export default async function HomePage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-primary-950/70 via-primary-900/55 to-primary-950/80" />
         <div className="relative z-10 mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6">
-          <h1 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
+          <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
             {site.heroTitle}
           </h1>
           <p className="mt-3 text-base text-white/85 sm:text-lg">

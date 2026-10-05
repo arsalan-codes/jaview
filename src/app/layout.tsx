@@ -5,6 +5,9 @@ import "@fontsource/vazirmatn/500.css";
 import "@fontsource/vazirmatn/600.css";
 import "@fontsource/vazirmatn/700.css";
 import "@fontsource/vazirmatn/800.css";
+import "@fontsource/estedad/700.css";
+import "@fontsource/estedad/800.css";
+import "@fontsource/estedad/900.css";
 
 import { Toaster } from "sonner";
 
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   authors: [{ name: site.name }],
-  generator: "AmlakPlus",
+  generator: "AmlakPlus Plus",
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
   openGraph: {

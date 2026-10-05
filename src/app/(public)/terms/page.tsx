@@ -4,7 +4,7 @@ import { ContentPage } from "@/components/layout/content-page";
 
 export const metadata: Metadata = {
   title: "شرایط استفاده",
-  description: "شرایط استفاده از پلتفرم املاک پلاس.",
+  description: "شرایط استفاده از پلتفرم املاک پلاس پلاس.",
 };
 
 export default function TermsPage() {

@@ -28,7 +28,7 @@ export function SectionHeading({
       )}
     >
       <div>
-        <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
+        <h2 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
           {title}
         </h2>
         {subtitle ? (

@@ -43,9 +43,10 @@
   --color-danger: #dc2626;
   --color-danger-soft: #fef2f2;
 
-  /* Typography */
+  /* Typography — Vazirmatn for UI text, Estedad display for headings */
   --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
+  --font-display: "Estedad", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
 
   /* Radii (modern, moderate) */
   --radius-card: 0.875rem;
@@ -123,6 +124,17 @@ body {
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Modern display utilities */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.75);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 
 /* Persian numerals in tabular data helpers */

@@ -4,7 +4,7 @@ import { ContentPage } from "@/components/layout/content-page";
 
 export const metadata: Metadata = {
   title: "حریم خصوصی",
-  description: "سیاست حریم خصوصی املاک پلاس.",
+  description: "سیاست حریم خصوصی املاک پلاس پلاس.",
 };
 
 export default function PrivacyPage() {

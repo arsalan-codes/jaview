@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 import { searchSchema } from "@/validations/property";
 import { searchPublicProperties } from "@/services/property.service";
+import { listMapMarkers } from "@/services/map.service";
+import { PropertyMapBrowser } from "@/components/property/property-map-browser";
 import { toPersianDigits } from "@/lib/format";
 import { SORT_OPTIONS, labelOf } from "@/config/catalog";
 
@@ -31,6 +33,7 @@ export default async function PropertiesPage({
 
   const filters = searchSchema.parse(record);
   const result = await searchPublicProperties(filters);
+  const mapMarkers = await listMapMarkers(filters, 100);
   // Changes with every URL update so the filter sidebar
   // remounts and re-reads its initial state from the URL.
   const paramsKey = JSON.stringify(record);
@@ -66,6 +69,11 @@ export default async function PropertiesPage({
 
         {/* Results */}
         <section aria-label="نتایج جستجو">
+          {/* Satellite map of live listings (spec §10) */}
+          <div className="mb-4">
+            <PropertyMapBrowser markers={mapMarkers} />
+          </div>
+
           {result.items.length === 0 ? (
             <EmptyState
               title="آگهی‌ای با این مشخصات پیدا نشد"

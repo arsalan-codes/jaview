@@ -1,5 +1,5 @@
 {
-  "name": "amlakplus",
+  "name": "amlakplus-plus",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -21,6 +21,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1146.0",
     "@aws-sdk/s3-request-presigner": "^3.1146.0",
+    "@fontsource/estedad": "^5.3.0",
     "@fontsource/vazirmatn": "^5.3.0",
     "@hookform/resolvers": "^5.9.1",
     "@prisma/adapter-pg": "^7.10.0",

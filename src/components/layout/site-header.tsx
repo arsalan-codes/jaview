@@ -12,7 +12,7 @@ import type { AuthUser } from "@/lib/rbac";
  */
 export function SiteHeader({ user }: { user: AuthUser | null }) {
   return (
-    <header className="sticky top-0 z-40 w-full bg-primary-700 text-white shadow-header">
+    <header className="sticky top-0 z-40 w-full bg-primary-700/95 text-white shadow-header backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         {/* Mobile hamburger */}
         <MobileNav user={user} />
