@@ -70,6 +70,7 @@ export type Map3DEvent =
   | { type: "buildingLeave"; building: BuildingInfo }
   | { type: "buildingSelect"; building: BuildingInfo }
   | { type: "buildingDeselect" }
+  | { type: "pinsChanged"; pins: PinnedBuilding[] }
   | { type: "error"; error: Map3DError };
 
 export type Map3DEventListener = (event: Map3DEvent) => void;
@@ -99,6 +100,20 @@ export type Model3DConfig = {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   visible?: boolean;
+};
+
+/** A building/property marked by the user ("نشانکردن به عنوان ملک"). */
+export type PinnedKind = "building" | "property";
+
+export type PinnedBuilding = {
+  id: string;
+  kind: PinnedKind;
+  name: string;
+  center: LngLat;
+  height: number;
+  base: number;
+  /** Real building footprint when known; null → synthesised volume. */
+  geometry: Geometry | null;
 };
 
 /** Property marker payload — the app-data layer on top of the map. */

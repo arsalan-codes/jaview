@@ -248,7 +248,7 @@ export function CityMapExplorer({
   // No mapped listings in this city at all → guided empty state.
   if (markers.length === 0) {
     return (
-      <div className="flex h-[calc(100dvh-4rem)] items-center justify-center bg-primary-950 px-4">
+      <div className="flex h-[calc(100dvh_-_4rem)] items-center justify-center bg-primary-950 px-4">
         <div className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur">
           <MapPin className="mx-auto size-10 text-accent-300" aria-hidden="true" />
           <h1 className="mt-4 font-display text-lg font-extrabold text-white">
@@ -279,7 +279,7 @@ export function CityMapExplorer({
 
   return (
     <div
-      className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#061220]"
+      className="relative h-[calc(100dvh_-_4rem)] w-full overflow-hidden bg-[#061220]"
       dir="rtl"
     >
       <h1 className="sr-only">نقشه شهر {city.name}</h1>

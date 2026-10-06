@@ -29,6 +29,15 @@ import {
   detectBuildingSource,
 } from "@/lib/map3d/buildings";
 import { prepareCustomBuildings } from "@/lib/map3d/custom-buildings";
+import {
+  buildPinnedFeature,
+  parsePins,
+  pinFromBuildingInfo,
+  pinFromProperty,
+  removePin,
+  serializePins,
+  upsertPin,
+} from "@/lib/map3d/pins";
 import { buildHighlightFeature } from "@/lib/map3d/highlight";
 import { featureToBuildingInfo } from "@/lib/map3d/interaction";
 import {
@@ -546,5 +555,140 @@ describe("feature → BuildingInfo conversion", () => {
     expect(info?.center).toEqual([51.4, 35.7]);
     // Height still resolves from properties even when geometry is unusable.
     expect(info?.height).toBe(33);
+  });
+});
+
+/* ------------------------------------------------------------------- pins */
+
+describe("property pins (نشان‌کردن به عنوان ملک)", () => {
+  const square = {
+    type: "Polygon" as const,
+    coordinates: [
+      [
+        [51.38, 35.7],
+        [51.381, 35.7],
+        [51.381, 35.701],
+        [51.38, 35.701],
+        [51.38, 35.7],
+      ],
+    ],
+  };
+
+  const baseInfo = {
+    id: "way/9",
+    kind: "osm" as const,
+    source: "openmaptiles",
+    properties: {},
+    geometry: square,
+    center: [51.3805, 35.7005] as [number, number],
+    height: 42,
+    base: 3,
+    heightBasis: "height" as const,
+    levels: 13,
+    name: "برج اداری",
+  };
+
+  it("builds a pin from a selected building (geometry preserved)", () => {
+    const pin = pinFromBuildingInfo(baseInfo);
+    expect(pin).toMatchObject({
+      id: "way/9",
+      kind: "building",
+      name: "برج اداری",
+      height: 42,
+      base: 3,
+    });
+    expect(pin.geometry).toEqual(square);
+  });
+
+  it("builds a pin from an existing listing (synthesised volume)", () => {
+    const pin = pinFromProperty({
+      id: "prop-1",
+      longitude: 51.39,
+      latitude: 35.69,
+      title: "خانه ۱۶۰ متری",
+    });
+    expect(pin.id).toBe("property:prop-1");
+    expect(pin.kind).toBe("property");
+    expect(pin.geometry).toBeNull();
+    expect(pin.height).toBeGreaterThan(0);
+    expect(pin.center).toEqual([51.39, 35.69]);
+  });
+
+  it("renders geometry when available and a box otherwise", () => {
+    const withGeometry = buildPinnedFeature(pinFromBuildingInfo(baseInfo));
+    expect(withGeometry.geometry).toEqual(square);
+    expect(withGeometry.properties?.__kind).toBe("building");
+    expect(withGeometry.properties?.__h).toBe(42);
+
+    const withoutGeometry = buildPinnedFeature(
+      pinFromBuildingInfo({ ...baseInfo, geometry: null }),
+    );
+    expect(withoutGeometry.geometry?.type).toBe("Polygon");
+    expect(withoutGeometry.properties?.__kind).toBe("building");
+  });
+
+  it("upserts (newest first) and removes pins", () => {
+    const a = pinFromBuildingInfo({ ...baseInfo, id: "a", name: "A" });
+    const b = pinFromBuildingInfo({ ...baseInfo, id: "b", name: "B" });
+    let pins = upsertPin([], a);
+    pins = upsertPin(pins, b);
+    expect(pins.map((p) => p.id)).toEqual(["b", "a"]);
+
+    // Upserting the same id replaces, keeping it first.
+    const a2 = { ...a, height: 99 };
+    pins = upsertPin(pins, a2);
+    expect(pins).toHaveLength(2);
+    expect(pins[0]).toMatchObject({ id: "a", height: 99 });
+
+    expect(removePin(pins, "a").map((p) => p.id)).toEqual(["b"]);
+  });
+
+  it("round-trips through storage serialization", () => {
+    const pins = [
+      pinFromBuildingInfo(baseInfo),
+      pinFromProperty({
+        id: "prop-2",
+        longitude: 51.4,
+        latitude: 35.7,
+        title: "ویلا",
+      }),
+    ];
+    const restored = parsePins(serializePins(pins));
+    expect(restored).toHaveLength(2);
+    expect(restored[0]).toMatchObject({ id: "way/9", height: 42 });
+    expect(restored[1]).toMatchObject({ id: "property:prop-2" });
+    expect(restored[0].geometry).toEqual(square);
+  });
+
+  it("restores defensively from malformed storage", () => {
+    expect(parsePins(null)).toEqual([]);
+    expect(parsePins("not json")).toEqual([]);
+    expect(parsePins('{"nope":true}')).toEqual([]);
+    expect(
+      parsePins(
+        JSON.stringify([
+          null,
+          { id: "x" }, // missing center
+          { id: "y", center: [999, 35] }, // invalid lng
+          {
+            id: "ok",
+            center: [51.4, 35.7],
+            kind: "weird",
+            height: -5,
+            geometry: { type: "Sphere", coordinates: [] },
+          },
+        ]),
+      ),
+    ).toEqual([
+      {
+        id: "ok",
+        kind: "building",
+        name: "ok",
+        center: [51.4, 35.7],
+        height: DEFAULT_HEIGHT_CONFIG.defaultHeight,
+        base: 0,
+        geometry: null,
+      },
+    ]);
   });
 });

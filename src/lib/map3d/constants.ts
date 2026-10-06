@@ -12,7 +12,22 @@ export const HIGHLIGHT_EXTRUSION_ID = "app-map3d-highlight-extrusion";
 export const HIGHLIGHT_HOVER_ID = "app-map3d-highlight-hover";
 export const HIGHLIGHT_LINE_ID = "app-map3d-highlight-line";
 export const HIGHLIGHT_POINT_ID = "app-map3d-highlight-point";
+export const PINS_SOURCE = "app-map3d-pins";
+export const PINS_BUILDING_ID = "app-map3d-pins-building";
+export const PINS_PROPERTY_ID = "app-map3d-pins-property";
+export const PINS_BUILDING_OUTLINE_ID = "app-map3d-pins-building-outline";
+export const PINS_PROPERTY_OUTLINE_ID = "app-map3d-pins-property-outline";
 export const MARKER_SOURCE = "app-map3d-markers";
+
+/** Pinned "ملک" palette — distinct from the transient blue selection. */
+export const PIN_BUILDING_COLOR = "#d97706";
+export const PIN_BUILDING_OUTLINE = "#92400e";
+export const PIN_PROPERTY_COLOR = "#0284c7";
+export const PIN_PROPERTY_OUTLINE = "#075985";
+
+/** Caps + storage key for user pins. */
+export const MAX_PINS = 50;
+export const PINS_STORAGE_KEY = "amlakplus-map3d-pins";
 
 /** Progressive 3D: extrusion layer fades in from z15 and is solid at z16. */
 export const BUILDINGS_MIN_ZOOM = 15;

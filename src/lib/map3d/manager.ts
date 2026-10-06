@@ -6,6 +6,7 @@ import {
   BUILDINGS_LAYER_ID,
   CUSTOM_BUILDINGS_LAYER_ID,
   CUSTOM_BUILDINGS_OUTLINE_ID,
+  MAX_PINS,
 } from "./constants";
 import {
   add3DBuildings,
@@ -24,6 +25,13 @@ import {
 } from "./interaction";
 import { MarkerLayer } from "./markers";
 import { Model3DLayer } from "./models";
+import {
+  PinnedLayer,
+  pinFromBuildingInfo,
+  pinFromProperty,
+  removePin,
+  upsertPin,
+} from "./pins";
 import { getMapProvider, type MapProvider } from "./provider";
 import { TerrainController } from "./terrain";
 import {
@@ -36,6 +44,7 @@ import {
   type Map3DEventListener,
   type Map3DMarker,
   type Model3DConfig,
+  type PinnedBuilding,
 } from "./types";
 
 /**
@@ -61,6 +70,8 @@ export type MapManagerOptions = {
   allowedModelHosts?: string[];
   /** Called when a property marker is activated (app data layer). */
   markerActivate?: (id: string) => void;
+  /** Called when a pinned-property marker is activated. */
+  pinActivate?: (id: string) => void;
   onEvent: Map3DEventListener;
 };
 
@@ -95,6 +106,8 @@ export class MapManager {
   private highlightController: HighlightController | null = null;
   private markerLayer: MarkerLayer | null = null;
   private modelLayer: Model3DLayer | null = null;
+  private pinLayer: PinnedLayer | null = null;
+  private storedPins: PinnedBuilding[] = [];
   private terrainController: TerrainController | null = null;
   private buildingSource: BuildingSourceInfo | null = null;
   private registry = new Map<string, BuildingInfo>();
@@ -169,6 +182,7 @@ export class MapManager {
     this.interactionManager?.detach();
     this.modelLayer?.destroy();
     this.markerLayer?.destroy();
+    this.pinLayer?.destroy();
     this.terrainController?.disable();
     this.mapRef?.remove();
     this.mapRef = null;
@@ -209,6 +223,14 @@ export class MapManager {
     // 3. Markers (application data).
     this.markerLayer = new MarkerLayer(map, this.onMarkerActivate);
     if (this.options.markers?.length) this.markerLayer.add(this.options.markers);
+
+    // 4. User pins ("نشان‌کردن به عنوان ملک") — persistent 3D volumes.
+    this.pinLayer?.destroy();
+    this.pinLayer = new PinnedLayer(map, {
+      onSelect: (id) => this.options.pinActivate?.(id),
+    });
+    this.pinLayer.ensureLayers();
+    if (this.storedPins.length > 0) this.pinLayer.setPins(this.storedPins);
 
     // 4. Interaction.
     this.interactionManager?.detach();
@@ -320,6 +342,57 @@ export class MapManager {
     if (!map) return;
     const result = setCustomBuildingsData(map, data, this.heightConfig);
     if (result.error) this.emitError(result.error);
+  }
+
+  /* -------------------------------- user pins --------------------------- */
+
+  /** Restore pins from application storage (no event is emitted). */
+  setPins(pins: PinnedBuilding[]): void {
+    this.storedPins = pins.slice(0, MAX_PINS);
+    this.pinLayer?.setPins(this.storedPins);
+  }
+
+  getPins(): PinnedBuilding[] {
+    return [...this.storedPins];
+  }
+
+  isPinned(id: string): boolean {
+    return this.storedPins.some((pin) => pin.id === id);
+  }
+
+  /** Mark a selected building (OSM/custom) as a property pin. */
+  pinBuilding(info: BuildingInfo): PinnedBuilding {
+    const pin = pinFromBuildingInfo(info);
+    this.storedPins = upsertPin(this.storedPins, pin);
+    this.pinLayer?.add(pin);
+    this.emitPins();
+    return pin;
+  }
+
+  /** Mark an existing listing as a property pin (synthesised volume). */
+  pinProperty(input: {
+    id: string;
+    longitude: number;
+    latitude: number;
+    title: string;
+    height?: number;
+  }): PinnedBuilding {
+    const pin = pinFromProperty(input);
+    this.storedPins = upsertPin(this.storedPins, pin);
+    this.pinLayer?.add(pin);
+    this.emitPins();
+    return pin;
+  }
+
+  unpin(id: string): void {
+    if (!this.storedPins.some((pin) => pin.id === id)) return;
+    this.storedPins = removePin(this.storedPins, id);
+    this.pinLayer?.remove(id);
+    this.emitPins();
+  }
+
+  private emitPins(): void {
+    this.options.onEvent({ type: "pinsChanged", pins: [...this.storedPins] });
   }
 
   /** Known buildings (custom upfront + everything interacted with). */

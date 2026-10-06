@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { AlertTriangle, Compass, Loader2, MapPin, Mountain } from "lucide-react";
+import { AlertTriangle, BookmarkCheck, Compass, Loader2, MapPin, Mountain, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -12,10 +12,15 @@ import {
   getMapProvider,
   listMapProviders,
   MapManager,
+  parsePins,
+  PINS_STORAGE_KEY,
+  serializePins,
   type BuildingInfo,
   type LngLat,
   type Map3DError,
+  type PinnedBuilding,
 } from "@/lib/map3d";
+import { toPersianDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,7 +62,7 @@ export function Map3DExplorer({
   markers = [],
   customBuildings,
   quickPlaces = [],
-  height = "h-[calc(100dvh-4rem)]",
+  height = "h-[calc(100dvh_-_4rem)]",
 }: Map3DExplorerProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const managerRef = React.useRef<MapManager | null>(null);
@@ -81,6 +86,31 @@ export function Map3DExplorer({
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<
     string | null
   >(null);
+  const [pins, setPins] = React.useState<PinnedBuilding[]>(() => {
+    try {
+      return parsePins(
+        typeof window === "undefined"
+          ? null
+          : window.localStorage.getItem(PINS_STORAGE_KEY),
+      );
+    } catch {
+      return [];
+    }
+  });
+
+  const pinsRef = React.useRef(pins);
+  React.useEffect(() => {
+    pinsRef.current = pins;
+  }, [pins]);
+
+  // Persist pins (guarded storage — private mode never throws).
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(PINS_STORAGE_KEY, serializePins(pins));
+    } catch {
+      /* storage unavailable — session-only */
+    }
+  }, [pins]);
 
   const markerData = React.useMemo(
     () => new Map(markers.map((marker) => [marker.id, marker])),
@@ -118,6 +148,14 @@ export function Map3DExplorer({
         setSelectedPropertyId(id);
         setSelectedBuilding(null);
       },
+      pinActivate: (id) => {
+        const manager = managerRef.current;
+        const pin = pinsRef.current.find((item) => item.id === id) ?? null;
+        if (!manager || !pin) return;
+        if (!manager.is3D) manager.set3DMode(true);
+        manager.flyToCoordinate(pin.center, 17);
+        if (manager.getBuilding(id)) manager.selectBuildingById(id);
+      },
       onEvent: (event) => {
         switch (event.type) {
           case "ready":
@@ -130,6 +168,8 @@ export function Map3DExplorer({
             setBuildingsAvailable(
               managerRef.current?.buildingsAvailable ?? false,
             );
+            // Restore user pins from storage into the fresh style.
+            managerRef.current?.setPins(pinsRef.current);
             break;
           case "error":
             setError(event.error);
@@ -140,6 +180,9 @@ export function Map3DExplorer({
             break;
           case "buildingDeselect":
             setSelectedBuilding(null);
+            break;
+          case "pinsChanged":
+            setPins(event.pins);
             break;
           default:
             break;
@@ -261,6 +304,47 @@ export function Map3DExplorer({
     managerRef.current?.resetView();
   };
 
+  const selectedIsPinned = selectedBuilding
+    ? pins.some((pin) => pin.id === selectedBuilding.id)
+    : false;
+
+  const handleTogglePin = () => {
+    const manager = managerRef.current;
+    if (!manager || !selectedBuilding) return;
+    if (selectedIsPinned) {
+      manager.unpin(selectedBuilding.id);
+    } else {
+      manager.pinBuilding(selectedBuilding);
+    }
+  };
+
+  const handleShowProperty3D = () => {
+    const manager = managerRef.current;
+    if (!manager || !selectedProperty) return;
+    const pin = manager.pinProperty({
+      id: selectedProperty.id,
+      longitude: selectedProperty.longitude,
+      latitude: selectedProperty.latitude,
+      title: selectedProperty.title,
+    });
+    if (!manager.is3D) {
+      manager.set3DMode(true);
+      setIs3D(true);
+    }
+    manager.flyToCoordinate(pin.center, 17.5);
+  };
+
+  const handlePinActivate = (pin: PinnedBuilding) => {
+    const manager = managerRef.current;
+    if (!manager) return;
+    if (!manager.is3D) {
+      manager.set3DMode(true);
+      setIs3D(true);
+    }
+    manager.flyToCoordinate(pin.center, 17);
+    if (manager.getBuilding(pin.id)) manager.selectBuildingById(pin.id);
+  };
+
   /* ------------------------------- rendering ---------------------------- */
 
   if (!webglSupported) {
@@ -314,10 +398,12 @@ export function Map3DExplorer({
     >
       <h1 className="sr-only">نقشه سه‌بعدی تعاملی املاک</h1>
 
-      {/* Map canvas host */}
+      {/* Map canvas host — plain full-size block; MapLibre's own CSS forces
+          `position: relative` on its container, so absolute positioning here
+          would be overridden and collapse the height. */}
       <div
         ref={containerRef}
-        className="absolute inset-0 z-0"
+        className="relative z-0 h-full w-full"
         role="application"
         aria-label="نقشه سه‌بعدی تعاملی — با کلیدهای جهت‌دار جابه‌جا شوید"
       />
@@ -418,6 +504,46 @@ export function Map3DExplorer({
         </div>
       ) : null}
 
+      {/* Pinned properties tray ("املاک نشان‌شده") */}
+      {pins.length > 0 ? (
+        <div className="absolute inset-x-0 bottom-16 z-[1100] flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-14 lg:justify-center">
+          <span className="glass-dark flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[10px] font-bold text-amber-200">
+            <BookmarkCheck className="size-3.5" aria-hidden="true" />
+            املاک نشان‌شده ({toPersianDigits(pins.length)})
+          </span>
+          {pins.map((pin) => (
+            <span
+              key={pin.id}
+              className="glass-dark flex h-8 shrink-0 items-center rounded-full pe-1 ps-3 text-[11px] font-bold text-white/90"
+            >
+              <button
+                type="button"
+                onClick={() => handlePinActivate(pin)}
+                className="flex items-center gap-1.5"
+                aria-label={`نمایش ملک نشان‌شده ${pin.name} روی نقشه`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-2 rounded-sm",
+                    pin.kind === "property" ? "bg-sky-400" : "bg-amber-400",
+                  )}
+                />
+                {pin.name}
+              </button>
+              <button
+                type="button"
+                onClick={() => managerRef.current?.unpin(pin.id)}
+                aria-label={`حذف نشان ${pin.name}`}
+                className="ms-1 flex size-6 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
+              >
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
       {/* Loading overlay */}
       {!ready && !error ? (
         <div className="absolute inset-0 z-[1150] flex items-center justify-center bg-[#0b1626]/70 backdrop-blur-sm">
@@ -483,6 +609,8 @@ export function Map3DExplorer({
       {selectedBuilding ? (
         <BuildingPanel
           info={selectedBuilding}
+          isPinned={selectedIsPinned}
+          onTogglePin={handleTogglePin}
           onClose={() => {
             setSelectedBuilding(null);
             managerRef.current?.clearSelection();
@@ -498,6 +626,7 @@ export function Map3DExplorer({
           title={selectedProperty.title}
           price={selectedProperty.price}
           slug={selectedProperty.slug}
+          onShow3D={handleShowProperty3D}
           onClose={() => setSelectedPropertyId(null)}
         />
       ) : null}

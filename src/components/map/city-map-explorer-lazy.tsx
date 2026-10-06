@@ -15,7 +15,7 @@ const CityMapExplorer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[calc(100dvh-4rem)] w-full items-center justify-center bg-primary-950">
+      <div className="flex h-[calc(100dvh_-_4rem)] w-full items-center justify-center bg-primary-950">
         <span className="text-sm text-white/60">در حال بارگذاری نقشه…</span>
       </div>
     ),

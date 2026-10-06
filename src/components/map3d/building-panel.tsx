@@ -1,6 +1,14 @@
 "use client";
 
-import { Building2, ChevronLeft, ExternalLink, X } from "lucide-react";
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  Boxes,
+  Building2,
+  ChevronLeft,
+  ExternalLink,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 
 import type { BuildingInfo } from "@/lib/map3d";
@@ -55,10 +63,14 @@ function formatMeters(value: number): string {
 
 export function BuildingPanel({
   info,
+  isPinned,
+  onTogglePin,
   onClose,
   onFly,
 }: {
   info: BuildingInfo;
+  isPinned: boolean;
+  onTogglePin: () => void;
   onClose: () => void;
   onFly: () => void;
 }) {
@@ -191,6 +203,30 @@ export function BuildingPanel({
             پرواز به ساختمان
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={onTogglePin}
+          aria-pressed={isPinned}
+          className={cn(
+            "mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border text-xs font-bold transition-colors",
+            isPinned
+              ? "border-amber-400/40 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
+              : "border-white/15 bg-white/5 text-white/85 hover:bg-white/10",
+          )}
+        >
+          {isPinned ? (
+            <BookmarkCheck className="size-4" aria-hidden="true" />
+          ) : (
+            <BookmarkPlus className="size-4" aria-hidden="true" />
+          )}
+          {isPinned ? "نشان‌شده به عنوان ملک" : "نشان‌کردن به عنوان ملک"}
+        </button>
+        {isPinned ? (
+          <p className="mt-1.5 text-center text-[10px] leading-5 text-white/45">
+            این ساختمان در نقشه به‌صورت حجم سه‌بعدی کهربایی نمایش داده می‌شود.
+          </p>
+        ) : null}
       </div>
     </aside>
   );
@@ -201,11 +237,13 @@ export function PropertyMiniCard({
   title,
   price,
   slug,
+  onShow3D,
   onClose,
 }: {
   title: string;
   price: string;
   slug: string;
+  onShow3D: () => void;
   onClose: () => void;
 }) {
   return (
@@ -221,13 +259,23 @@ export function PropertyMiniCard({
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-extrabold">{title}</p>
           <p className="mt-1 text-base font-extrabold text-sky-300">{price}</p>
-          <Link
-            href={`/properties/${slug}`}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-sky-300 underline-offset-4 hover:underline"
-          >
-            مشاهده صفحه ملک
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-          </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onShow3D}
+              className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 underline-offset-4 hover:underline"
+            >
+              <Boxes className="size-3.5" aria-hidden="true" />
+              نمایش سه‌بعدی ملک
+            </button>
+            <Link
+              href={`/properties/${slug}`}
+              className="inline-flex items-center gap-1 text-xs font-bold text-sky-300 underline-offset-4 hover:underline"
+            >
+              مشاهده صفحه ملک
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
         <button
           type="button"

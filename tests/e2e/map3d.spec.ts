@@ -198,4 +198,132 @@ test.describe("3D map module", () => {
     );
     expect(zoomAfter).toBeGreaterThan(zoomBefore);
   });
+
+  test("pinning a building shows it as a persistent 3D property", async ({
+    page,
+  }) => {
+    await page.goto("/map3d?debug=1");
+    await waitForMapLoaded(page);
+
+    // Select the demo building and pin it.
+    await page
+      .getByRole("button", {
+        name: "نمایش ساختمان برج نمونه پلاس روی نقشه",
+      })
+      .click();
+    const panel = page.getByRole("complementary", {
+      name: /اطلاعات ساختمان/,
+    });
+    await expect(panel).toBeVisible();
+    await panel
+      .getByRole("button", { name: "نشان‌کردن به عنوان ملک" })
+      .click();
+    await expect(
+      panel.getByRole("button", { name: "نشان‌شده به عنوان ملک" }),
+    ).toBeVisible();
+
+    // The pin renders as a 3D volume and appears in the tray.
+    await page.waitForFunction(
+      () => {
+        const manager = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d;
+        return (
+          (manager?.map
+            ?.queryRenderedFeatures({ layers: ["app-map3d-pins-building"] })
+            .length ?? 0) > 0
+        );
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+    await expect(
+      page.getByRole("button", {
+        name: "نمایش ملک نشان‌شده برج نمونه پلاس روی نقشه",
+      }),
+    ).toBeVisible();
+
+    // Persistence across reload (localStorage restore).
+    await page.reload();
+    await waitForMapLoaded(page);
+    await expect(
+      page.getByRole("button", {
+        name: "نمایش ملک نشان‌شده برج نمونه پلاس روی نقشه",
+      }),
+    ).toBeVisible();
+    await page.waitForFunction(
+      () => {
+        const manager = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d;
+        return (
+          (manager?.map
+            ?.queryRenderedFeatures({ layers: ["app-map3d-pins-building"] })
+            .length ?? 0) > 0
+        );
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+
+    // Unpin removes both the chip and the 3D volume.
+    await page
+      .getByRole("button", { name: "حذف نشان برج نمونه پلاس" })
+      .click();
+    await expect(
+      page.getByRole("button", {
+        name: "نمایش ملک نشان‌شده برج نمونه پلاس روی نقشه",
+      }),
+    ).toHaveCount(0);
+  });
+
+  test("a listing can be shown as a 3D property volume", async ({ page }) => {
+    await page.goto("/map3d?debug=1");
+    await waitForMapLoaded(page);
+
+    // Fit the whole seeded coordinate spread (the demo data spans ~1°
+    // around Tehran), so the first marker is inside the viewport.
+    await page.evaluate(() => {
+      const map = (
+        window as unknown as { __map3d?: DebugManager | null }
+      ).__map3d?.map as unknown as {
+        fitBounds: (
+          bounds: [[number, number], [number, number]],
+          options?: { padding?: number; duration?: number },
+        ) => void;
+      };
+      map.fitBounds(
+        [
+          [50.5, 34.8],
+          [52.4, 37.2],
+        ],
+        { padding: 40, duration: 0 },
+      );
+    });
+    await page.waitForTimeout(1200);
+
+    // Activate the first property marker → show it in 3D.
+    await page.locator(".amlak3d-marker").first().click();
+    await page.getByRole("button", { name: "نمایش سه‌بعدی ملک" }).click();
+
+    await page.waitForFunction(
+      () => {
+        const manager = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d;
+        return (
+          (manager?.map
+            ?.queryRenderedFeatures({ layers: ["app-map3d-pins-property"] })
+            .length ?? 0) > 0
+        );
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+
+    // The pinned tray lists exactly one property pin.
+    await expect(
+      page.getByRole("button", { name: /نمایش ملک نشان‌شده .* روی نقشه/ }),
+    ).toHaveCount(1);
+  });
 });

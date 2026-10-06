@@ -28,6 +28,8 @@ export {
   type Map3DEventListener,
   type Map3DMarker,
   type Model3DConfig,
+  type PinnedBuilding,
+  type PinnedKind,
 } from "./types";
 export {
   DEFAULT_MAP_PROVIDER_ID,
@@ -78,6 +80,16 @@ export {
 } from "./custom-buildings";
 export { HighlightController, buildHighlightFeature } from "./highlight";
 export {
+  PinnedLayer,
+  buildPinnedFeature,
+  parsePins,
+  pinFromBuildingInfo,
+  pinFromProperty,
+  removePin,
+  serializePins,
+  upsertPin,
+} from "./pins";
+export {
   MapInteractionManager,
   buildingInfoFromGeoJSONFeature,
   featureToBuildingInfo,
@@ -88,4 +100,8 @@ export {
   CUSTOM_BUILDINGS_LAYER_ID,
   CUSTOM_BUILDINGS_SOURCE,
   HIGHLIGHT_SOURCE,
+  PINS_BUILDING_ID,
+  PINS_PROPERTY_ID,
+  PINS_SOURCE,
+  PINS_STORAGE_KEY,
 } from "./constants";
