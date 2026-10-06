@@ -1,0 +1,243 @@
+"use client";
+
+import { Building2, ChevronLeft, ExternalLink, X } from "lucide-react";
+import Link from "next/link";
+
+import type { BuildingInfo } from "@/lib/map3d";
+import { cn } from "@/lib/utils";
+
+/**
+ * Building information panel (spec §5).
+ *
+ * Dark-glass like the rest of the map chrome (theme-independent, floats
+ * over the basemap). Only fields that actually exist are rendered; the
+ * "other metadata" section lists remaining primitive tags, capped.
+ */
+
+const BASIS_LABELS: Record<string, string> = {
+  render_height: "ارتفاع رسمی (render_height)",
+  height: "ارتفاع ثبت‌شده (height)",
+  levels: "تخمین از تعداد طبقات",
+  default: "ارتفاع پیش‌فرض (داده‌ای موجود نبود)",
+};
+
+const FIELD_LABELS: Record<string, string> = {
+  "addr:street": "خیابان",
+  "addr:housenumber": "پلاک",
+  "addr:city": "شهر",
+  building: "نوع بنا",
+  type: "نوع",
+  status: "وضعیت",
+  operator: "بهره‌بردار",
+};
+
+/** Tags already rendered elsewhere — kept out of the metadata list. */
+const HIDDEN_KEYS = new Set([
+  "name",
+  "name:fa",
+  "name:en",
+  "title",
+  "height",
+  "render_height",
+  "min_height",
+  "render_min_height",
+  "building:levels",
+  "levels",
+  "id",
+  "osm_id",
+  "color",
+  ...Object.keys(FIELD_LABELS),
+]);
+
+function formatMeters(value: number): string {
+  return `${value.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} متر`;
+}
+
+export function BuildingPanel({
+  info,
+  onClose,
+  onFly,
+}: {
+  info: BuildingInfo;
+  onClose: () => void;
+  onFly: () => void;
+}) {
+  const rows: Array<{ label: string; value: string }> = [];
+  for (const [key, label] of Object.entries(FIELD_LABELS)) {
+    const value = info.properties[key];
+    if (typeof value === "string" && value.trim()) {
+      rows.push({ label, value: value.trim() });
+    }
+  }
+  if (info.levels !== null) {
+    rows.push({ label: "تعداد طبقات", value: String(info.levels) });
+  }
+  if (info.base > 0) {
+    rows.push({ label: "ارتفاع از سطح پایه", value: formatMeters(info.base) });
+  }
+
+  const extra = Object.entries(info.properties)
+    .filter(
+      ([key, value]) =>
+        !HIDDEN_KEYS.has(key) &&
+        !key.startsWith("__") &&
+        typeof value === "string" &&
+        value.trim() !== "",
+    )
+    .slice(0, 10);
+
+  return (
+    <aside
+      className={cn(
+        "z-[1200] flex flex-col overflow-hidden border border-white/10 bg-[#0a1626]/95 text-white shadow-2xl backdrop-blur-xl",
+        "fixed inset-x-0 bottom-0 max-h-[64dvh] rounded-t-2xl",
+        "lg:absolute lg:inset-x-auto lg:bottom-20 lg:right-4 lg:top-24 lg:max-h-none lg:w-[340px] lg:rounded-2xl",
+      )}
+      aria-label={`اطلاعات ساختمان: ${info.name ?? info.id}`}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
+      <header className="flex items-start gap-2 border-b border-white/10 p-4">
+        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10">
+          <Building2 className="size-4.5 text-sky-300" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-extrabold">
+            {info.name ?? "ساختمان بدون نام"}
+          </h2>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/60">
+            <span
+              className={cn(
+                "rounded-full border px-2 py-px font-bold",
+                info.kind === "custom"
+                  ? "border-teal-400/30 bg-teal-500/20 text-teal-300"
+                  : "border-white/15 bg-white/5 text-white/70",
+              )}
+            >
+              {info.kind === "custom" ? "ساختمان ثبت‌شده" : "داده OSM"}
+            </span>
+            <span className="truncate font-mono text-[10px]" dir="ltr">
+              {info.id}
+            </span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="بستن اطلاعات ساختمان"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
+        {/* Height — always present thanks to the fallback chain. */}
+        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <p className="text-[11px] text-white/55">ارتفاع</p>
+          <p className="text-lg font-extrabold text-sky-300">
+            {formatMeters(info.height)}
+          </p>
+          <p className="mt-0.5 text-[10px] text-white/45">
+            {BASIS_LABELS[info.heightBasis]}
+          </p>
+        </div>
+
+        {rows.length > 0 ? (
+          <dl className="mt-3 space-y-1.5">
+            {rows.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2 text-xs"
+              >
+                <dt className="text-white/55">{row.label}</dt>
+                <dd className="truncate font-bold">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        {extra.length > 0 ? (
+          <div className="mt-3">
+            <p className="text-[11px] font-bold text-white/70">
+              سایر اطلاعات
+            </p>
+            <ul className="mt-1.5 space-y-1">
+              {extra.map(([key, value]) => (
+                <li
+                  key={key}
+                  className="flex items-start justify-between gap-3 text-[11px]"
+                >
+                  <span className="shrink-0 font-mono text-white/40" dir="ltr">
+                    {key}
+                  </span>
+                  <span className="truncate text-left text-white/80">
+                    {String(value)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={onFly}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-sky-600 text-xs font-bold text-white transition-colors hover:bg-sky-500"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            پرواز به ساختمان
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/** Small card shown when an application property marker is activated. */
+export function PropertyMiniCard({
+  title,
+  price,
+  slug,
+  onClose,
+}: {
+  title: string;
+  price: string;
+  slug: string;
+  onClose: () => void;
+}) {
+  return (
+    <aside
+      className={cn(
+        "z-[1200] overflow-hidden border border-white/10 bg-[#0a1626]/95 text-white shadow-2xl backdrop-blur-xl",
+        "fixed inset-x-0 bottom-0 rounded-t-2xl",
+        "lg:absolute lg:inset-x-auto lg:bottom-20 lg:right-4 lg:w-[320px] lg:rounded-2xl",
+      )}
+      aria-label={`ملک: ${title}`}
+    >
+      <div className="flex items-start gap-3 p-4">
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-sm font-extrabold">{title}</p>
+          <p className="mt-1 text-base font-extrabold text-sky-300">{price}</p>
+          <Link
+            href={`/properties/${slug}`}
+            className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-sky-300 underline-offset-4 hover:underline"
+          >
+            مشاهده صفحه ملک
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="بستن کارت ملک"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </aside>
+  );
+}

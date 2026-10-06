@@ -63,15 +63,16 @@ export type CameraDefaults = {
 export const PITCH_2D = 0;
 export const PITCH_3D = 55;
 
-/** Event payload map emitted by the manager (application decides what to do). */
-export type Map3DEvents = {
-  ready: undefined;
-  buildingHover: BuildingInfo;
-  buildingLeave: BuildingInfo;
-  buildingSelect: BuildingInfo;
-  buildingDeselect: undefined;
-  error: Map3DError;
-};
+/** Discriminated event union emitted by the manager. */
+export type Map3DEvent =
+  | { type: "ready" }
+  | { type: "buildingHover"; building: BuildingInfo }
+  | { type: "buildingLeave"; building: BuildingInfo }
+  | { type: "buildingSelect"; building: BuildingInfo }
+  | { type: "buildingDeselect" }
+  | { type: "error"; error: Map3DError };
+
+export type Map3DEventListener = (event: Map3DEvent) => void;
 
 export type Map3DErrorCode =
   | "webgl-unavailable"
@@ -86,11 +87,6 @@ export type Map3DError = {
   message: string;
   cause?: unknown;
 };
-
-export type Map3DEventListener = <K extends keyof Map3DEvents>(
-  name: K,
-  payload: Map3DEvents[K],
-) => void;
 
 /** Optional GLB/GLTF placement (rendered through three.js custom layer). */
 export type Model3DConfig = {

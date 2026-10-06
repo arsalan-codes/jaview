@@ -12,6 +12,7 @@ import type {
 
 import {
   HIGHLIGHT_EXTRUSION_ID,
+  HIGHLIGHT_HOVER_ID,
   HIGHLIGHT_LINE_ID,
   HIGHLIGHT_POINT_ID,
   HIGHLIGHT_SOURCE,
@@ -92,26 +93,36 @@ export class HighlightController {
       });
     }
 
+    // Two separate extrusion layers (one per slot) with CONSTANT opacity:
+    // MapLibre silently drops a fill-extrusion layer whose opacity uses a
+    // data-driven expression, so slot selection lives in the layer filter
+    // and the colour/opacity stay per-layer constants.
     if (!map.getLayer(HIGHLIGHT_EXTRUSION_ID)) {
       map.addLayer({
         id: HIGHLIGHT_EXTRUSION_ID,
         type: "fill-extrusion",
         source: HIGHLIGHT_SOURCE,
+        filter: ["==", ["get", SLOT_PROP], "selected"],
         paint: {
-          "fill-extrusion-color": [
-            "case",
-            ["==", ["get", SLOT_PROP], "selected"],
-            SELECTED_COLOR,
-            HOVER_COLOR,
-          ],
+          "fill-extrusion-color": SELECTED_COLOR,
           "fill-extrusion-height": ["get", "__h"],
           "fill-extrusion-base": ["get", "__b"],
-          "fill-extrusion-opacity": [
-            "case",
-            ["==", ["get", SLOT_PROP], "selected"],
-            0.92,
-            0.55,
-          ],
+          "fill-extrusion-opacity": 0.92,
+        },
+      });
+    }
+
+    if (!map.getLayer(HIGHLIGHT_HOVER_ID)) {
+      map.addLayer({
+        id: HIGHLIGHT_HOVER_ID,
+        type: "fill-extrusion",
+        source: HIGHLIGHT_SOURCE,
+        filter: ["==", ["get", SLOT_PROP], "hover"],
+        paint: {
+          "fill-extrusion-color": HOVER_COLOR,
+          "fill-extrusion-height": ["get", "__h"],
+          "fill-extrusion-base": ["get", "__b"],
+          "fill-extrusion-opacity": 0.55,
         },
       });
     }

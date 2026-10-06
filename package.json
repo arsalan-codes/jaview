@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
+    "dev": "node scripts/sync-maplibre-worker.mjs && next dev",
+    "build": "node scripts/sync-maplibre-worker.mjs && prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:maplibre": "node scripts/sync-maplibre-worker.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1146.0",

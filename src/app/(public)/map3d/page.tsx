@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+
+import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
+import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
+import { formatPrice } from "@/lib/format";
+import { listMapMarkers } from "@/services/map.service";
+import { searchSchema } from "@/validations/property";
+
+import {
+  DEMO_CUSTOM_BUILDINGS,
+  quickPlacesFromBuildings,
+} from "./demo-buildings";
+
+/**
+ * /map3d — interactive 3D map (MapLibre GL + OpenFreeMap).
+ *
+ * OSM buildings extrude progressively from zoom 15; custom application
+ * buildings and property markers come from the app data layer. The
+ * engine lives in `src/lib/map3d`; this page only composes data + UI.
+ */
+
+export const metadata: Metadata = {
+  title: "نقشه سه‌بعدی",
+  description:
+    "نقشه سه‌بعدی تعاملی املاک با ساختمان‌های برجسته، انتخاب ساختمان و داده‌های سفارشی — مبتنی بر MapLibre و OpenFreeMap.",
+};
+
+const MAP_CENTER: [number, number] = [51.389, 35.6894];
+
+export default async function Map3DPage() {
+  const filters = searchSchema.parse({ city: "tehran", sort: "newest" });
+  const rows = await listMapMarkers(filters as never, 60);
+
+  const markers: Map3DMarkerInput[] = rows
+    .filter(
+      (row) =>
+        typeof row.latitude === "number" &&
+        typeof row.longitude === "number",
+    )
+    .map((row) => ({
+      id: row.id,
+      longitude: row.longitude as number,
+      latitude: row.latitude as number,
+      title: row.title,
+      price: formatPrice(row.price),
+      slug: row.slug,
+    }));
+
+  const quickPlaces = quickPlacesFromBuildings(DEMO_CUSTOM_BUILDINGS);
+
+  return (
+    <Map3DExplorer
+      center={MAP_CENTER}
+      zoom={16.4}
+      markers={markers}
+      customBuildings={DEMO_CUSTOM_BUILDINGS}
+      quickPlaces={quickPlaces}
+    />
+  );
+}

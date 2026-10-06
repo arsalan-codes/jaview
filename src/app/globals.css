@@ -416,6 +416,39 @@ body {
   color: #e6edf5;
 }
 
+/* ---------------------------------------------------------------------------
+   Map3D — property markers on the MapLibre canvas
+--------------------------------------------------------------------------- */
+.amlak3d-marker {
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.amlak3d-marker-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
+  transition: transform 120ms ease;
+}
+
+.amlak3d-marker:hover .amlak3d-marker-dot,
+.amlak3d-marker:focus-visible .amlak3d-marker-dot {
+  transform: scale(1.2);
+}
+
+.amlak3d-marker:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
 /* Utility: hide scrollbar on horizontal chip rows */
 .no-scrollbar {
   -ms-overflow-style: none;

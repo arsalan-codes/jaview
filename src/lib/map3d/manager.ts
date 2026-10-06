@@ -1,4 +1,4 @@
-import { AttributionControl, Map as MapLibreMap } from "maplibre-gl";
+import { AttributionControl, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 
 import { CameraController } from "./camera";
 import { detectWebGLSupport } from "./capabilities";
@@ -9,7 +9,6 @@ import {
 } from "./constants";
 import {
   add3DBuildings,
-  remove3DBuildings,
   setBuildingsVisible,
   type BuildingSourceInfo,
 } from "./buildings";
@@ -19,7 +18,10 @@ import {
   setCustomBuildingsVisible,
 } from "./custom-buildings";
 import { HighlightController } from "./highlight";
-import { MapInteractionManager } from "./interaction";
+import {
+  buildingInfoFromGeoJSONFeature,
+  MapInteractionManager,
+} from "./interaction";
 import { MarkerLayer } from "./markers";
 import { Model3DLayer } from "./models";
 import { getMapProvider, type MapProvider } from "./provider";
@@ -28,7 +30,6 @@ import {
   DEFAULT_HEIGHT_CONFIG,
   type Bounds,
   type BuildingInfo,
-  type CameraDefaults,
   type HeightConfig,
   type LngLat,
   type Map3DError,
@@ -49,6 +50,8 @@ export type MapManagerOptions = {
   container: HTMLElement;
   /** Provider registry id; defaults to OpenFreeMap Liberty. */
   providerId?: string;
+  /** Self-hosted MapLibre worker URL (defaults to /maplibre/…-worker.mjs). */
+  workerUrl?: string;
   center: LngLat;
   zoom?: number;
   heightConfig?: HeightConfig;
@@ -62,6 +65,22 @@ export type MapManagerOptions = {
 };
 
 const DEFAULT_ZOOM = 16;
+
+/**
+ * Self-hosted module worker (copied from the installed package by
+ * `scripts/sync-maplibre-worker.mjs`). Turbopack's production build does
+ * not resolve MapLibre's bundled worker URL, which leaves vector tiles
+ * unparsed; pointing at the served file is deterministic.
+ */
+const DEFAULT_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
+
+let workerUrlApplied = false;
+
+function ensureWorkerUrl(url: string): void {
+  if (workerUrlApplied) return;
+  workerUrlApplied = true;
+  setWorkerUrl(url);
+}
 
 export class MapManager {
   static isSupported(): boolean {
@@ -82,6 +101,7 @@ export class MapManager {
   private ready = false;
   private destroyed = false;
   private styleFailed = false;
+  private styleEverLoaded = false;
   private mode3d = false;
   private buildingsEnabled = true;
 
@@ -114,6 +134,7 @@ export class MapManager {
 
   init(): void {
     if (this.mapRef || this.destroyed) return;
+    ensureWorkerUrl(this.options.workerUrl ?? DEFAULT_WORKER_URL);
     const map = new MapLibreMap({
       container: this.options.container,
       style: this.provider.styleUrl,
@@ -125,7 +146,10 @@ export class MapManager {
       attributionControl: false,
     });
     map.addControl(
-      new AttributionControl({ compact: true }),
+      new AttributionControl({
+        compact: true,
+        customAttribution: this.provider.attribution,
+      }),
       "bottom-right",
     );
     this.mapRef = map;
@@ -156,6 +180,7 @@ export class MapManager {
   private handleStyleLoad = (): void => {
     const map = this.mapRef;
     if (!map || this.destroyed) return;
+    this.styleEverLoaded = true;
 
     // 1. OSM buildings — detected from the loaded style, never hard-coded.
     this.buildingSource = add3DBuildings(
@@ -174,6 +199,12 @@ export class MapManager {
       this.heightConfig,
     );
     if (custom.error) this.emitError(custom.error);
+    // Pre-register custom buildings so camera/select APIs work before the
+    // first hover (custom data is app-owned, unlike OSM features).
+    for (const feature of custom.features) {
+      const info = buildingInfoFromGeoJSONFeature(feature, this.heightConfig);
+      if (info) this.registry.set(info.id, info);
+    }
 
     // 3. Markers (application data).
     this.markerLayer = new MarkerLayer(map, this.onMarkerActivate);
@@ -184,7 +215,7 @@ export class MapManager {
     this.interactionManager = new MapInteractionManager(map, {
       queryLayers: () => this.interactiveLayerIds(),
       highlight: this.highlightController,
-      emit: (name, payload) => this.options.onEvent(name, payload),
+      emit: this.options.onEvent,
       heightConfig: this.heightConfig,
       remember: (info) => this.registry.set(info.id, info),
     });
@@ -205,30 +236,34 @@ export class MapManager {
 
     if (!this.ready) {
       this.ready = true;
-      this.options.onEvent("ready", undefined);
+      this.options.onEvent({ type: "ready" });
     }
   };
 
   private handleMapError = (event: { error?: unknown }): void => {
     const error = event.error as { message?: string; status?: number } | null;
     const message = error?.message ?? "خطای نامشخص نقشه";
-    // Style failures before the first successful load are fatal for the map.
-    if (!this.ready && !this.styleFailed) {
+    // A style failure shows up before any style was ever loaded AND while
+    // the style still has no layers. Source/tile hiccups (e.g. an optional
+    // raster relief layer) must never be reported as fatal.
+    const styleHasLayers = (this.mapRef?.getStyle()?.layers?.length ?? 0) > 0;
+    if (!this.ready && !this.styleEverLoaded && !styleHasLayers) {
       this.styleFailed = true;
       this.emitError({
         code: "style-failed",
         message: `بارگذاری استایل نقشه ناموفق بود: ${message}`,
         cause: event.error,
       });
+      return;
     }
-    // Tile/source hiccups after load are non-fatal — log only.
-    if (this.ready && error?.status) {
+    // Non-fatal after that point — log only.
+    if (error?.status) {
       console.warn("[map3d] non-fatal map error:", message);
     }
   };
 
   private emitError(error: Map3DError): void {
-    this.options.onEvent("error", error);
+    this.options.onEvent({ type: "error", error });
   }
 
   private interactiveLayerIds(): string[] {
@@ -246,6 +281,22 @@ export class MapManager {
     this.mode3d = enabled;
     this.cameraController?.set3DMode(enabled);
     this.applyVisibility();
+  }
+
+  /**
+   * Hot-swap the map style/provider. Layers, interaction and markers are
+   * re-attached automatically on the next `style.load`.
+   */
+  setStyle(providerId: string): boolean {
+    const provider = getMapProvider(providerId);
+    const map = this.mapRef;
+    if (!map || provider.id === this.provider.id) return false;
+    this.provider = provider;
+    this.styleFailed = false;
+    // Force the next style.load to run the full wiring and re-emit `ready`.
+    this.ready = false;
+    map.setStyle(provider.styleUrl);
+    return true;
   }
 
   setBuildingsVisible(visible: boolean): void {

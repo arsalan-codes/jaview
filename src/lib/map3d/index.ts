@@ -24,9 +24,9 @@ export {
   type LngLat,
   type Map3DError,
   type Map3DErrorCode,
+  type Map3DEvent,
   type Map3DEventListener,
   type Map3DMarker,
-  type Map3DEvents,
   type Model3DConfig,
 } from "./types";
 export {
@@ -79,6 +79,7 @@ export {
 export { HighlightController, buildHighlightFeature } from "./highlight";
 export {
   MapInteractionManager,
+  buildingInfoFromGeoJSONFeature,
   featureToBuildingInfo,
   type InteractionDeps,
 } from "./interaction";

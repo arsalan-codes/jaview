@@ -9,6 +9,7 @@ export const CUSTOM_BUILDINGS_LAYER_ID = "app-custom-buildings-extrusion";
 export const CUSTOM_BUILDINGS_OUTLINE_ID = "app-custom-buildings-outline";
 export const HIGHLIGHT_SOURCE = "app-map3d-highlight";
 export const HIGHLIGHT_EXTRUSION_ID = "app-map3d-highlight-extrusion";
+export const HIGHLIGHT_HOVER_ID = "app-map3d-highlight-hover";
 export const HIGHLIGHT_LINE_ID = "app-map3d-highlight-line";
 export const HIGHLIGHT_POINT_ID = "app-map3d-highlight-point";
 export const MARKER_SOURCE = "app-map3d-markers";

@@ -1,4 +1,4 @@
-import type { Geometry } from "geojson";
+import type { Feature, Geometry } from "geojson";
 import type {
   Map as MapLibreMap,
   MapGeoJSONFeature,
@@ -98,6 +98,42 @@ export function featureToBuildingInfo(
   };
 }
 
+/** Convert an application GeoJSON feature (custom buildings) to BuildingInfo. */
+export function buildingInfoFromGeoJSONFeature(
+  feature: Feature,
+  config: HeightConfig,
+  source: string = CUSTOM_BUILDINGS_SOURCE,
+): BuildingInfo | null {
+  const geometry = feature.geometry as Geometry;
+  if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") {
+    return null;
+  }
+  const center = geometryCenter(geometry);
+  if (!center) return null;
+
+  const properties = sanitizeProperties(feature.properties ?? {});
+  const idSource = properties.id ?? properties["@id"];
+  const id =
+    idSource != null && String(idSource).trim() !== ""
+      ? String(idSource)
+      : featureFallbackId(center);
+  const { height, basis } = resolveBuildingHeight(properties, config);
+
+  return {
+    id,
+    kind: "custom",
+    source,
+    properties,
+    geometry,
+    center,
+    height,
+    base: resolveBaseHeight(properties),
+    heightBasis: basis,
+    levels: resolveLevels(properties, config),
+    name: extractName(properties),
+  };
+}
+
 export class MapInteractionManager {
   private hovered: BuildingInfo | null = null;
   private selected: BuildingInfo | null = null;
@@ -141,7 +177,7 @@ export class MapInteractionManager {
     this.selected = info;
     this.deps.highlight.set("selected", buildHighlightFeature(info));
     this.deps.remember(info);
-    this.deps.emit("buildingSelect", info);
+    this.deps.emit({ type: "buildingSelect", building: info });
   }
 
   /** Clear the current selection (no-op when nothing is selected). */
@@ -149,7 +185,7 @@ export class MapInteractionManager {
     if (!this.selected) return;
     this.selected = null;
     this.deps.highlight.clear("selected");
-    this.deps.emit("buildingDeselect", undefined);
+    this.deps.emit({ type: "buildingDeselect" });
   }
 
   private queryAt(point: Point): MapGeoJSONFeature | null {
@@ -180,7 +216,7 @@ export class MapInteractionManager {
         this.hovered = null;
         this.deps.highlight.clear("hover");
         this.map.getCanvas().style.cursor = "";
-        this.deps.emit("buildingLeave", previous);
+        this.deps.emit({ type: "buildingLeave", building: previous });
       }
       return;
     }
@@ -201,7 +237,7 @@ export class MapInteractionManager {
       this.deps.highlight.set("hover", buildHighlightFeature(info));
     }
     this.deps.remember(info);
-    this.deps.emit("buildingHover", info);
+    this.deps.emit({ type: "buildingHover", building: info });
   }
 
   private onMouseOut = (): void => {
@@ -212,7 +248,7 @@ export class MapInteractionManager {
       this.hovered = null;
       this.deps.highlight.clear("hover");
       this.map.getCanvas().style.cursor = "";
-      this.deps.emit("buildingLeave", previous);
+      this.deps.emit({ type: "buildingLeave", building: previous });
     }
   };
 
