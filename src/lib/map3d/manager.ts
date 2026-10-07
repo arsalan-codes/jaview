@@ -391,6 +391,13 @@ export class MapManager {
     this.emitPins();
   }
 
+  /** Upsert an existing pin (e.g. an edited note) and re-emit. */
+  updatePin(pin: PinnedBuilding): void {
+    this.storedPins = upsertPin(this.storedPins, pin);
+    this.pinLayer?.add(pin);
+    this.emitPins();
+  }
+
   private emitPins(): void {
     this.options.onEvent({ type: "pinsChanged", pins: [...this.storedPins] });
   }

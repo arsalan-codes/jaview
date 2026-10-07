@@ -126,6 +126,7 @@ model User {
   notifications Notification[]
   activityLogs  ActivityLog[]
   resetTokens   PasswordResetToken[]
+  savedBuildings SavedBuilding[]
 
   @@index([role, status])
   @@index([createdAt])
@@ -403,6 +404,29 @@ model Favorite {
   @@unique([userId, propertyId])
   @@index([propertyId])
   @@index([userId, createdAt(sort: Desc)])
+}
+
+/// User-pinned buildings on the 3D map ("نشان‌کردن به عنوان ملک").
+/// pinId is the engine-side identifier (OSM feature id or "property:<id>").
+model SavedBuilding {
+  id        String   @id @default(cuid())
+  userId    String
+  pinId     String
+  kind      String   @default("building") // "building" | "property"
+  name      String
+  lng       Float
+  lat       Float
+  height    Float
+  base      Float    @default(0)
+  geometry  Json?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pinId])
+  @@index([userId, updatedAt(sort: Desc)])
 }
 
 model PropertyView {

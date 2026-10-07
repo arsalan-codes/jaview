@@ -7,9 +7,11 @@ import {
   Building2,
   ChevronLeft,
   ExternalLink,
+  StickyNote,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import * as React from "react";
 
 import type { BuildingInfo } from "@/lib/map3d";
 import { cn } from "@/lib/utils";
@@ -65,15 +67,22 @@ export function BuildingPanel({
   info,
   isPinned,
   onTogglePin,
+  note,
+  onSaveNote,
+  syncEnabled,
   onClose,
   onFly,
 }: {
   info: BuildingInfo;
   isPinned: boolean;
   onTogglePin: () => void;
+  note: string | null;
+  onSaveNote: (note: string) => void;
+  syncEnabled: boolean;
   onClose: () => void;
   onFly: () => void;
 }) {
+  const [draft, setDraft] = React.useState(note ?? "");
   const rows: Array<{ label: string; value: string }> = [];
   for (const [key, label] of Object.entries(FIELD_LABELS)) {
     const value = info.properties[key];
@@ -226,6 +235,48 @@ export function BuildingPanel({
           <p className="mt-1.5 text-center text-[10px] leading-5 text-white/45">
             این ساختمان در نقشه به‌صورت حجم سه‌بعدی کهربایی نمایش داده می‌شود.
           </p>
+        ) : null}
+
+        {/* Note editor — only meaningful once the building is pinned. */}
+        {isPinned ? (
+          <div className="mt-3">
+            <label
+              htmlFor="pin-note"
+              className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-white/70"
+            >
+              <StickyNote className="size-3.5" aria-hidden="true" />
+              یادداشت شما
+            </label>
+            <textarea
+              id="pin-note"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => {
+                const next = draft.trim();
+                if (next !== (note ?? "")) onSaveNote(next);
+              }}
+              rows={2}
+              maxLength={500}
+              placeholder="مثلاً: قیمت پیشنهادی، تماس با مالک، وضعیت بازدید…"
+              className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs leading-6 text-white outline-none transition-colors placeholder:text-white/35 focus:border-sky-400/50"
+            />
+            <p className="mt-1 text-[10px] leading-5 text-white/40">
+              {syncEnabled ? (
+                "یادداشت در حساب شما ذخیره و بین دستگاه‌ها همگام می‌شود."
+              ) : (
+                <>
+                  برای ذخیره در حساب و همگام‌سازی بین دستگاه‌ها{" "}
+                  <Link
+                    href="/login"
+                    className="text-sky-300 underline-offset-4 hover:underline"
+                  >
+                    وارد شوید
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          </div>
         ) : null}
       </div>
     </aside>

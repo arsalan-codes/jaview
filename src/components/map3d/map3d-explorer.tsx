@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { AlertTriangle, BookmarkCheck, Compass, Loader2, MapPin, Mountain, X } from "lucide-react";
+import { AlertTriangle, BookmarkCheck, Compass, Loader2, MapPin, Mountain, StickyNote, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -20,6 +20,12 @@ import {
   type Map3DError,
   type PinnedBuilding,
 } from "@/lib/map3d";
+import {
+  removePinFromServer,
+  savedPinToPinnedBuilding,
+  savePinToServer,
+  type SavedPinDto,
+} from "@/lib/saved-buildings-client";
 import { toPersianDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -53,8 +59,33 @@ export type Map3DExplorerProps = {
   markers?: Map3DMarkerInput[];
   customBuildings?: unknown;
   quickPlaces?: Map3DQuickPlace[];
+  /** Account pins (logged-in users) — server list, synced on changes. */
+  initialSavedPins?: SavedPinDto[];
+  /** True when the visitor is signed in (enables account sync + notes). */
+  syncEnabled?: boolean;
   height?: string;
 };
+
+/** Diff two pin lists and mirror the change onto the account. */
+function syncPinDiff(prev: PinnedBuilding[], next: PinnedBuilding[]): void {
+  const prevById = new Map(prev.map((pin) => [pin.id, pin]));
+  const nextById = new Map(next.map((pin) => [pin.id, pin]));
+  for (const pin of next) {
+    const old = prevById.get(pin.id);
+    if (
+      !old ||
+      old.note !== pin.note ||
+      old.height !== pin.height ||
+      old.name !== pin.name ||
+      old.kind !== pin.kind
+    ) {
+      void savePinToServer(pin);
+    }
+  }
+  for (const pin of prev) {
+    if (!nextById.has(pin.id)) void removePinFromServer(pin.id);
+  }
+}
 
 export function Map3DExplorer({
   center,
@@ -62,6 +93,8 @@ export function Map3DExplorer({
   markers = [],
   customBuildings,
   quickPlaces = [],
+  initialSavedPins,
+  syncEnabled = false,
   height = "h-[calc(100dvh_-_4rem)]",
 }: Map3DExplorerProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -86,17 +119,27 @@ export function Map3DExplorer({
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<
     string | null
   >(null);
-  const [pins, setPins] = React.useState<PinnedBuilding[]>(() => {
+  // Server ∪ local merge, computed once: the account list is authoritative,
+  // guest-made local pins are kept (and later uploaded when sync is on).
+  const initialMerge = React.useMemo(() => {
+    let localPins: PinnedBuilding[] = [];
     try {
-      return parsePins(
+      localPins =
         typeof window === "undefined"
-          ? null
-          : window.localStorage.getItem(PINS_STORAGE_KEY),
-      );
+          ? []
+          : parsePins(window.localStorage.getItem(PINS_STORAGE_KEY));
     } catch {
-      return [];
+      localPins = [];
     }
-  });
+    const serverPins = (initialSavedPins ?? []).map(savedPinToPinnedBuilding);
+    const serverIds = new Set(serverPins.map((pin) => pin.id));
+    const localOnly = localPins.filter((pin) => !serverIds.has(pin.id));
+    return { merged: [...serverPins, ...localOnly], localOnly };
+  }, [initialSavedPins]);
+
+  const [pins, setPins] = React.useState<PinnedBuilding[]>(initialMerge.merged);
+
+  const prevPinsRef = React.useRef<PinnedBuilding[]>(initialMerge.merged);
 
   const pinsRef = React.useRef(pins);
   React.useEffect(() => {
@@ -168,7 +211,7 @@ export function Map3DExplorer({
             setBuildingsAvailable(
               managerRef.current?.buildingsAvailable ?? false,
             );
-            // Restore user pins from storage into the fresh style.
+            // Restore user pins from storage/account into the fresh style.
             managerRef.current?.setPins(pinsRef.current);
             break;
           case "error":
@@ -181,9 +224,14 @@ export function Map3DExplorer({
           case "buildingDeselect":
             setSelectedBuilding(null);
             break;
-          case "pinsChanged":
-            setPins(event.pins);
+          case "pinsChanged": {
+            const next = event.pins;
+            // Mirror add/update/remove onto the account when signed in.
+            if (syncEnabled) syncPinDiff(prevPinsRef.current, next);
+            prevPinsRef.current = next;
+            setPins(next);
             break;
+          }
           default:
             break;
         }
@@ -200,6 +248,14 @@ export function Map3DExplorer({
     // lifetime; retryKey forces a clean re-create after a style failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [webglSupported, retryKey]);
+
+  // Upload guest-made pins once a signed-in session is live (one-shot).
+  React.useEffect(() => {
+    if (!ready || !syncEnabled) return;
+    for (const pin of initialMerge.localOnly) {
+      void savePinToServer(pin);
+    }
+  }, [ready, syncEnabled, initialMerge]);
 
   // Surface a hint when the basemap takes unusually long.
   React.useEffect(() => {
@@ -316,6 +372,16 @@ export function Map3DExplorer({
     } else {
       manager.pinBuilding(selectedBuilding);
     }
+  };
+
+  const selectedPin = selectedBuilding
+    ? (pins.find((pin) => pin.id === selectedBuilding.id) ?? null)
+    : null;
+
+  const handleSaveNote = (note: string) => {
+    const manager = managerRef.current;
+    if (!manager || !selectedPin) return;
+    manager.updatePin({ ...selectedPin, note: note || null });
   };
 
   const handleShowProperty3D = () => {
@@ -521,6 +587,7 @@ export function Map3DExplorer({
                 onClick={() => handlePinActivate(pin)}
                 className="flex items-center gap-1.5"
                 aria-label={`نمایش ملک نشان‌شده ${pin.name} روی نقشه`}
+                title={pin.note ?? undefined}
               >
                 <span
                   aria-hidden="true"
@@ -530,6 +597,12 @@ export function Map3DExplorer({
                   )}
                 />
                 {pin.name}
+                {pin.note ? (
+                  <StickyNote
+                    className="size-3 text-white/50"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </button>
               <button
                 type="button"
@@ -608,8 +681,12 @@ export function Map3DExplorer({
       {/* Selection panels */}
       {selectedBuilding ? (
         <BuildingPanel
+          key={selectedBuilding.id}
           info={selectedBuilding}
           isPinned={selectedIsPinned}
+          note={selectedPin?.note ?? null}
+          syncEnabled={syncEnabled}
+          onSaveNote={handleSaveNote}
           onTogglePin={handleTogglePin}
           onClose={() => {
             setSelectedBuilding(null);

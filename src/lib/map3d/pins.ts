@@ -90,6 +90,7 @@ export function pinFromBuildingInfo(info: BuildingInfo): PinnedBuilding {
     height: info.height,
     base: info.base,
     geometry: info.geometry,
+    note: null,
   };
 }
 
@@ -108,6 +109,7 @@ export function pinFromProperty(input: {
     height: input.height ?? DEFAULT_HEIGHT_CONFIG.defaultHeight * 2.5,
     base: 0,
     geometry: null,
+    note: null,
   };
 }
 
@@ -171,6 +173,10 @@ export function parsePins(raw: string | null | undefined): PinnedBuilding[] {
     const geometry = isValidGeometry(candidate.geometry)
       ? (candidate.geometry as Geometry)
       : null;
+    const note =
+      typeof candidate.note === "string" && candidate.note.trim()
+        ? candidate.note.trim().slice(0, 500)
+        : null;
 
     pins.push({
       id,
@@ -180,6 +186,7 @@ export function parsePins(raw: string | null | undefined): PinnedBuilding[] {
       height,
       base,
       geometry,
+      note,
     });
     if (pins.length >= MAX_PINS) break;
   }

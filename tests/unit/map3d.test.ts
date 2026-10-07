@@ -688,6 +688,7 @@ describe("property pins (نشان‌کردن به عنوان ملک)", () => {
         height: DEFAULT_HEIGHT_CONFIG.defaultHeight,
         base: 0,
         geometry: null,
+        note: null,
       },
     ]);
   });

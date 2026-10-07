@@ -114,6 +114,8 @@ export type PinnedBuilding = {
   base: number;
   /** Real building footprint when known; null → synthesised volume. */
   geometry: Geometry | null;
+  /** Optional user note ("یادداشت") synced with the account. */
+  note?: string | null;
 };
 
 /** Property marker payload — the app-data layer on top of the map. */

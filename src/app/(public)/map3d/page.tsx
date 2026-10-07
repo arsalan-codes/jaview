@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 
 import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
 import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
+import { getSessionUser } from "@/lib/auth";
 import { formatPrice } from "@/lib/format";
 import { listMapMarkers } from "@/services/map.service";
+import { listSavedBuildings } from "@/services/saved-building.service";
 import { searchSchema } from "@/validations/property";
 
 import {
@@ -28,8 +30,13 @@ export const metadata: Metadata = {
 const MAP_CENTER: [number, number] = [51.389, 35.6894];
 
 export default async function Map3DPage() {
+  const user = await getSessionUser();
+
   const filters = searchSchema.parse({ city: "tehran", sort: "newest" });
-  const rows = await listMapMarkers(filters as never, 60);
+  const [rows, savedPins] = await Promise.all([
+    listMapMarkers(filters as never, 60),
+    user ? listSavedBuildings(user) : Promise.resolve([]),
+  ]);
 
   const markers: Map3DMarkerInput[] = rows
     .filter(
@@ -55,6 +62,8 @@ export default async function Map3DPage() {
       markers={markers}
       customBuildings={DEMO_CUSTOM_BUILDINGS}
       quickPlaces={quickPlaces}
+      initialSavedPins={savedPins}
+      syncEnabled={Boolean(user)}
     />
   );
 }
