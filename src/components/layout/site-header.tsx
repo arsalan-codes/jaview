@@ -1,19 +1,48 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { mainNav, site } from "@/config/site";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/rbac";
 
 /**
- * Site header — navy bar with logo, main navigation and
- * auth actions (spec §5).
+ * Site header — navy bar with logo, main navigation and auth actions (spec §5).
+ *
+ * On the homepage the bar starts transparent, floating over the hero photo,
+ * and turns into the solid navy bar once the page is scrolled (reference
+ * pattern). Every other route renders solid immediately.
  */
 export function SiteHeader({ user }: { user: AuthUser | null }) {
+  const pathname = usePathname();
+  const canOverlay = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!canOverlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [canOverlay]);
+
+  const overlay = canOverlay && !scrolled;
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-primary-700/95 text-white shadow-header backdrop-blur-md">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 w-full border-b text-white transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300",
+        overlay
+          ? "border-white/15 bg-transparent shadow-none backdrop-blur-0"
+          : "border-transparent bg-primary-700/95 shadow-header backdrop-blur-md",
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         {/* Mobile hamburger */}
         <MobileNav user={user} />
@@ -24,7 +53,7 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
           className="flex items-center gap-2 shrink-0"
           aria-label={`${site.name} — صفحه اصلی`}
         >
-          <span className="flex size-9 items-center justify-center rounded-lg bg-white/10">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-white/15">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -52,15 +81,27 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
           className="hidden items-center gap-1 lg:flex"
           aria-label="منوی اصلی"
         >
-          {mainNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {mainNav.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+                  active
+                    ? "bg-white/10 text-white"
+                    : "text-white/85",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="ms-auto flex items-center gap-1">

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <ContentPage
+      eyebrow="پشتیبانی"
       title="تماس با ما"
       subtitle="ما همیشه در خدمت شما هستیم"
     >

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <ContentPage title="حریم خصوصی">
+    <ContentPage eyebrow="امنیت و اعتماد" title="حریم خصوصی">
       <h2 className="pt-2 text-base font-extrabold text-foreground">
         اطلاعاتی که جمع‌آوری می‌کنیم
       </h2>

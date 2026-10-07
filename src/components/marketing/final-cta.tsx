@@ -1,0 +1,57 @@
+import { ArrowLeft, MessageCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
+
+import { TrustChips } from "@/components/marketing/trust-chips";
+
+/**
+ * Closing CTA — deep navy band with an accent glow, mirroring the
+ * reference site's gradient closer but in the AmlakPlus identity.
+ */
+export function FinalCta() {
+  return (
+    <section className="band relative overflow-hidden">
+      {/* accent glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 -left-24 h-72 w-96 rounded-full bg-accent-500/10 blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
+        <span className="eyebrow">همین حالا شروع کنید</span>
+
+        <h2 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
+          ملک خود را برای فروش یا اجاره ثبت کنید
+        </h2>
+
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
+          ثبت آگهی رایگان است؛ پس از بازبینی در برابر هزاران جست‌وجوگر ملک
+          نمایش داده می‌شود و مشاوران ما تا پایان معامله کنار شما هستند.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/dashboard/properties/new"
+            className="cta-grad inline-flex h-12 items-center gap-2 rounded-lg px-7 text-sm font-bold"
+          >
+            <Sparkles className="size-4" aria-hidden="true" />
+            ثبت آگهی رایگان
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/agents"
+            className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-7 text-sm font-semibold text-white transition-colors hover:border-white/45 hover:bg-white/10"
+          >
+            <MessageCircle className="size-4" aria-hidden="true" />
+            گفتگو با مشاوران
+          </Link>
+        </div>
+
+        <TrustChips tone="on-dark" className="mt-9" />
+      </div>
+    </section>
+  );
+}

@@ -15,7 +15,9 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-full flex-col">
       <SiteHeader user={user} />
-      <main className="flex-1">{children}</main>
+      {/* The header is fixed (it floats over the homepage hero), so reserve
+          its 4rem height here; the home hero cancels it with -mt-16. */}
+      <main className="flex-1 pt-16">{children}</main>
       <SiteFooter />
     </div>
   );

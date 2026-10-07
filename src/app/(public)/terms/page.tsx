@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <ContentPage title="شرایط استفاده">
+    <ContentPage eyebrow="راهنما" title="شرایط استفاده">
       <p>
         با استفاده از {new Date().getFullYear()} وب‌سایت املاک
         پلاس، شما شرایط زیر را می‌پذیرید. اگر با هر بخشی از

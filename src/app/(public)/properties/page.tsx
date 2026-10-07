@@ -43,7 +43,8 @@ export default async function PropertiesPage({
       {/* Page header */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+          <span className="eyebrow mb-2.5">جست‌وجوی ملک</span>
+          <h1 className="font-display text-xl font-black text-foreground sm:text-2xl">
             آگهی‌ها
           </h1>
           <p className="mt-1 text-sm text-muted">

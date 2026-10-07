@@ -212,7 +212,7 @@ export default async function PropertyDetailPage({
                   <Badge className="bg-warning text-white">ویژه</Badge>
                 ) : null}
               </div>
-              <h1 className="mt-2 text-xl font-extrabold text-foreground sm:text-2xl">
+              <h1 className="mt-2 font-display text-xl font-black leading-snug text-foreground sm:text-2xl">
                 {property.title}
               </h1>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted">

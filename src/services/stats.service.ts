@@ -4,6 +4,47 @@ import { prisma } from "@/lib/prisma";
  * Dashboard statistics — admin + agent views (spec §17, §44, §64).
  */
 
+/** Public homepage statistics (see src/components/marketing/stats-section). */
+export type PublicStats = {
+  /** PUBLISHED listings currently live. */
+  properties: number;
+  /** Cities covered by the region tree. */
+  cities: number;
+  /** Provinces covered. */
+  provinces: number;
+  /** Active agents with a public profile. */
+  agents: number;
+  /** Views across published listings. */
+  views: number;
+};
+
+/**
+ * Marketing statistics for the public site.
+ *
+ * Every figure rendered in the homepage stats band is computed from the
+ * database — no hard-coded social proof ("no fake UI").
+ */
+export async function getPublicStats(): Promise<PublicStats> {
+  const [properties, cities, provinces, agents, views] = await Promise.all([
+    prisma.property.count({ where: { status: "PUBLISHED" } }),
+    prisma.city.count(),
+    prisma.province.count(),
+    prisma.agentProfile.count({ where: { user: { status: "ACTIVE" } } }),
+    prisma.property.aggregate({
+      where: { status: "PUBLISHED" },
+      _sum: { viewCount: true },
+    }),
+  ]);
+
+  return {
+    properties,
+    cities,
+    provinces,
+    agents,
+    views: views._sum.viewCount ?? 0,
+  };
+}
+
 export async function getAdminStats() {
   const [
     totalUsers,

@@ -60,7 +60,7 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
           />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+              <h1 className="font-display text-xl font-black text-foreground sm:text-2xl">
                 {agent.name}
               </h1>
               {agent.isVerified ? (

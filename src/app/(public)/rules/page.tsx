@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RulesPage() {
   return (
-    <ContentPage title="قوانین و مقررات">
+    <ContentPage eyebrow="راهنما" title="قوانین و مقررات">
       <h2 className="pt-2 text-base font-extrabold text-foreground">
         ۱. ثبت آگهی
       </h2>

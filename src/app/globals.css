@@ -123,6 +123,21 @@
 
   /* Glass (on brand bands) */
   --glass-bg: rgb(255 255 255 / 0.75);
+
+  /* Motion — premium easing (mirrors the reference system) */
+  --motion-easing-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Marketing surface — deep navy band used by hero / final CTA / footer */
+  --band: #061220;
+  /* Eyebrow accent — blue tint that reads on both light and dark bands */
+  --eyebrow-fg: #2563eb;
+  --eyebrow-bg: rgb(37 99 235 / 0.1);
+  --eyebrow-bd: rgb(37 99 235 / 0.25);
+
+  /* Primary CTA gradient (accent blue — keeps the navy identity) */
+  --cta-grad: linear-gradient(to left, #3b82f6, #2563eb);
+  --cta-grad-hover: linear-gradient(to left, #2563eb, #1d4ed8);
 }
 
 .dark {
@@ -179,6 +194,11 @@
 
   /* Glass on dark brand bands */
   --glass-bg: rgb(11 18 32 / 0.75);
+
+  /* Eyebrow on dark surfaces — brighter blue so it stays legible */
+  --eyebrow-fg: #6ea8fe;
+  --eyebrow-bg: rgb(110 168 254 / 0.12);
+  --eyebrow-bd: rgb(110 168 254 / 0.3);
 }
 
 @theme inline {
@@ -225,6 +245,12 @@
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
   --shadow-header: var(--shadow-header);
+
+  /* Marketing bands + eyebrow (see :root / .dark) */
+  --color-band: var(--band);
+  --color-eyebrow-fg: var(--eyebrow-fg);
+  --color-eyebrow-bg: var(--eyebrow-bg);
+  --color-eyebrow-bd: var(--eyebrow-bd);
 }
 
 /* ---------------------------------------------------------------------------
@@ -290,6 +316,78 @@ body {
 /* Persian numerals in tabular data helpers */
 .num {
   font-feature-settings: "tnum";
+}
+
+/* ---------------------------------------------------------------------------
+   Marketing primitives (exiramlak-style rhythm, navy identity)
+
+   .eyebrow      — rounded-full kicker pill above every section heading
+   .cta-grad     — accent-blue gradient primary button (brand-safe CTA)
+   .band         — deep navy marketing band (hero / final CTA / footer)
+   .rule-top     — hairline divider used between light sections
+--------------------------------------------------------------------------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--eyebrow-bd);
+  background: var(--eyebrow-bg);
+  color: var(--eyebrow-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.cta-grad {
+  background-image: var(--cta-grad);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.22),
+    0 10px 24px -10px rgb(37 99 235 / 0.7);
+  transition:
+    background-image var(--motion-duration-normal) var(--motion-easing-premium),
+    transform var(--motion-duration-fast) var(--motion-easing-premium),
+    box-shadow var(--motion-duration-normal) var(--motion-easing-premium);
+}
+
+.cta-grad:hover {
+  background-image: var(--cta-grad-hover);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.28),
+    0 14px 30px -10px rgb(37 99 235 / 0.8);
+}
+
+.cta-grad:active {
+  transform: translateY(1px);
+}
+
+/* Dark-band scope: flip the theme tokens so the same utilities
+   (text-foreground / text-muted / border-border-soft / .eyebrow) stay
+   legible on a deep navy or photographic band in *both* themes. */
+.band,
+.on-dark {
+  --foreground: #e6edf5;
+  --muted: rgb(214 226 240 / 0.74);
+  --border-soft: rgb(255 255 255 / 0.12);
+  --surface: rgb(255 255 255 / 0.05);
+  --surface-container-low: rgb(255 255 255 / 0.07);
+  --secondary: #93c5fd;
+  --secondary-container: rgb(147 197 253 / 0.14);
+  --on-secondary-container: #dbeafe;
+  --eyebrow-fg: #93c5fd;
+  --eyebrow-bg: rgb(147 197 253 / 0.12);
+  --eyebrow-bd: rgb(147 197 253 / 0.32);
+}
+
+.band {
+  background: var(--band);
+}
+
+.rule-top {
+  border-top: 1px solid var(--border-soft);
 }
 
 /* Respect users who prefer reduced motion */
