@@ -1,5 +1,9 @@
+import { cookies } from "next/headers";
+
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { destroySession } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 import { resetPassword } from "@/services/auth.service";
 import { resetPasswordSchema } from "@/validations/auth";
 
@@ -7,6 +11,17 @@ export const POST = apiHandler(async (request: Request) => {
   const ipHeader = request.headers.get("x-forwarded-for") ?? "local";
   enforceRateLimit(`reset:${ipHeader.split(",")[0].trim()}`, 10, 60_000);
   const input = await parseBody(request, resetPasswordSchema);
-  await resetPassword(input);
+  const userId = await resetPassword(input);
+
+  // The reset revoked every session of that account. If the caller is
+  // holding that account's cookie, clear it here — otherwise the browser
+  // keeps presenting a JWT with no backing session.
+  const store = await cookies();
+  const jwt = store.get(SESSION_COOKIE)?.value;
+  if (jwt) {
+    const claims = await verifySessionToken(jwt);
+    if (claims?.userId === userId) await destroySession();
+  }
+
   return jsonOk({ message: "رمز عبور با موفقیت تغییر کرد." });
 });

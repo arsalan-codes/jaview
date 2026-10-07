@@ -8,6 +8,15 @@ import { verifySessionToken } from "@/lib/session-token";
  * protected areas. Performs a stateless JWT check only —
  * the dashboard/admin layouts re-verify against the DB
  * (session revoked / user disabled still redirected).
+ *
+ * The auth pages (/login, /register, /forgot-password) are deliberately
+ * NOT redirected here. A stateless JWT survives session revocation
+ * (password change/reset revoke DB rows but the cookie stays valid for
+ * its full TTL), so redirecting them from the JWT would make
+ * `/dashboard` → 307 `/login` → 307 `/dashboard` loop forever for a
+ * user whose session no longer exists. Those pages do their own
+ * authoritative `getSessionUser()` check and render the form when the
+ * session is gone, which is what actually terminates the loop.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -23,25 +32,9 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Already logged-in users skip the auth pages.
-  if (
-    session &&
-    (pathname === "/login" ||
-      pathname === "/register" ||
-      pathname === "/forgot-password")
-  ) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
-  ],
+  matcher: ["/dashboard/:path*", "/admin/:path*"],
 };

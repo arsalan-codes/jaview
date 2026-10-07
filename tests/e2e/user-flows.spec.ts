@@ -50,6 +50,84 @@ test.describe("change password", () => {
       page.getByText(/با موفقیت تغییر/),
     ).toBeVisible({ timeout: 10_000 });
   });
+
+  test("password change logs this device out without a redirect loop", async ({
+    page,
+  }) => {
+    const email = `e2e-loop-${Date.now()}@example.com`;
+
+    await page.goto("/register");
+    await page.getByLabel(/نام و نام خانوادگی/).fill("تست حلقه");
+    await page.getByLabel(/ایمیل/).fill(email);
+    await page.getByLabel(/رمز عبور/).first().fill("firstpass123");
+    await page.getByRole("button", { name: /ثبت‌نام/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+
+    await page.goto("/dashboard/settings");
+    await page.getByLabel(/فعلی/).fill("firstpass123");
+    await page.getByLabel(/جدید/).first().fill("secondpass456");
+    await page.getByRole("button", { name: /تغییر رمز/ }).click();
+    await expect(
+      page.getByText(/با موفقیت تغییر/),
+    ).toBeVisible({ timeout: 10_000 });
+
+    // Every session (ours included) was revoked, so the cookie has to go
+    // with them: /dashboard lands on the login form and stays there.
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/, { timeout: 20_000 });
+    await expect(page.getByLabel(/ایمیل/)).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/login/);
+
+    // The new password still works.
+    await page.getByLabel(/ایمیل/).fill(email);
+    await page.getByLabel(/رمز عبور/).first().fill("secondpass456");
+    await page.getByRole("button", { name: /ورود/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+  });
+
+  test("a revoked session lands on the login form instead of looping", async ({
+    page,
+    context,
+  }) => {
+    const email = `e2e-revoke-${Date.now()}@example.com`;
+
+    await page.goto("/register");
+    await page.getByLabel(/نام و نام خانوادگی/).fill("تست ابطال");
+    await page.getByLabel(/ایمیل/).fill(email);
+    await page.getByLabel(/رمز عبور/).first().fill("firstpass123");
+    await page.getByRole("button", { name: /ثبت‌نام/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+
+    // Snapshot the cookie while it is still backed by a DB session.
+    const cookie = (await context.cookies()).find(
+      (c) => c.name === "amlakplus_session",
+    );
+    expect(cookie, "session cookie after login").toBeTruthy();
+
+    // Log out: the DB session row is deleted and the cookie cleared...
+    const res = await context.request.post("/api/auth/logout");
+    expect(res.ok()).toBeTruthy();
+
+    // ...but the JWT is still cryptographically valid for 30 days. Putting
+    // it back reproduces the state a revoked session always had, and the
+    // exact mismatch behind the /dashboard ⇄ /login loop.
+    await context.addCookies([cookie!]);
+
+    // The proxy trusts the JWT, so the request reaches the dashboard,
+    // which bounces once to /login — and /login must render the form
+    // rather than bouncing straight back (that would end in
+    // ERR_TOO_MANY_REDIRECTS).
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/, { timeout: 20_000 });
+    await expect(page.getByLabel(/ایمیل/)).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/login/);
+
+    // Signing back in replaces the dead cookie with a fresh session.
+    await page.getByLabel(/ایمیل/).fill(email);
+    await page.getByLabel(/رمز عبور/).first().fill("firstpass123");
+    await page.getByRole("button", { name: /ورود/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+  });
 });
 
 test.describe("admin moderation", () => {

@@ -169,9 +169,15 @@ export async function requestPasswordReset(
   return { resetUrl: `${appUrl}/reset-password?token=${token}` };
 }
 
+/**
+ * Consume a reset link and set the new password.
+ *
+ * @returns the id of the account whose password was reset, so the route
+ *   can drop the caller's cookie when it belongs to that account.
+ */
 export async function resetPassword(
   input: ResetPasswordInput,
-): Promise<void> {
+): Promise<string> {
   const candidates = await prisma.passwordResetToken.findMany({
     where: { expiresAt: { gt: new Date() }, usedAt: null },
     include: { user: true },
@@ -203,6 +209,8 @@ export async function resetPassword(
   ]);
 
   logger.info("Password reset completed", { userId: match.userId });
+
+  return match.userId;
 }
 
 /** Map a Prisma user row to the session-safe AuthUser shape. */
