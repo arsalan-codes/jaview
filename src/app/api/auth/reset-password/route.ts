@@ -1,15 +1,14 @@
-import { cookies } from "next/headers";
-
-import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { apiHandler, jsonOk, parseBody, rateLimitKey } from "@/lib/api";
 import { destroySession } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 import { resetPassword } from "@/services/auth.service";
 import { resetPasswordSchema } from "@/validations/auth";
+import { cookies } from "next/headers";
 
 export const POST = apiHandler(async (request: Request) => {
-  const ipHeader = request.headers.get("x-forwarded-for") ?? "local";
-  enforceRateLimit(`reset:${ipHeader.split(",")[0].trim()}`, 10, 60_000);
+  // Every request spends a token comparison, so all of them count.
+  enforceRateLimit(rateLimitKey("reset", request), 10, 60_000);
   const input = await parseBody(request, resetPasswordSchema);
   const userId = await resetPassword(input);
 

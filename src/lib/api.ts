@@ -105,8 +105,61 @@ export function parseQuery<T>(request: Request, schema: ZodType<T>): T {
   return schema.parse(raw);
 }
 
+/**
+ * Best-effort client IP, used to key rate limits.
+ *
+ * `x-forwarded-for` is a list that grows to the right: the leftmost entries
+ * are whatever the *client* chose to put there, and each proxy appends the
+ * address it actually received the connection from. Reading the leftmost
+ * entry — the previous behaviour — therefore handed every caller a fresh
+ * identity per request and made the rate limits trivial to bypass (verified:
+ * twelve requests with a rotating forged header never reached 429).
+ *
+ * So we count trusted hops in from the right. `TRUSTED_PROXY_HOPS` is `1` by
+ * default because this app is served by `node server.js` over plain HTTP —
+ * something (nginx, a load balancer, a CDN) has to terminate TLS in front of
+ * it, and that proxy is what appends the real peer address. Set it to `0`
+ * when the app is reached directly, which means any `x-forwarded-for` is
+ * client-supplied and must be ignored.
+ *
+ * Note Next.js only fills this header when it is *absent*
+ * (`??= socket.remoteAddress`), so it never repairs a forged value for us.
+ */
 export function getClientIp(request: Request): string | null {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() ?? null;
-  return request.headers.get("x-real-ip");
+  const rawHops = process.env.TRUSTED_PROXY_HOPS ?? "1";
+  const hops = Number.parseInt(rawHops, 10);
+  const trustedHops = Number.isNaN(hops) || hops < 0 ? 1 : hops;
+
+  if (trustedHops > 0) {
+    const forwarded = request.headers.get("x-forwarded-for");
+    if (forwarded) {
+      const parts = forwarded
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const client = parts[parts.length - trustedHops];
+      if (client) return client;
+    }
+  }
+
+  // No usable forwarding header. `x-real-ip` is set by the same trusted
+  // proxy, so it is only worth consulting when we do trust a proxy.
+  if (trustedHops > 0) {
+    const real = request.headers.get("x-real-ip")?.trim();
+    if (real) return real;
+  }
+
+  return null;
+}
+
+/**
+ * Rate-limit bucket key for a request: `<scope>:<client ip>`.
+ *
+ * Falls back to a shared `unknown` bucket when the client cannot be
+ * identified. That is deliberate — a shared bucket must never be fed by
+ * ordinary traffic, which is why login and registration only record *failed*
+ * attempts against it.
+ */
+export function rateLimitKey(scope: string, request: Request): string {
+  return `${scope}:${getClientIp(request) ?? "unknown"}`;
 }

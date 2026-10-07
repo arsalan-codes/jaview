@@ -1,4 +1,4 @@
-import { apiHandler, jsonOk } from "@/lib/api";
+import { apiHandler, jsonOk, rateLimitKey } from "@/lib/api";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { MAX_IMAGES_PER_PROPERTY } from "@/lib/upload";
@@ -11,7 +11,8 @@ import { uploadImage } from "@/services/upload.service";
  */
 
 export const POST = apiHandler(async (request: Request) => {
-  enforceRateLimit(`upload:${request.headers.get("x-forwarded-for") ?? "local"}`, 20, 60_000);
+  // The limit runs before auth so an anonymous flood cannot reach storage.
+  enforceRateLimit(rateLimitKey("upload", request), 20, 60_000);
   await requireUser();
 
   let formData: FormData;

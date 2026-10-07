@@ -1,11 +1,11 @@
-import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { apiHandler, jsonOk, parseBody, rateLimitKey } from "@/lib/api";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { requestPasswordReset } from "@/services/auth.service";
 import { forgotPasswordSchema } from "@/validations/auth";
 
 export const POST = apiHandler(async (request: Request) => {
-  const ipHeader = request.headers.get("x-forwarded-for") ?? "local";
-  enforceRateLimit(`forgot:${ipHeader.split(",")[0].trim()}`, 5, 60_000);
+  // Every request may trigger an email, so all of them count.
+  enforceRateLimit(rateLimitKey("forgot", request), 5, 60_000);
   const input = await parseBody(request, forgotPasswordSchema);
   const result = await requestPasswordReset(input);
 
