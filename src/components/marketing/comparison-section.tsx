@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { cn } from "@/lib/utils";
 
 /**
- * Comparison band — "املاک پلاس‌پلاس in front of the alternatives".
+ * Comparison band — "Malekano in front of the alternatives".
  *
  * The alternatives are *methods* (a paper desk, a messenger app), never a
  * named competitor, so every cell below is a claim about our own product
@@ -77,14 +77,14 @@ export function ComparisonSection() {
         <SectionHeading
           align="center"
           eyebrow="مقایسه شفاف"
-          title="چرا املاک پلاس‌پلاس، نه فقط یک فهرست آگهی؟"
+          title="چرا ملکانو، نه فقط یک فهرست آگهی؟"
           subtitle="جستجوی دستی در دفتر کاغذی یا پیمایش کانال‌های پیام‌رسان وقت‌گیر و پر از اشتباه است. هر ردیف زیر قابلیتی است که همین حالا روی سایت وجود دارد."
         />
 
         <div className="mt-10 overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
           <table className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">
-              مقایسه املاک پلاس‌پلاس با دفتر کاغذی و پیام‌رسان‌ها
+              مقایسه ملکانو با دفتر کاغذی و پیام‌رسان‌ها
             </caption>
             <thead>
               <tr className="border-b border-border-soft">
@@ -98,7 +98,7 @@ export function ComparisonSection() {
                   scope="col"
                   className="bg-secondary-container/40 px-3 py-4 text-center text-xs font-black text-secondary sm:px-4 sm:text-sm"
                 >
-                  املاک پلاس‌پلاس
+                  ملکانو
                 </th>
                 <th
                   scope="col"

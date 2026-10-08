@@ -26,7 +26,7 @@ type SavedPin = {
 };
 
 const PIN_ID = "demo-tower";
-const PINS_KEY = "amlakplus-map3d-pins";
+const PINS_KEY = "malekano-map3d-pins";
 const NOTE = "بازدید شنبه ساعت ۱۰";
 
 async function waitForMapLoaded(page: Page) {

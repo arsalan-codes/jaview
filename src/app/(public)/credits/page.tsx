@@ -8,7 +8,7 @@ import { ContentPage } from "@/components/layout/content-page";
 export const metadata: Metadata = {
   title: "منابع تصاویر",
   description:
-    "پدیدآورنده، عنوان و لایسنس تصاویر استفاده‌شده در بخش‌های مختلف املاک پلاس‌پلاس.",
+    "پدیدآورنده، عنوان و لایسنس تصاویر استفاده‌شده در بخش‌های مختلف ملکانو.",
 };
 
 type Credit = {

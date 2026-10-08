@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "amlakplus-theme";
+const STORAGE_KEY = "malekano-theme";
 
 /**
  * Light / dark theme toggle (M3-inspired theming).

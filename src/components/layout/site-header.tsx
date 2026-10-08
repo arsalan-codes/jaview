@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -47,32 +48,22 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
         {/* Mobile hamburger */}
         <MobileNav user={user} />
 
-        {/* Logo */}
+        {/* Logo — the full lockup (navy wordmark + teal emblem)
+            sits on a white chip so it reads on the navy bar */}
         <Link
           href="/"
-          className="flex items-center gap-2 shrink-0"
+          className="flex shrink-0 items-center rounded-lg"
           aria-label={`${site.name} — صفحه اصلی`}
         >
-          <span className="flex size-9 items-center justify-center rounded-lg bg-white/15">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </span>
-          <span className="leading-tight">
-            <span className="block text-base font-extrabold">{site.name}</span>
-            <span className="hidden text-[11px] text-white/70 sm:block">
-              {site.tagline}
-            </span>
+          <span className="rounded-lg bg-white px-2 py-1 shadow-sm">
+            <Image
+              src="/logo.png"
+              alt={site.name}
+              width={2103}
+              height={748}
+              className="h-8 w-auto"
+              draggable={false}
+            />
           </span>
         </Link>
 

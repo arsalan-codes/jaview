@@ -1,4 +1,4 @@
-# املاک پلاس پلاس — AmlakPlus Plus
+# ملکانو — Malekano
 
 پلتفرم فارسی (RTL) خرید، فروش و اجاره ملک — ملک، ویلا، آپارتمان، زمین، دفتر و مغازه، با مشاوران تأییدشده، نقشه، آگهی‌های واقعی از پایگاه‌داده PostgreSQL و پنل مدیریت.
 
@@ -116,8 +116,8 @@ E2E نیازمند `npx playwright install chromium` و ساخت قبلی (`npm 
 `Dockerfile` چندمرحله‌ای با خروجی standalone:
 
 ```bash
-docker build -t amlakplus .
-docker run -p 3000:3000 --env-file .env amlakplus
+docker build -t malekano .
+docker run -p 3000:3000 --env-file .env malekano
 ```
 
 `output: "standalone"` به‌صورت پیش‌فرض فعال است؛ برای `next start` محلی تغییری لازم نیست.

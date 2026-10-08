@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 import { site } from "@/config/site";
 
@@ -36,31 +37,16 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-9 md:grid-cols-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-white/15">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-5"
-                  aria-hidden="true"
-                >
-                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-              </span>
-              <span>
-                <span className="block font-display text-base font-black">
-                  {site.name}
-                </span>
-                <span className="block text-[11px] text-white/60">
-                  {site.tagline}
-                </span>
-              </span>
-            </div>
+            <span className="inline-block rounded-lg bg-white px-2 py-1 shadow-sm">
+              <Image
+                src="/logo.png"
+                alt={site.name}
+                width={2103}
+                height={748}
+                className="h-7 w-auto"
+                draggable={false}
+              />
+            </span>
             <p className="text-xs leading-6 text-white/70">
               {site.description}
             </p>

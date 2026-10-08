@@ -20,7 +20,7 @@ import { verifySessionToken } from "@/lib/session-token";
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get("amlakplus_session")?.value;
+  const token = request.cookies.get("malekano_session")?.value;
 
   const session = token ? await verifySessionToken(token) : null;
 

@@ -47,7 +47,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 const UA = {
   "User-Agent":
-    "AmlakPlusPlus/1.0 (photo fetcher for a demo real-estate site; https://github.com/; dev script)",
+    "Malekano/1.0 (photo fetcher for a demo real-estate site; https://github.com/; dev script)",
   Accept: "image/avif,image/webp,image/*,*/*;q=0.8",
 };
 

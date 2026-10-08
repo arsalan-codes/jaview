@@ -5,7 +5,7 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "تماس با ما",
-  description: "اطلاعات تماس با تیم پشتیبانی املاک پلاس پلاس.",
+  description: "اطلاعات تماس با تیم پشتیبانی ملکانو.",
 };
 
 export default function ContactPage() {

@@ -1,10 +1,10 @@
-/* AmlakPlus service worker — offline fallback + static caching. */
-const VERSION = "v1";
-const STATIC_CACHE = `amlakplus-static-${VERSION}`;
-const RUNTIME_CACHE = `amlakplus-runtime-${VERSION}`;
+/* Malekano service worker — offline fallback + static caching. */
+const VERSION = "v2";
+const STATIC_CACHE = `malekano-static-${VERSION}`;
+const RUNTIME_CACHE = `malekano-runtime-${VERSION}`;
 const OFFLINE_URL = "/offline";
 
-const STATIC_ASSETS = [OFFLINE_URL, "/icon.svg", "/icon-192.png"];
+const STATIC_ASSETS = [OFFLINE_URL, "/emblem.png", "/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

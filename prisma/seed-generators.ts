@@ -30,31 +30,31 @@ export function buildSeedUsers(): SeedUserInput[] {
   const agents = [
     {
       name: "سارا محمدی",
-      email: "sara@amlakplus.ir",
+      email: "sara@malekano.ir",
       officeName: "دفتر املاک آفتاب",
       bio: "مشاور املاک با ۱۰ سال تجربه در کرج و تهران",
     },
     {
       name: "علی رضایی",
-      email: "ali@amlakplus.ir",
+      email: "ali@malekano.ir",
       officeName: "املاک اقتصادی رضایی",
       bio: "تخصص در خرید و فروش ملک مسکونی تهران",
     },
     {
       name: "مریم کریمی",
-      email: "maryam@amlakplus.ir",
+      email: "maryam@malekano.ir",
       officeName: "دفتر املاک پارسیان",
       bio: "مشاور املاک تجاری و اداری",
     },
     {
       name: "حسین احمدی",
-      email: "hossein@amlakplus.ir",
+      email: "hossein@malekano.ir",
       officeName: "املاک کوهسار",
       bio: "ویلا و ملک فاخر در کرج و اطراف",
     },
     {
       name: "زهرا ناصری",
-      email: "zahra@amlakplus.ir",
+      email: "zahra@malekano.ir",
       officeName: "دفتر املاک نگین",
       bio: "مشاور املاک در اصفهان و مشهد",
     },

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("public pages", () => {
   test("home page renders hero and latest listings", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/املاک/);
+    await expect(page).toHaveTitle(/ملکانو/);
     await expect(
       page.getByRole("heading", { name: /خانه رویایی/ }),
     ).toBeVisible();

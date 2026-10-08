@@ -3,8 +3,8 @@
  */
 
 export const site = {
-  name: "املاک پلاس پلاس",
-  nameEn: "AmlakPlus Plus",
+  name: "ملکانو",
+  nameEn: "Malekano",
   tagline: "بهترین انتخاب برای آینده شما",
   description:
     "وب‌سایت ملکی برای خرید، فروش و اجاره ملک با آگهی‌های بازبینی‌شده از مشاوران املاک مجرب در سراسر ایران.",
@@ -13,13 +13,13 @@ export const site = {
   heroTitleAccent: "پیدا کنید",
   heroSubtitle:
     "جست‌وجوی ملک با نقشه، فیلترهای دقیق و آگهی‌های بازبینی‌شده",
-  email: "info@amlakplus.ir",
+  email: "info@malekano.ir",
   phone: "021-91000000",
   address: "تهران، خیابان ولیعصر، بالای پارک ساعی",
   social: {
-    instagram: "https://instagram.com/amlakplus",
-    telegram: "https://t.me/amlakplus",
-    twitter: "https://x.com/amlakplus",
+    instagram: "https://instagram.com/malekano",
+    telegram: "https://t.me/malekano",
+    twitter: "https://x.com/malekano",
     whatsapp: "https://wa.me/989120000000",
   },
 } as const;

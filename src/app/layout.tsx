@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   authors: [{ name: site.name }],
-  generator: "AmlakPlus Plus",
+  generator: "Malekano",
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
   openGraph: {
@@ -61,7 +61,7 @@ export default function RootLayout({
         {/* Apply the stored theme before first paint (no FOUC). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("amlakplus-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("malekano-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
           }}
         />
         <QueryProvider>

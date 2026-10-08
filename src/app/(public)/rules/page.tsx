@@ -4,7 +4,7 @@ import { ContentPage } from "@/components/layout/content-page";
 
 export const metadata: Metadata = {
   title: "قوانین و مقررات",
-  description: "قوانین و مقررات استفاده از پلتفرم املاک پلاس پلاس.",
+  description: "قوانین و مقررات استفاده از پلتفرم ملکانو.",
 };
 
 export default function RulesPage() {

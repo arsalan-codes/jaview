@@ -23,7 +23,7 @@ export function StatsSection({ stats }: { stats: PublicStats }) {
       <SectionHeading
         align="center"
         eyebrow="آمار و اعتماد"
-        title="املاک پلاس‌پلاس در یک نگاه"
+        title="ملکانو در یک نگاه"
         subtitle="این اعداد همین حالا از پایگاه داده سایت خوانده می‌شوند و با هر آگهی تازه به‌روز می‌شوند."
       />
 
