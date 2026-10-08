@@ -1,4 +1,4 @@
-import { forbidden, notFound } from "@/lib/errors";
+import { forbidden, notFound, validationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { canManageProperty, canCreateProperty } from "@/lib/rbac";
 import { buildSlug } from "@/lib/slug";
@@ -126,6 +126,7 @@ export async function createProperty(
       address: input.address || null,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
+      locationConfirmed: input.locationConfirmed ?? false,
       createdById: user.id,
       updatedById: user.id,
       agentId: user.agentProfileId,
@@ -167,6 +168,19 @@ export async function updateProperty(
     throw forbidden("شما اجازه ویرایش این آگهی را ندارید.");
   }
 
+  // Work out the resulting location so confirmation stays coherent
+  // with the coordinates that actually land in the row. (The update
+  // below treats an omitted coordinate as null, matching the
+  // pre-existing behaviour of this endpoint.)
+  const nextLatitude = input.latitude ?? null;
+  const nextLongitude = input.longitude ?? null;
+  const coordsMoved =
+    nextLatitude !== existing.latitude || nextLongitude !== existing.longitude;
+  const hasCoordinates = nextLatitude !== null && nextLongitude !== null;
+  const nextLocationConfirmed = hasCoordinates
+    ? (input.locationConfirmed ?? (coordsMoved ? false : existing.locationConfirmed))
+    : false;
+
   const property = await prisma.property.update({
     where: { id: existing.id },
     data: {
@@ -195,8 +209,12 @@ export async function updateProperty(
       districtId: input.districtId || null,
       neighborhoodId: input.neighborhoodId || null,
       address: input.address || null,
-      latitude: input.latitude ?? null,
-      longitude: input.longitude ?? null,
+      latitude: nextLatitude,
+      longitude: nextLongitude,
+      locationConfirmed: nextLocationConfirmed,
+      // Moving the pin invalidates any confirmed 3D placement —
+      // it was approved for the old position.
+      ...(coordsMoved ? { placementConfirmed: false } : {}),
       updatedById: user.id,
       images: input.images
         ? {
@@ -225,6 +243,16 @@ export async function updateProperty(
         : undefined,
     },
   });
+
+  // Moving the pin also un-confirms the placement row itself.
+  if (coordsMoved) {
+    await prisma.modelPlacement
+      .updateMany({
+        where: { propertyId: existing.id, confirmed: true },
+        data: { confirmed: false, confirmedAt: null },
+      })
+      .catch(() => undefined);
+  }
 
   logger.info("Property updated", { propertyId: property.id });
   return property;
@@ -265,6 +293,19 @@ export async function setPropertyStatus(
     existing.createdById !== user.id
   ) {
     throw forbidden("فقط مدیر می‌تواند آگهی را تأیید یا رد کند.");
+  }
+
+  // Publishing requires a confirmed location (spec: publishing is
+  // blocked while the location is unconfirmed). Drafts are exempt —
+  // they are private and never shown to visitors.
+  if (
+    (status === "PENDING" || status === "PUBLISHED") &&
+    !existing.locationConfirmed
+  ) {
+    throw validationError(
+      "برای انتشار آگهی، ابتدا موقعیت ملک را روی نقشه تأیید کنید.",
+      [{ path: "locationConfirmed", message: "موقعیت تأیید نشده است." }],
+    );
   }
 
   const property = await prisma.property.update({
@@ -372,6 +413,7 @@ export async function getPropertyForEdit(
     address: row.address ?? "",
     latitude: row.latitude,
     longitude: row.longitude,
+    locationConfirmed: row.locationConfirmed,
     area: row.area,
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,

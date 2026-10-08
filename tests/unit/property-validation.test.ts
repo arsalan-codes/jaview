@@ -16,6 +16,11 @@ const validBase = {
   area: 85,
   price: 4_500_000_000,
   images: [{ url: "/uploads/x.webp", isPrimary: true }],
+  // submitAs defaults to PENDING, which now requires a confirmed
+  // location (spec: publishing is blocked while it is unconfirmed).
+  latitude: 35.7,
+  longitude: 51.4,
+  locationConfirmed: true,
 };
 
 describe("pricingRefinement", () => {

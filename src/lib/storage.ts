@@ -30,6 +30,8 @@ export interface StorageAdapter {
     meta: { originalName: string; contentType: string },
   ): Promise<StoredFile>;
   delete(key: string): Promise<void>;
+  /** Public URL for a key previously returned by `store`. */
+  publicUrl(key: string): string;
 }
 
 function fileExtension(contentType: string, originalName: string): string {
@@ -37,13 +39,17 @@ function fileExtension(contentType: string, originalName: string): string {
     "image/jpeg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
+    "model/gltf-binary": ".glb",
+    "model/gltf+json": ".gltf",
   };
   const mime = byMime[contentType];
   if (mime) return mime;
   const ext = originalName.split(".").pop()?.toLowerCase();
-  return ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp"
+  return ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp" || ext === "glb" || ext === "gltf"
     ? `.${ext}`
-    : ".webp";
+    : contentType.startsWith("image/")
+      ? ".webp"
+      : `.${ext || "bin"}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -71,7 +77,7 @@ export class LocalStorageAdapter implements StorageAdapter {
 
     return {
       key,
-      url: `${this.baseUrl}/uploads/${key}`,
+      url: this.publicUrl(key),
       size: buffer.length,
       width: null,
       height: null,
@@ -87,6 +93,10 @@ export class LocalStorageAdapter implements StorageAdapter {
         message: error instanceof Error ? error.message : String(error),
       });
     }
+  }
+
+  publicUrl(key: string): string {
+    return `${this.baseUrl}/uploads/${key}`;
   }
 }
 
@@ -128,9 +138,7 @@ export class S3StorageAdapter implements StorageAdapter {
       }),
     );
 
-    const url = this.baseUrl
-      ? `${this.baseUrl.replace(/\/$/, "")}/${key}`
-      : `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}`;
+    const url = this.publicUrl(key);
 
     return { key, url, size: buffer.length, width: null, height: null };
   }
@@ -139,6 +147,11 @@ export class S3StorageAdapter implements StorageAdapter {
     await this.client.send(
       new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
     );
+  }
+
+  publicUrl(key: string): string {
+    if (this.baseUrl) return `${this.baseUrl.replace(/\/$/, "")}/${key}`;
+    return `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}`;
   }
 }
 

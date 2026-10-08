@@ -64,6 +64,12 @@ export const locationSchema = z.object({
   address: z.string().trim().max(300, "آدرس حداکثر ۳۰۰ حرف است.").optional().or(z.literal("")),
   latitude: optionalDecimal,
   longitude: optionalDecimal,
+  /**
+   * The uploader's explicit confirmation that the map pin is right.
+   * Publishing (PENDING/PUBLISHED) is blocked until this is true —
+   * see the refinement on `createPropertySchema`.
+   */
+  locationConfirmed: z.boolean().default(false),
 });
 
 export const detailsSchema = z.object({
@@ -182,10 +188,18 @@ const propertyShape = {
 
 const propertyObject = z.object(propertyShape);
 
-export const createPropertySchema = propertyObject.refine(
-  pricingRefinement,
-  { message: MONEY_MESSAGE, path: ["price"] },
-);
+export const createPropertySchema = propertyObject
+  .refine(pricingRefinement, {
+    message: MONEY_MESSAGE,
+    path: ["price"],
+  })
+  .refine(
+    (data) => data.submitAs === "DRAFT" || data.locationConfirmed === true,
+    {
+      message: "برای ارسال آگهی، موقعیت ملک را روی نقشه تأیید کنید.",
+      path: ["locationConfirmed"],
+    },
+  );
 
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 

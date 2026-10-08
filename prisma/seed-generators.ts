@@ -655,6 +655,9 @@ export async function buildSeedProperties(images: string[]) {
       // exactly on its centroid.
       latitude: coords[0] + (rand() - 0.5) * 0.05,
       longitude: coords[1] + (rand() - 0.5) * 0.05,
+      // Seeded listings carry a real pin, so they are born confirmed —
+      // publishing is gated on this flag (see property.service.ts).
+      locationConfirmed: true,
       address: buildAddress(
         city.name,
         district?.name,
