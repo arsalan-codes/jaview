@@ -237,6 +237,8 @@ export class MapManager {
       map,
       allowedHosts: this.options.allowedModelHosts,
       onError: (error) => this.emitError(error),
+      onLoadStart: (id) => this.options.onEvent({ type: "model-loading", id }),
+      onLoad: (id) => this.options.onEvent({ type: "model-loaded", id }),
     });
     // A style swap wipes custom layers — re-apply the last models so a
     // model survives a street/satellite switch without duplication.
@@ -424,8 +426,22 @@ export class MapManager {
     return true;
   }
 
-  flyToCoordinate(lngLat: LngLat, zoom?: number): void {
-    this.cameraController?.flyToCoordinate(lngLat, { zoom });
+  /**
+   * Fly to a point, optionally restaging the camera. The property page
+   * uses this to frame its listing at a street-level 3D angle, and its
+   * «بازگشت به ملک» control to return there after a visitor has
+   * panned away.
+   */
+  flyToCoordinate(
+    lngLat: LngLat,
+    zoom?: number,
+    options?: { pitch?: number; bearing?: number },
+  ): void {
+    this.cameraController?.flyToCoordinate(lngLat, {
+      zoom,
+      pitch: options?.pitch,
+      bearing: options?.bearing,
+    });
   }
 
   focusBounds(bounds: Bounds): void {

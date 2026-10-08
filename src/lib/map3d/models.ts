@@ -58,6 +58,9 @@ export class Model3DLayer {
       map: MapLibreMap;
       allowedHosts?: string[];
       onError?: (error: Map3DError) => void;
+      /** A fetch is starting / finished — bookends around `onError`. */
+      onLoadStart?: (id: string) => void;
+      onLoad?: (id: string) => void;
     },
   ) {}
 
@@ -163,6 +166,12 @@ export class Model3DLayer {
 
     this.removeModel(config.id);
 
+    // Announce the fetch before it happens — this is the only honest
+    // moment for a host to show «در حال بارگذاری». The matrix-only
+    // path (updatePlacement) never gets here, so a visibility toggle
+    // cannot resurrect the note.
+    this.options.onLoadStart?.(config.id);
+
     try {
       const loader = await this.createLoader();
       const gltf = await loader.loadAsync(config.modelUrl);
@@ -184,6 +193,7 @@ export class Model3DLayer {
       this.scene.add(wrapper);
       this.models.set(config.id, { config, object: wrapper });
       this.options.map.triggerRepaint();
+      this.options.onLoad?.(config.id);
     } catch (cause) {
       this.options.onError?.({
         code: "model-failed",

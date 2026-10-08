@@ -12,7 +12,9 @@ import {
   headingRadians,
   mercatorAnchor,
   normaliseHeading,
+  placementFromRow,
   resolveAnchor,
+  toModelBoundingBox,
   unitFactor,
   type Mat4,
   type ModelBoundingBox,
@@ -228,5 +230,79 @@ describe("effectiveCoordinate", () => {
     expect(moved.lng).toBeGreaterThan(base.lng);
     // 1 m north → a slightly larger latitude.
     expect(moved.lat).toBeGreaterThan(base.lat);
+  });
+});
+
+describe("placementFromRow", () => {
+  it("rebuilds the contract from a persisted row", () => {
+    expect(
+      placementFromRow({
+        anchorType: "manual",
+        anchorPoint: [1, 2, 3],
+        unitCorrection: "centimeter",
+        scale: 2,
+        headingDegrees: 375,
+        frontAxis: "west",
+        elevationOffset: 1.5,
+        eastOffset: -4,
+        northOffset: 7,
+        transformVersion: 1,
+      }),
+    ).toEqual({
+      anchorType: "manual",
+      anchorPoint: [1, 2, 3],
+      unitCorrection: "centimeter",
+      scale: 2,
+      headingDegrees: 15,
+      frontAxis: "west",
+      elevationOffset: 1.5,
+      eastOffset: -4,
+      northOffset: 7,
+      transformVersion: 1,
+    });
+  });
+
+  it("falls back to defaults on junk instead of throwing", () => {
+    const rebuilt = placementFromRow({
+      anchorType: "diagonal",
+      anchorPoint: "not-an-array",
+      unitCorrection: "furlong",
+      scale: Number.POSITIVE_INFINITY,
+      headingDegrees: Number.NaN,
+      frontAxis: "sideways",
+      elevationOffset: Number.NaN,
+      eastOffset: 1e9,
+      northOffset: -1e9,
+    });
+
+    expect(rebuilt.anchorType).toBe("bbox-center");
+    expect(rebuilt.anchorPoint).toEqual([0, 0, 0]);
+    expect(rebuilt.unitCorrection).toBe("meter");
+    expect(rebuilt.frontAxis).toBe("auto");
+    expect(rebuilt.scale).toBe(1);
+    // The heading guard matters most: NaN here would poison the matrix.
+    expect(rebuilt.headingDegrees).toBe(0);
+    expect(rebuilt.elevationOffset).toBe(0);
+    expect(rebuilt.eastOffset).toBe(10_000);
+    expect(rebuilt.northOffset).toBe(-10_000);
+    expect(rebuilt.transformVersion).toBe(PLACE_TRANSFORM_VERSION);
+  });
+});
+
+describe("toModelBoundingBox", () => {
+  it("accepts a JSON bounding box", () => {
+    expect(toModelBoundingBox({ min: [0, 1, 2], max: [3, 4, 5] })).toEqual({
+      min: [0, 1, 2],
+      max: [3, 4, 5],
+    });
+  });
+
+  it("rejects malformed boxes rather than rendering garbage", () => {
+    expect(toModelBoundingBox(null)).toBeNull();
+    expect(toModelBoundingBox("box")).toBeNull();
+    expect(toModelBoundingBox({ min: [0, 0], max: [1, 2, 3] })).toBeNull();
+    expect(toModelBoundingBox({ min: [0, "0", 0], max: [1, 2, 3] })).toBeNull();
+    expect(toModelBoundingBox({ min: [0, NaN, 0], max: [1, 2, 3] })).toBeNull();
+    expect(toModelBoundingBox({ min: [0, 0, 0] })).toBeNull();
   });
 });

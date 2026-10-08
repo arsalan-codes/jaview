@@ -49,11 +49,32 @@ export const OPENFREEMAP_DARK: MapProvider = {
   terrain: null,
 };
 
+/**
+ * Satellite imagery for the street/satellite toggle.
+ *
+ * The style is a static file under `public/` so no key and no build-time
+ * step is involved; it points at the very same Esri World Imagery tiles
+ * the 2D satellite maps already use, and the Esri credit travels with
+ * the raster source itself (MapLibre renders it next to the OSM credit
+ * below). Registered last so the default provider stays Liberty.
+ */
+export const SATELLITE_IMAGERY: MapProvider = {
+  id: "satellite-imagery",
+  name: "ماهواره‌ای",
+  styleUrl: "/styles/satellite.json",
+  attribution: OSM_ATTRIBUTION,
+  terrain: null,
+};
+
 export const DEFAULT_MAP_PROVIDER_ID = OPENFREEMAP_LIBERTY.id;
 
 const registry = new Map<string, MapProvider>();
 
-for (const provider of [OPENFREEMAP_LIBERTY, OPENFREEMAP_DARK]) {
+for (const provider of [
+  OPENFREEMAP_LIBERTY,
+  OPENFREEMAP_DARK,
+  SATELLITE_IMAGERY,
+]) {
   registry.set(provider.id, provider);
 }
 

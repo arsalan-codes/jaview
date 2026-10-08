@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ContactAgentCard } from "@/components/property/contact-agent-card";
 import { PropertyGallery } from "@/components/property/property-gallery";
 import { MapView } from "@/components/property/map-view-lazy";
+import { PropertyModelMap } from "@/components/property/property-model-map-lazy";
 import { PropertyCard } from "@/components/property/property-card";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ import { labelOf, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/config/catalog";
 import { getBaseUrl } from "@/config/site";
 import { getPropertyDetail, trackPropertyView } from "@/services/property.service";
 import { getLatestProperties } from "@/services/property.service";
+import { getPropertyModel } from "@/services/placement.service";
 import { cn } from "@/lib/utils";
 
 /**
@@ -120,6 +122,12 @@ export default async function PropertyDetailPage({
   void trackPropertyView(slug);
 
   const related = await getLatestProperties(6);
+
+  // The listing's confirmed 3D placement, if it has one. Only a
+  // confirmed placement is ever handed to a visitor — an unconfirmed
+  // transform is still being edited — and a failure here must never
+  // cost the page its content, so the map simply falls back to 2D.
+  const model3d = await getPropertyModel(slug).catch(() => null);
 
   const specItems = [
     { key: "قیمت هر متر", value: formatPrice(property.pricePerMeter) },
@@ -329,12 +337,24 @@ export default async function PropertyDetailPage({
             {property.address ? (
               <p className="mb-3 text-sm text-muted">{property.address}</p>
             ) : null}
-            <MapView
-              latitude={property.latitude}
-              longitude={property.longitude}
-              title={property.title}
-              className="h-72"
-            />
+            {model3d?.placement ? (
+              <PropertyModelMap
+                model={{
+                  latitude: model3d.latitude,
+                  longitude: model3d.longitude,
+                  placement: model3d.placement,
+                }}
+                title={property.title}
+                className="h-72 sm:h-96"
+              />
+            ) : (
+              <MapView
+                latitude={property.latitude}
+                longitude={property.longitude}
+                title={property.title}
+                className="h-72"
+              />
+            )}
           </section>
         </div>
 

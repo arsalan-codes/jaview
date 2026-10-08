@@ -68,6 +68,8 @@ export const PITCH_3D = 55;
 /** Discriminated event union emitted by the manager. */
 export type Map3DEvent =
   | { type: "ready" }
+  | { type: "model-loading"; id: string }
+  | { type: "model-loaded"; id: string }
   | { type: "buildingHover"; building: BuildingInfo }
   | { type: "buildingLeave"; building: BuildingInfo }
   | { type: "buildingSelect"; building: BuildingInfo }

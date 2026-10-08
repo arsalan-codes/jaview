@@ -354,3 +354,91 @@ export function clampOffset(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(Math.max(value, -10_000), 10_000);
 }
+
+function toTriple(value: unknown): [number, number, number] | null {
+  if (!Array.isArray(value) || value.length !== 3) return null;
+  const [x, y, z] = value as [unknown, unknown, unknown];
+  if (
+    typeof x !== "number" ||
+    typeof y !== "number" ||
+    typeof z !== "number" ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(z)
+  ) {
+    return null;
+  }
+  return [x, y, z];
+}
+
+/**
+ * Narrow an untyped `boundingBox` (it arrives as JSON) to the fixed
+ * 3-tuple the transform maths needs. Anything malformed reads as
+ * "unknown box", which simply disables the bbox-relative anchors.
+ */
+export function toModelBoundingBox(input: unknown): ModelBoundingBox | null {
+  if (!input || typeof input !== "object") return null;
+  const box = input as { min?: unknown; max?: unknown };
+  const min = toTriple(box.min);
+  const max = toTriple(box.max);
+  if (!min || !max) return null;
+  return { min, max };
+}
+
+/**
+ * Narrow a persisted row — or any JSON payload, where the enum fields
+ * arrive as plain strings — back to the contract's union types.
+ *
+ * An unrecognised value falls back to the default instead of throwing,
+ * so a placement written by an older build still renders rather than
+ * taking the visitor's map down with it.
+ */
+export function placementFromRow(row: {
+  anchorType: string;
+  anchorPoint?: unknown;
+  unitCorrection: string;
+  scale: number;
+  headingDegrees: number;
+  frontAxis: string;
+  elevationOffset: number;
+  eastOffset: number;
+  northOffset: number;
+  transformVersion?: number;
+}): Placement {
+  const anchorType: AnchorType =
+    row.anchorType === "origin" || row.anchorType === "manual"
+      ? row.anchorType
+      : "bbox-center";
+  const unitCorrection: UnitCorrection =
+    row.unitCorrection === "centimeter" || row.unitCorrection === "millimeter"
+      ? row.unitCorrection
+      : "meter";
+  const frontAxis: FrontAxis =
+    row.frontAxis === "north" ||
+    row.frontAxis === "south" ||
+    row.frontAxis === "east" ||
+    row.frontAxis === "west"
+      ? row.frontAxis
+      : "auto";
+
+  return {
+    anchorType,
+    anchorPoint: toTriple(row.anchorPoint) ?? [0, 0, 0],
+    unitCorrection,
+    scale: clampScale(row.scale),
+    // normaliseHeading is pure maths; guard the non-finite input here so
+    // a corrupt row can never mint a NaN rotation.
+    headingDegrees: Number.isFinite(row.headingDegrees)
+      ? normaliseHeading(row.headingDegrees)
+      : 0,
+    frontAxis,
+    elevationOffset: clampOffset(row.elevationOffset),
+    eastOffset: clampOffset(row.eastOffset),
+    northOffset: clampOffset(row.northOffset),
+    transformVersion:
+      typeof row.transformVersion === "number" &&
+      Number.isFinite(row.transformVersion)
+        ? row.transformVersion
+        : PLACE_TRANSFORM_VERSION,
+  };
+}

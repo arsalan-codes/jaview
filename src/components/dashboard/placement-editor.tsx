@@ -13,9 +13,9 @@ import {
   DEFAULT_PLACEMENT,
   effectiveCoordinate,
   resolveAnchor,
+  toModelBoundingBox,
   type AnchorType,
   type FrontAxis,
-  type ModelBoundingBox,
   type Placement,
   type UnitCorrection,
 } from "@/lib/map3d/placement";
@@ -72,18 +72,6 @@ const FRONT_OPTIONS: Array<{ value: FrontAxis; label: string }> = [
 function short(value: number, digits = 3): string {
   if (!Number.isFinite(value)) return "—";
   return toPersianDigits(value.toFixed(digits).replace(".", "٫"));
-}
-
-/** JSON arrives as plain arrays — narrow it to the fixed 3-tuple. */
-function toBoundingBox(
-  box: { min: number[]; max: number[] } | null,
-): ModelBoundingBox | null {
-  if (!box) return null;
-  const { min, max } = box;
-  if (!Array.isArray(min) || !Array.isArray(max)) return null;
-  if (min.length !== 3 || max.length !== 3) return null;
-  if (![...min, ...max].every(Number.isFinite)) return null;
-  return { min: [min[0], min[1], min[2]], max: [max[0], max[1], max[2]] };
 }
 
 /* ------------------------------------------------------------------ */
@@ -221,7 +209,7 @@ function PlacementPreview({
       longitude,
       latitude,
       placement,
-      boundingBox: toBoundingBox(asset.boundingBox),
+      boundingBox: toModelBoundingBox(asset.boundingBox),
     };
     queueRef.current = queueRef.current.then(() =>
       managerRef.current?.setModelPlacement(config),
@@ -266,7 +254,7 @@ export function PlacementEditor({
     Number.isFinite(latitude) &&
     Number.isFinite(longitude);
 
-  const boundingBox = toBoundingBox(asset?.boundingBox ?? null);
+  const boundingBox = toModelBoundingBox(asset?.boundingBox ?? null);
 
   /** Patch part of the transform — the form treats this as "changed". */
   function patch(next: Partial<Placement>) {
