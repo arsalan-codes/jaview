@@ -16,18 +16,30 @@ export function detectWebGLSupport(): boolean {
 }
 
 /**
- * Model URL policy: same-origin paths (`/models/...`) are always allowed;
- * external URLs must be https and explicitly allow-listed. This prevents
- * user-supplied arbitrary URLs from being fetched by the renderer.
+ * Model URL policy: same-origin is always allowed — whether written as a
+ * path (`/models/...`) or spelled out in full, which is exactly what
+ * `NEXT_PUBLIC_APP_URL` makes `publicUrl()` produce (`http://host/...`).
+ * Rejecting the latter would block our *own* uploads at the last step,
+ * after the server already validated them. External URLs must be https
+ * and explicitly allow-listed, so user-supplied arbitrary URLs never get
+ * fetched by the renderer.
+ *
+ * `selfOrigin` defaults to the page's own origin in the browser and to
+ * `null` under Node (no origin to compare against), and can be passed
+ * explicitly by tests.
  */
 export function isAllowedModelUrl(
   url: string,
   allowedHosts: string[] = [],
+  selfOrigin: string | null = typeof globalThis.location?.origin === "string"
+    ? globalThis.location.origin
+    : null,
 ): boolean {
   if (typeof url !== "string" || url.trim() === "") return false;
   if (url.startsWith("/") && !url.startsWith("//")) return true;
   try {
     const parsed = new URL(url);
+    if (selfOrigin && parsed.origin === selfOrigin) return true;
     return parsed.protocol === "https:" && allowedHosts.includes(parsed.host);
   } catch {
     return false;

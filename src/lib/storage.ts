@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
@@ -56,11 +56,24 @@ function fileExtension(contentType: string, originalName: string): string {
 // Local
 // ---------------------------------------------------------------------------
 
+/**
+ * Where the local driver writes — and where the `/uploads/[...path]`
+ * route reads from. Exported so writer and server can never disagree,
+ * e.g. when `STORAGE_UPLOAD_DIR` points outside `public/` (the Docker
+ * image mounts a volume at `/app/uploads`).
+ *
+ * `resolve` rather than `join`: an absolute `STORAGE_UPLOAD_DIR` must
+ * stay absolute (`/app/uploads`) instead of being glued onto the cwd
+ * (`/app/app/uploads`); relative values behave identically either way.
+ */
+export function localUploadDir(): string {
+  return process.env.STORAGE_UPLOAD_DIR
+    ? resolve(/* turbopackIgnore: true */ process.cwd(), process.env.STORAGE_UPLOAD_DIR)
+    : join(process.cwd(), "public", "uploads");
+}
+
 export class LocalStorageAdapter implements StorageAdapter {
-  constructor(
-    private readonly uploadDir: string,
-    private readonly baseUrl: string,
-  ) {}
+  constructor(private readonly uploadDir: string) {}
 
   async store(
     buffer: Buffer,
@@ -96,7 +109,11 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   publicUrl(key: string): string {
-    return `${this.baseUrl}/uploads/${key}`;
+    // Deliberately relative: `next/image` rejects absolute same-origin
+    // URLs with a 400 (only paths or allow-listed remote hosts pass),
+    // and the renderer's model-URL policy recognises a path as our own
+    // origin without needing to know what that origin is.
+    return `/uploads/${key}`;
   }
 }
 
@@ -195,11 +212,6 @@ export function getStorage(): StorageAdapter {
     return cached;
   }
 
-  const uploadDir = process.env.STORAGE_UPLOAD_DIR
-    ? join(/*turbopackIgnore: true*/ process.cwd(), process.env.STORAGE_UPLOAD_DIR)
-    : join(process.cwd(), "public", "uploads");
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
-
-  cached = new LocalStorageAdapter(uploadDir, baseUrl);
+  cached = new LocalStorageAdapter(localUploadDir());
   return cached;
 }

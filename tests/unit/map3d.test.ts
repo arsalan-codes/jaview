@@ -302,6 +302,26 @@ describe("capabilities and model URL policy", () => {
     expect(isAllowedModelUrl("javascript:alert(1)")).toBe(false);
     expect(isAllowedModelUrl("")).toBe(false);
   });
+
+  it("allows our own origin written out in full, and nothing else", () => {
+    const self = "http://localhost:3000";
+    // What publicUrl() hands the renderer when NEXT_PUBLIC_APP_URL is set.
+    expect(
+      isAllowedModelUrl("http://localhost:3000/uploads/models/a.glb", [], self),
+    ).toBe(true);
+    // Another origin — including another scheme or port — stays foreign.
+    expect(isAllowedModelUrl("http://127.0.0.1:3000/a.glb", [], self)).toBe(
+      false,
+    );
+    expect(isAllowedModelUrl("https://localhost:3000/a.glb", [], self)).toBe(
+      false,
+    );
+    expect(isAllowedModelUrl("http://evil.example/a.glb", [], self)).toBe(
+      false,
+    );
+    // No origin to compare against (Node) → strict https + allowlist only.
+    expect(isAllowedModelUrl("http://localhost:3000/a.glb")).toBe(false);
+  });
 });
 
 /* ------------------------------------------------------------- buildings */
