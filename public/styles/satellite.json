@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "name": "Satellite",
+  "name": "Satellite 3D",
   "sources": {
     "esri-world-imagery": {
       "type": "raster",
@@ -10,8 +10,13 @@
       "tileSize": 256,
       "maxzoom": 19,
       "attribution": "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
+    },
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://tiles.openfreemap.org/planet"
     }
   },
+  "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   "layers": [
     {
       "id": "background",
@@ -23,6 +28,138 @@
       "type": "raster",
       "source": "esri-world-imagery",
       "paint": { "raster-fade-duration": 150 }
+    },
+    {
+      "id": "building-footprint",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 13,
+      "maxzoom": 15,
+      "paint": {
+        "fill-color": "rgba(15,23,42,0.30)",
+        "fill-outline-color": "rgba(15,23,42,0.45)"
+      }
+    },
+    {
+      "id": "road_major_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["match", ["get", "brunnel"], ["bridge", "tunnel"], false, true],
+        ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false],
+        ["!=", ["get", "ramp"], 1]
+      ],
+      "paint": {
+        "line-color": "rgba(10,20,35,0.55)",
+        "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 5, 0, 7, 1.5, 20, 22]
+      },
+      "layout": { "line-cap": "round", "line-join": "round" }
+    },
+    {
+      "id": "road_major",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["match", ["get", "brunnel"], ["bridge", "tunnel"], false, true],
+        ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false],
+        ["!=", ["get", "ramp"], 1]
+      ],
+      "paint": {
+        "line-color": "rgba(255,255,255,0.62)",
+        "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 5, 0, 7, 1, 20, 14]
+      },
+      "layout": { "line-cap": "round", "line-join": "round" }
+    },
+    {
+      "id": "road_minor_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["match", ["get", "brunnel"], ["bridge", "tunnel"], false, true],
+        ["match", ["get", "class"], ["motorway", "trunk", "primary"], false, true],
+        ["!=", ["get", "ramp"], 1]
+      ],
+      "paint": {
+        "line-color": "rgba(10,20,35,0.40)",
+        "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 13.5, 0, 14, 2, 20, 14]
+      }
+    },
+    {
+      "id": "road_minor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["match", ["get", "brunnel"], ["bridge", "tunnel"], false, true],
+        ["match", ["get", "class"], ["motorway", "trunk", "primary"], false, true],
+        ["!=", ["get", "ramp"], 1]
+      ],
+      "paint": {
+        "line-color": "rgba(255,255,255,0.45)",
+        "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 13.5, 0, 14, 1.2, 20, 10]
+      }
+    },
+    {
+      "id": "water_name_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "layout": {
+        "text-field": [
+          "case",
+          ["has", "name:nonlatin"],
+          ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]],
+          ["coalesce", ["get", "name_en"], ["get", "name"]]
+        ],
+        "text-font": ["Noto Sans Italic"],
+        "text-letter-spacing": 0.1,
+        "text-max-width": 9,
+        "text-size": 11
+      },
+      "paint": {
+        "text-color": "rgba(230,240,250,0.92)",
+        "text-halo-color": "rgba(8,15,30,0.8)",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "place_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 6,
+      "filter": [
+        "match",
+        ["get", "class"],
+        ["country", "state", "city", "town", "village", "suburb", "quarter", "neighbourhood"],
+        true,
+        false
+      ],
+      "layout": {
+        "text-field": [
+          "case",
+          ["has", "name:nonlatin"],
+          ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]],
+          ["coalesce", ["get", "name_en"], ["get", "name"]]
+        ],
+        "text-font": ["Noto Sans Bold"],
+        "text-letter-spacing": 0.05,
+        "text-max-width": 9,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 11, 12, 13, 16, 15]
+      },
+      "paint": {
+        "text-color": "rgba(255,255,255,0.95)",
+        "text-halo-color": "rgba(8,15,30,0.85)",
+        "text-halo-width": 1.5
+      }
     }
   ]
 }

@@ -52,11 +52,16 @@ export const OPENFREEMAP_DARK: MapProvider = {
 /**
  * Satellite imagery for the street/satellite toggle.
  *
- * The style is a static file under `public/` so no key and no build-time
- * step is involved; it points at the very same Esri World Imagery tiles
- * the 2D satellite maps already use, and the Esri credit travels with
- * the raster source itself (MapLibre renders it next to the OSM credit
- * below). Registered last so the default provider stays Liberty.
+ * The style is a static file under `public/` so no key and no
+ * build-time step is involved. It layers Esri World Imagery
+ * (the same tiles the 2D satellite maps already use) over the
+ * OpenFreeMap vector source, so the satellite view keeps the
+ * 3D building extrusions, roads and place labels instead of
+ * going flat — the renderer detects the vector `building`
+ * layer and adds its own extrusion on top, exactly as it does
+ * for Liberty. The Esri credit travels with the raster source
+ * itself (MapLibre renders it next to the OSM credit below).
+ * Registered last so the default provider stays Liberty.
  */
 export const SATELLITE_IMAGERY: MapProvider = {
   id: "satellite-imagery",
