@@ -78,6 +78,15 @@ export type MapManagerOptions = {
 
 const DEFAULT_ZOOM = 16;
 
+/**
+ * The basemap style is fetched from an external tile host; a
+ * transient "Failed to fetch" is common on flaky networks. The
+ * manager silently re-applies the style this many times (with
+ * these delays) before reporting a fatal style failure.
+ */
+const MAX_STYLE_RETRIES = 2;
+const STYLE_RETRY_DELAYS = [1_000, 3_000];
+
 export class MapManager {
   static isSupported(): boolean {
     return detectWebGLSupport();
@@ -102,6 +111,10 @@ export class MapManager {
   private destroyed = false;
   private styleFailed = false;
   private styleEverLoaded = false;
+  /** A provider switch is in flight (waiting for its `style.load`). */
+  private styleSwitching = false;
+  private styleRetryCount = 0;
+  private styleRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private mode3d = false;
   private buildingsEnabled = true;
 
@@ -166,6 +179,10 @@ export class MapManager {
 
   destroy(): void {
     this.destroyed = true;
+    if (this.styleRetryTimer !== null) {
+      clearTimeout(this.styleRetryTimer);
+      this.styleRetryTimer = null;
+    }
     this.interactionManager?.detach();
     this.modelLayer?.destroy();
     this.markerLayer?.destroy();
@@ -182,6 +199,12 @@ export class MapManager {
     const map = this.mapRef;
     if (!map || this.destroyed) return;
     this.styleEverLoaded = true;
+    this.styleSwitching = false;
+    this.styleRetryCount = 0;
+    if (this.styleRetryTimer !== null) {
+      clearTimeout(this.styleRetryTimer);
+      this.styleRetryTimer = null;
+    }
 
     // 1. OSM buildings — detected from the loaded style, never hard-coded.
     this.buildingSource = add3DBuildings(
@@ -258,10 +281,30 @@ export class MapManager {
     const error = event.error as { message?: string; status?: number } | null;
     const message = error?.message ?? "خطای نامشخص نقشه";
     // A style failure shows up before any style was ever loaded AND while
-    // the style still has no layers. Source/tile hiccups (e.g. an optional
-    // raster relief layer) must never be reported as fatal.
+    // the style still has no layers — or while a provider switch is still
+    // in flight (the *old* style is still on the map then, so
+    // `styleHasLayers` stays true; `styleSwitching` tracks that case so
+    // a failed switch retries instead of leaving the map stuck).
     const styleHasLayers = (this.mapRef?.getStyle()?.layers?.length ?? 0) > 0;
-    if (!this.ready && !this.styleEverLoaded && !styleHasLayers) {
+    const awaitingStyle =
+      this.styleSwitching || (!this.styleEverLoaded && !styleHasLayers);
+    if (!this.ready && awaitingStyle) {
+      // Transient network hiccups ("Failed to fetch (0)") are common
+      // against the tile host — retry the style a couple of times
+      // with backoff before giving up and surfacing the banner.
+      if (this.styleRetryCount < MAX_STYLE_RETRIES) {
+        const attempt = this.styleRetryCount;
+        this.styleRetryCount += 1;
+        this.styleRetryTimer = setTimeout(() => {
+          this.styleRetryTimer = null;
+          if (this.destroyed) return;
+          if (this.styleSwitching || !this.styleEverLoaded) {
+            this.styleFailed = false;
+            this.mapRef?.setStyle(this.provider.styleUrl);
+          }
+        }, STYLE_RETRY_DELAYS[attempt] ?? STYLE_RETRY_DELAYS[STYLE_RETRY_DELAYS.length - 1]);
+        return;
+      }
       this.styleFailed = true;
       this.emitError({
         code: "style-failed",
@@ -307,6 +350,15 @@ export class MapManager {
     if (!map || provider.id === this.provider.id) return false;
     this.provider = provider;
     this.styleFailed = false;
+    // Track the switch so a failed load is retried/surfaced instead of
+    // stranding the map on the old style with `ready` stuck at false.
+    // The retry counter is *not* reset here — it only resets on a
+    // successful style.load, which keeps the retry budget finite.
+    this.styleSwitching = true;
+    if (this.styleRetryTimer !== null) {
+      clearTimeout(this.styleRetryTimer);
+      this.styleRetryTimer = null;
+    }
     // Force the next style.load to run the full wiring and re-emit `ready`.
     this.ready = false;
     map.setStyle(provider.styleUrl);

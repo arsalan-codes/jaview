@@ -119,6 +119,8 @@ export function PropertyModelMap({
   const [modelShown, setModelShown] = React.useState(true);
   const [is3D, setIs3D] = React.useState(true);
   const [satellite, setSatellite] = React.useState(false);
+  // Bumped to re-create the map after a fatal style failure.
+  const [retryKey, setRetryKey] = React.useState(0);
   // Two independent async tracks, each with its own honest status: the
   // style comes from the network, the GLB after it. A visitor staring at
   // a blank canvas deserves to know which one is still working.
@@ -202,9 +204,10 @@ export function PropertyModelMap({
       managerRef.current = null;
       setReady(false);
     };
-    // Mount-only: coordinates on a listing page never change.
+    // Mount-scoped: coordinates on a listing page never change;
+    // retryKey forces a clean re-create after a style failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supported]);
+  }, [supported, retryKey]);
 
   /* ---------------------------------------------------------------- */
   /* Model (re-applied on every visibility/transform change)           */
@@ -369,9 +372,19 @@ export function PropertyModelMap({
           در حال بارگذاری نقشه…
         </p>
       ) : mapStatus === "error" ? (
-        <p className="pointer-events-none absolute inset-x-0 bottom-9 mx-auto w-fit rounded-full bg-surface/95 px-3 py-1.5 text-[11px] font-bold text-danger shadow-card">
-          بارگذاری نقشه ناموفق بود؛ اتصال اینترنت را بررسی کنید.
-        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setMapStatus("loading");
+            setModelStatus("idle");
+            setReady(false);
+            setRetryKey((key) => key + 1);
+          }}
+          className="pointer-events-auto absolute inset-x-0 bottom-9 mx-auto w-fit rounded-full bg-surface/95 px-3 py-1.5 text-[11px] font-bold text-danger shadow-card transition-colors hover:bg-surface"
+        >
+          بارگذاری نقشه ناموفق بود؛ اتصال اینترنت را بررسی کنید. تلاش
+          دوباره
+        </button>
       ) : modelStatus === "loading" ? (
         <p className="pointer-events-none absolute inset-x-0 bottom-9 mx-auto w-fit rounded-full bg-surface/95 px-3 py-1.5 text-[11px] font-bold text-muted shadow-card">
           در حال بارگذاری مدل سه‌بعدی…
