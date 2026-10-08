@@ -175,12 +175,30 @@ async function findManageableProperty(user: AuthUser, slug: string) {
 }
 
 /**
+ * `anchorPoint` survives a JSONB round-trip through Postgres, which
+ * reorders object keys — so compare it as the triple it is, never by
+ * object identity or serialised key order.
+ */
+function isSameAnchorPoint(
+  row: unknown,
+  next: [number, number, number],
+): boolean {
+  if (!Array.isArray(row) || row.length !== next.length) return false;
+  const point = row as unknown[];
+  return point.every((value, index) => value === next[index]);
+}
+
+/**
  * Create or update the placement for a property.
  *
  * The chosen asset must exist, be `ready` and belong to the caller,
  * and `version` must match the row the client read (409 otherwise).
- * Any save invalidates a prior confirmation — the user must
- * re-confirm the new transform.
+ * Saving a *changed* file or transform invalidates a prior
+ * confirmation — the user must re-confirm the new transform. A save
+ * that changes nothing is idempotent and keeps the confirmation: a
+ * retried or double-clicked submit must not strand a published
+ * listing without its model while its own re-confirm is still in
+ * flight.
  */
 export async function upsertPlacement(
   user: AuthUser,
@@ -211,12 +229,28 @@ export async function upsertPlacement(
     );
   }
 
+  // File, transform version and every transform field must match for
+  // the save to count as "nothing changed" — mirroring `coordsMoved`
+  // in `updatePropertyLocation`: only a real change revokes trust.
+  const unchanged =
+    current !== null &&
+    current.assetId === asset.id &&
+    current.transformVersion === PLACE_TRANSFORM_VERSION &&
+    current.anchorType === normalised.anchorType &&
+    isSameAnchorPoint(current.anchorPoint, normalised.anchorPoint) &&
+    current.unitCorrection === normalised.unitCorrection &&
+    current.scale === normalised.scale &&
+    current.headingDegrees === normalised.headingDegrees &&
+    current.frontAxis === normalised.frontAxis &&
+    current.elevationOffset === normalised.elevationOffset &&
+    current.eastOffset === normalised.eastOffset &&
+    current.northOffset === normalised.northOffset;
+
   const shared = {
     assetId: asset.id,
     ...normalised,
     transformVersion: PLACE_TRANSFORM_VERSION,
-    confirmed: false,
-    confirmedAt: null,
+    ...(unchanged ? {} : { confirmed: false, confirmedAt: null }),
   };
 
   const row = current
@@ -230,12 +264,13 @@ export async function upsertPlacement(
         include: placementInclude,
       });
 
-  // Link the file to the property and drop any stale confirmation.
+  // Link the file to the property; drop a stale confirmation only when
+  // this save actually moved something.
   await prisma.property.update({
     where: { id: property.id },
     data: {
       modelAssetId: asset.id,
-      placementConfirmed: false,
+      ...(unchanged ? {} : { placementConfirmed: false }),
       updatedById: user.id,
     },
   });

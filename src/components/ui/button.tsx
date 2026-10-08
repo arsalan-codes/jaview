@@ -47,11 +47,18 @@ function Button({
   variant,
   size,
   asChild = false,
+  type,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Slot : "button";
   return (
     <Comp
+      // An untyped <button> defaults to type="submit", so any action
+      // button inside a form would silently file the whole form — the
+      // placement editor's «تأیید جای‌گذاری» submitted the listing at
+      // step ۶ that way. Default to "button"; real submits say so
+      // explicitly with type="submit".
+      type={asChild ? undefined : (type ?? "button")}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
