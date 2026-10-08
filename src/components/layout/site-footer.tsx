@@ -17,6 +17,7 @@ const legalLinks = [
   { href: "/rules", label: "قوانین و مقررات" },
   { href: "/privacy", label: "حریم خصوصی" },
   { href: "/terms", label: "شرایط استفاده" },
+  { href: "/credits", label: "منابع تصاویر" },
 ];
 
 const SOCIALS = [

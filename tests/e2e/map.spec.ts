@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { topmostMarker } from "./helpers";
+
 test.describe("satellite listing map", () => {
   test("renders satellite map with clickable listing pins", async ({
     page,
@@ -11,7 +13,7 @@ test.describe("satellite listing map", () => {
     const pinCount = await page.locator(".amlak-pin").count();
     expect(pinCount).toBeGreaterThan(0);
 
-    await page.locator(".amlak-pin").first().click();
+    await (await topmostMarker(page, ".amlak-pin")).click();
     await expect(page.locator(".leaflet-popup").first()).toBeVisible();
     await expect(
       page.locator(".leaflet-popup a[href^='/properties/']").first(),

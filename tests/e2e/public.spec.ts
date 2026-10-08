@@ -45,7 +45,14 @@ test.describe("public pages", () => {
   });
 
   test("static pages render", async ({ page }) => {
-    for (const path of ["/about", "/contact", "/rules", "/privacy", "/terms"]) {
+    for (const path of [
+      "/about",
+      "/contact",
+      "/rules",
+      "/privacy",
+      "/terms",
+      "/credits",
+    ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }

@@ -1,13 +1,19 @@
 import sharp from "sharp";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Generates deterministic placeholder property photos as WebP.
+ * Property imagery for the seed database.
  *
- * We render a parametric SVG scene (sky / sun / mountains / house) and
- * convert it with sharp so the seed database contains real image files
- * served by the app — no external network dependency at seed time.
+ * Two sources:
+ *
+ * - `listSeedPhotos()` — the licensed photographs fetched offline by
+ *   scripts/fetch-photos.mjs (attribution in public/uploads/photos/credits.json).
+ * - `generateSeedImages()` — deterministic parametric SVG scenes rendered to
+ *   WebP, which keep `db:seed` working with no network and no fetcher run.
+ *
+ * Seed time itself still has no external network dependency: the fetcher is a
+ * separate, explicit step.
  */
 
 const W = 1200;
@@ -48,6 +54,24 @@ function scene(hue: number, accentHue: number): string {
     <rect x="${W * 0.56}" y="${H * 0.54}" width="42" height="40" rx="4" fill="hsl(${accentHue}, 70%, 82%)" stroke="${roof}" stroke-width="4"/>
   </g>
 </svg>`;
+}
+
+/**
+ * The fetched photographs used for listing galleries, as `/uploads/…` URLs.
+ *
+ * Returns `[]` if the directory is missing or holds no listing photos, which
+ * is the normal state on a checkout that has never run the fetcher — callers
+ * treat that as "fall back to the generated scenes".
+ */
+export function listSeedPhotos(dir: string): string[] {
+  try {
+    return readdirSync(dir)
+      .filter((file) => /^listing-\d+\.webp$/.test(file))
+      .sort()
+      .map((file) => `/uploads/photos/${file}`);
+  } catch {
+    return [];
+  }
 }
 
 export async function generateSeedImages(

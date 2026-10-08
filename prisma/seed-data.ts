@@ -154,21 +154,83 @@ export const unitTypes = [
 
 /**
  * Cities featured on the home page and the city-map picker.
- * Key: city slug → representative image (seed scene pool).
+ * Key: city slug → representative photograph (see scripts/fetch-photos.mjs
+ * and public/uploads/photos/credits.json for licensing).
+ *
+ * Only these twelve carry `imageUrl`, which is also what marks a city
+ * `isPopular`; a city with no photo simply has no card.
  */
 export const POPULAR_CITIES: Record<string, string> = {
-  tehran: "/uploads/seed/scene-03.webp",
-  karaj: "/uploads/seed/scene-05.webp",
-  mashhad: "/uploads/seed/scene-07.webp",
-  isfahan: "/uploads/seed/scene-09.webp",
-  shyraz: "/uploads/seed/scene-11.webp",
-  tbryz: "/uploads/seed/scene-13.webp",
-  fasham: "/uploads/seed/scene-15.webp",
-  shahriar: "/uploads/seed/scene-17.webp",
-  ghm: "/uploads/seed/scene-19.webp",
-  ahvaz: "/uploads/seed/scene-21.webp",
-  rsht: "/uploads/seed/scene-23.webp",
-  yzd: "/uploads/seed/scene-24.webp",
+  tehran: "/uploads/photos/city-tehran.webp",
+  karaj: "/uploads/photos/city-karaj.webp",
+  mashhad: "/uploads/photos/city-mashhad.webp",
+  isfahan: "/uploads/photos/city-isfahan.webp",
+  shyraz: "/uploads/photos/city-shiraz.webp",
+  tbryz: "/uploads/photos/city-tabriz.webp",
+  fasham: "/uploads/photos/city-fasham.webp",
+  shahriar: "/uploads/photos/city-shahriar.webp",
+  ghm: "/uploads/photos/city-qom.webp",
+  ahvaz: "/uploads/photos/city-ahvaz.webp",
+  rsht: "/uploads/photos/city-rasht.webp",
+  yzd: "/uploads/photos/city-yazd.webp",
+};
+
+/**
+ * Approximate city-centre coordinates (WGS84) for the cities the seeded
+ * listing pool draws from, and for every provincial capital as a fallback.
+ *
+ * These exist because seed properties used to be stamped with a point
+ * within ±1° of Tehran no matter which city they claimed to be in — a
+ * Mashhad listing was plotted about 800 km west of Mashhad. Offsets are
+ * applied per listing in buildSeedProperties so the pins scatter inside
+ * the city rather than stacking on its centroid.
+ *
+ * Coordinates are approximate city centres: good enough for a demo map, and
+ * deliberately kept here rather than in the schema so no migration is
+ * needed to correct them.
+ */
+export const CITY_COORDINATES: Record<string, readonly [number, number]> = {
+  tehran: [35.6892, 51.389],
+  karaj: [35.84, 50.9392],
+  shahriar: [35.6256, 51.0635],
+  isfahan: [32.6546, 51.668],
+  mashhad: [36.2605, 59.6168],
+  fasham: [35.9281, 51.5256],
+};
+
+/** Provincial capitals, keyed by the province slug. */
+export const PROVINCE_COORDINATES: Record<string, readonly [number, number]> = {
+  "east-azarbaijan": [38.0804, 46.2919],
+  "west-azarbaijan": [37.5521, 45.0756],
+  ardabil: [38.2498, 48.2933],
+  isfahan: [32.6546, 51.668],
+  ilam: [33.6374, 46.4154],
+  bushehr: [28.9218, 50.8402],
+  tehran: [35.6892, 51.389],
+  "chaharmahal-bakhtiari": [32.3255, 50.8555],
+  "south-khorasan": [32.8712, 59.2247],
+  "khorasan-razavi": [36.2605, 59.6168],
+  "north-khorasan": [37.4747, 57.3291],
+  khuzestan: [31.3183, 48.6706],
+  zanjan: [36.6736, 48.4863],
+  semnan: [35.5777, 53.3924],
+  "sistan-baluchestan": [29.4967, 60.8647],
+  fars: [29.5918, 52.5837],
+  qazvin: [36.2796, 50.0049],
+  qom: [34.6399, 50.8768],
+  kurdistan: [35.3142, 46.9966],
+  kerman: [30.2839, 57.0834],
+  kermanshah: [34.3142, 47.085],
+  "kohgiluyeh-boyer-ahmad": [30.6604, 51.5948],
+  golestan: [36.8415, 54.4407],
+  gilan: [37.2808, 49.5832],
+  lorestan: [34.8069, 48.3526],
+  mazandaran: [36.5659, 53.0591],
+  markazi: [34.0912, 49.6928],
+  hormozgan: [27.1856, 56.2808],
+  hamadan: [34.7989, 48.5146],
+  yazd: [31.8974, 54.3569],
+  alborz: [35.84, 50.9392],
 };
 
 /** Provinces ordered first in region lists. */

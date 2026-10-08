@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { topmostMarker } from "./helpers";
+
 /**
  * 3D map module (MapLibre GL + OpenFreeMap).
  *
@@ -302,8 +304,8 @@ test.describe("3D map module", () => {
     });
     await page.waitForTimeout(1200);
 
-    // Activate the first property marker → show it in 3D.
-    await page.locator(".amlak3d-marker").first().click();
+    // Activate a property marker → show it in 3D.
+    await (await topmostMarker(page, ".amlak3d-marker")).click();
     await page.getByRole("button", { name: "نمایش سه‌بعدی ملک" }).click();
 
     await page.waitForFunction(

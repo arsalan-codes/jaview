@@ -50,9 +50,10 @@ next-env.d.ts
 # generated
 /src/generated/
 
-# runtime uploads (seed images are committed)
+# runtime uploads (seed images and curated photos are committed)
 /public/uploads/*
 !/public/uploads/seed/
+!/public/uploads/photos/
 
 # Generated MapLibre worker (scripts/sync-maplibre-worker.mjs)
 /public/maplibre/

@@ -1,6 +1,8 @@
 import "dotenv/config";
 
-import { generateSeedImages } from "./generate-images";
+import { fileURLToPath } from "node:url";
+
+import { generateSeedImages, listSeedPhotos } from "./generate-images";
 import {
   buildSeedActivity,
   buildSeedCategories,
@@ -173,8 +175,25 @@ async function seedUsers() {
 
 async function seedProperties() {
   logger.info("Generating seed images…");
-  const images = await generateSeedImages(
-    new URL("../public/uploads/seed", import.meta.url).pathname,
+  // fileURLToPath, not `.pathname`: this repo lives in a directory with a
+  // space in it, and the raw pathname is percent-encoded, so every seed run
+  // was writing these 48 files to a stray `department%20project` folder
+  // outside the repository where nothing could serve them.
+  const scenes = await generateSeedImages(
+    fileURLToPath(new URL("../public/uploads/seed", import.meta.url)),
+  );
+
+  // Prefer the licensed photography fetched by scripts/fetch-photos.mjs and
+  // fall back to the generated scenes, so `db:seed` still works on a checkout
+  // that never ran the fetcher.
+  const photos = listSeedPhotos(
+    fileURLToPath(new URL("../public/uploads/photos", import.meta.url)),
+  );
+  const images = photos.length >= 6 ? photos : scenes;
+  logger.info(
+    images === scenes
+      ? "No fetched photos present — using generated scenes."
+      : `Using ${photos.length} fetched photographs for listing galleries.`,
   );
 
   logger.info("Seeding properties…");

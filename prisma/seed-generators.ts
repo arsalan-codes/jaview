@@ -5,6 +5,8 @@ import type {
 import { prisma } from "@/lib/prisma";
 import { buildSlug, shortId } from "@/lib/slug";
 
+import { CITY_COORDINATES, PROVINCE_COORDINATES } from "./seed-data";
+
 /**
  * Builds the demo dataset (spec §45–§46):
  *   1 admin, 5 agents, 20 users, 50+ properties, regions, amenities.
@@ -477,6 +479,37 @@ function seededRandom(seed: number) {
   };
 }
 
+/** Street lines used to compose a plausible Persian address. */
+const STREET_NAMES = [
+  "خیابان اصلی",
+  "خیابان ولیعصر",
+  "خیابان آزادی",
+  "خیابان انقلاب",
+  "کوچه بهار",
+  "کوچه ۱۲",
+  "بزرگراه فتح",
+];
+
+/**
+ * Persian addresses read largest to smallest: city › district ›
+ * neighbourhood › street, joined with Arabic commas.
+ *
+ * The previous version hard-coded a literal "تهران،" prefix for every
+ * listing and interpolated the raw *slugs* of the district, so a Karaj
+ * property was advertised as "تهران، kordan".
+ */
+function buildAddress(
+  cityName: string,
+  districtName?: string | null,
+  neighborhoodName?: string | null,
+  street?: string | null,
+): string {
+  const parts = [cityName, districtName, neighborhoodName, street].filter(
+    (part): part is string => Boolean(part),
+  );
+  return [...new Set(parts)].join("، ");
+}
+
 export async function buildSeedProperties(images: string[]) {
   const rand = seededRandom(42);
   const agents = await prisma.user.findMany({
@@ -494,13 +527,20 @@ export async function buildSeedProperties(images: string[]) {
     select: {
       id: true,
       slug: true,
+      name: true,
       provinceId: true,
-      districts: { select: { id: true, slug: true } },
+      province: { select: { slug: true } },
+      districts: { select: { id: true, slug: true, name: true } },
     },
   });
 
   const neighborhoodRows = await prisma.neighborhood.findMany({
-    select: { id: true, slug: true, district: { select: { id: true } } },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      district: { select: { id: true } },
+    },
   });
 
   const cityOf = (slug: string) => cityRows.find((c) => c.slug === slug);
@@ -526,6 +566,14 @@ export async function buildSeedProperties(images: string[]) {
     const city = cityOf(base.citySlug)!;
     const district = districtOf(base.citySlug, base.districtSlug);
     const neighborhood = neighborhoodOf(base.neighborhoodSlug, district?.id ?? null);
+
+    // Every listing lands inside its own city. The previous build stamped a
+    // point within ±1° of Tehran on all 50 listings, so a Mashhad property
+    // was plotted roughly 800 km from Mashhad.
+    const coords =
+      CITY_COORDINATES[city.slug] ??
+      PROVINCE_COORDINATES[city.province.slug] ??
+      CITY_COORDINATES.tehran;
 
     // Vary price slightly per listing so duplicates look distinct.
     const priceJitter = 1 + (i - 25) * 0.008;
@@ -603,9 +651,16 @@ export async function buildSeedProperties(images: string[]) {
       cityId: city.id,
       districtId: district?.id ?? null,
       neighborhoodId: neighborhood?.id ?? null,
-      latitude: 35.6892 + (rand() - 0.5) * 2,
-      longitude: 51.389 + (rand() - 0.5) * 2,
-      address: `تهران، ${base.citySlug === "tehran" ? "خیابان اصلی" : ""} ${base.districtSlug ?? ""}`.trim(),
+      // ~5.5 km scatter: pins spread across the city instead of stacking
+      // exactly on its centroid.
+      latitude: coords[0] + (rand() - 0.5) * 0.05,
+      longitude: coords[1] + (rand() - 0.5) * 0.05,
+      address: buildAddress(
+        city.name,
+        district?.name,
+        neighborhood?.name,
+        STREET_NAMES[i % STREET_NAMES.length],
+      ),
       agentId: agent.agentProfile?.id ?? null,
       createdById: agent.id,
       updatedById: agent.id,

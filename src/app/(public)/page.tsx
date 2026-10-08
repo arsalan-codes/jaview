@@ -34,15 +34,20 @@ import { getPublicStats } from "@/services/stats.service";
  * section rhythm: eyebrow → heavy heading → subtitle → content.
  */
 
+/**
+ * Quick-browse tiles. `image` is a licensed photograph fetched by
+ * scripts/fetch-photos.mjs — attribution lives beside it in
+ * public/uploads/photos/credits.json.
+ */
 const CATEGORIES = [
-  { label: "فروش", href: "/properties?transaction=SALE", icon: Home },
-  { label: "اجاره", href: "/properties?transaction=RENT", icon: KeyRound },
-  { label: "رهن", href: "/properties?transaction=MORTGAGE", icon: Landmark },
-  { label: "زمین", href: "/properties?type=LAND", icon: Layers },
-  { label: "ویلا", href: "/properties?type=VILLA", icon: Castle },
-  { label: "آپارتمان", href: "/properties?type=APARTMENT", icon: Building2 },
-  { label: "دفتر", href: "/properties?type=OFFICE", icon: Briefcase },
-  { label: "مغازه", href: "/properties?type=SHOP", icon: Store },
+  { label: "فروش", href: "/properties?transaction=SALE", icon: Home, image: "/uploads/photos/cat-sale.webp" },
+  { label: "اجاره", href: "/properties?transaction=RENT", icon: KeyRound, image: "/uploads/photos/cat-rent.webp" },
+  { label: "رهن", href: "/properties?transaction=MORTGAGE", icon: Landmark, image: "/uploads/photos/cat-mortgage.webp" },
+  { label: "زمین", href: "/properties?type=LAND", icon: Layers, image: "/uploads/photos/cat-land.webp" },
+  { label: "ویلا", href: "/properties?type=VILLA", icon: Castle, image: "/uploads/photos/cat-villa.webp" },
+  { label: "آپارتمان", href: "/properties?type=APARTMENT", icon: Building2, image: "/uploads/photos/cat-apartment.webp" },
+  { label: "دفتر", href: "/properties?type=OFFICE", icon: Briefcase, image: "/uploads/photos/cat-office.webp" },
+  { label: "مغازه", href: "/properties?type=SHOP", icon: Store, image: "/uploads/photos/cat-shop.webp" },
 ] as const;
 
 const FEATURES = [
@@ -98,8 +103,8 @@ export default async function HomePage() {
       {/* Hero — full-bleed photo the fixed header floats over */}
       <section className="relative -mt-16 flex min-h-[640px] items-center justify-center overflow-hidden bg-primary-900">
         <Image
-          src="/uploads/seed/scene-01.webp"
-          alt="خانه مدرن"
+          src="/uploads/photos/hero.webp"
+          alt="نمای ساختمان مسکونی مدرن"
           fill
           priority
           className="object-cover"
@@ -137,12 +142,22 @@ export default async function HomePage() {
             <Link
               key={category.label}
               href={category.href}
-              className="flex flex-col items-center gap-2 rounded-card border border-border-soft bg-surface py-4 shadow-card transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-accent-500 hover:shadow-pop"
+              className="group flex flex-col gap-2 rounded-card border border-border-soft bg-surface p-2 shadow-card transition-[background-color,border-color,box-shadow,transform] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-accent-500 hover:shadow-pop"
             >
-              <span className="flex size-11 items-center justify-center rounded-full bg-secondary-container text-secondary">
-                <category.icon className="size-5" aria-hidden="true" />
+              <span className="relative block h-16 overflow-hidden rounded-xl bg-primary-container">
+                <Image
+                  src={category.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 12vw, (min-width: 640px) 25vw, 50vw"
+                  className="object-cover transition-transform duration-[var(--motion-duration-fast)] group-hover:scale-105"
+                  loading="lazy"
+                />
+                <span className="absolute inset-0 grid place-items-center bg-primary-950/35 text-white">
+                  <category.icon className="size-5" aria-hidden="true" />
+                </span>
               </span>
-              <span className="text-sm font-medium text-foreground">
+              <span className="pb-1 text-center text-sm font-medium text-foreground">
                 {category.label}
               </span>
             </Link>
