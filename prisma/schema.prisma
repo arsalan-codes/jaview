@@ -127,6 +127,7 @@ model User {
   activityLogs  ActivityLog[]
   resetTokens   PasswordResetToken[]
   savedBuildings SavedBuilding[]
+  modelAssets   ModelAsset[]
 
   @@index([role, status])
   @@index([createdAt])
@@ -317,6 +318,15 @@ model Property {
   latitude  Float?
   longitude Float?
   address   String?
+
+  // 3D model (spec: model + placement must both be confirmed
+  // before the listing counts as 3D-ready). Null on every listing
+  // that was never given a model, so existing rows are untouched.
+  modelAssetId      String?  @unique
+  modelAsset        ModelAsset? @relation(fields: [modelAssetId], references: [id], onDelete: SetNull)
+  placement         ModelPlacement?
+  locationConfirmed Boolean  @default(false)
+  placementConfirmed Boolean @default(false)
 
   agentId         String?
   agent           AgentProfile? @relation(fields: [agentId], references: [id], onDelete: SetNull)
@@ -529,4 +539,91 @@ model SystemSetting {
   updatedById String?
   updatedAt   DateTime @updatedAt
   createdAt   DateTime @default(now())
+}
+
+/// Uploaded 3D model file (GLB / self-contained GLTF).
+/// The stored file is the only permanent reference — a browser
+/// object URL is never a listing's model source.
+model ModelAsset {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  /// Storage key (local path or S3/R2 object key).
+  key         String   @unique
+  name        String
+  size        Int
+  mimeType    String
+  /// SHA-256 of the stored bytes, hex-encoded.
+  checksum    String
+
+  /// uploading → validating → ready | failed
+  status      String   @default("uploading")
+  /// Persian validation message when status is "failed".
+  error       String?
+  /// Bumped on every re-validation, so a stale client cannot
+  /// treat an old report as current.
+  version     Int      @default(1)
+
+  /// Model-space bounding box after applying the file's own
+  /// transforms: { min: [x,y,z], max: [x,y,z] } in meters.
+  boundingBox Json?
+  /// Triangle count from the glTF accessors — a budget check,
+  /// not a render-time measurement.
+  triangleCount Int?
+  textureCount  Int?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  properties  Property[]
+  placements  ModelPlacement[]
+
+  @@index([ownerId, createdAt(sort: Desc)])
+}
+
+/// Where and how a model sits on its property.
+///
+/// `transformVersion` pins the meaning of every field so an
+/// old confirmation cannot be replayed against new semantics.
+/// `version` is the optimistic-concurrency counter: a save
+/// must carry the version it read.
+model ModelPlacement {
+  id             String   @id @default(cuid())
+  propertyId     String   @unique
+  property       Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  assetId        String
+  asset          ModelAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  /// How the anchor point was chosen.
+  anchorType     String   @default("bbox-center") // bbox-center | origin | manual
+  /// Anchor in model space, [x, y, z] in meters, Y up.
+  anchorPoint    Json
+  /// Unit correction applied to the file's own units.
+  unitCorrection String   @default("meter") // meter | centimeter | millimeter
+  /// Uniform scale multiplier; 1 means "as authored".
+  scale          Float    @default(1)
+  /// Degrees clockwise from north. 0 = model front faces north.
+  headingDegrees Float    @default(0)
+  /// Which model axis is "front" before heading is applied.
+  frontAxis      String   @default("auto") // auto | north | south | east | west
+  /// Gap between the model floor and the ground, in meters.
+  elevationOffset Float   @default(0)
+  /// East / north offset from the property coordinate, in meters.
+  eastOffset     Float    @default(0)
+  northOffset    Float    @default(0)
+
+  /// Bumped only when the transform contract changes.
+  transformVersion Int    @default(1)
+  /// Optimistic-concurrency counter for saves.
+  version        Int      @default(1)
+
+  confirmed      Boolean  @default(false)
+  confirmedAt    DateTime?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([assetId])
 }
