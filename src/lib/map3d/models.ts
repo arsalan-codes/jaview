@@ -193,6 +193,28 @@ export class Model3DLayer {
     }
   }
 
+  /**
+   * Recompute the transform of an already-loaded model without
+   * re-fetching the file — the placement editor calls this on every
+   * control change, so dragging a slider never reloads the GLB.
+   *
+   * Returns false when the id is unknown or the file itself changed,
+   * in which case the caller must addModel() instead.
+   */
+  updatePlacement(config: Model3DConfig): boolean {
+    const entry = this.models.get(config.id);
+    const three = this.three;
+    if (!entry || !three) return false;
+    // A different file needs a real reload, not a matrix swap.
+    if (entry.config.modelUrl !== config.modelUrl) return false;
+
+    entry.config = config;
+    entry.object.matrix.copy(this.buildMatrix(three, config));
+    entry.object.visible = config.visible !== false;
+    this.options.map.triggerRepaint();
+    return true;
+  }
+
   /** Placement (preferred) or legacy transform, as a three.Matrix4. */
   private buildMatrix(
     three: ThreeModule,

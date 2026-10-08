@@ -1,4 +1,4 @@
-import { AttributionControl, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
+import { AttributionControl, Map as MapLibreMap } from "maplibre-gl";
 
 import { CameraController } from "./camera";
 import { detectWebGLSupport } from "./capabilities";
@@ -34,6 +34,7 @@ import {
 } from "./pins";
 import { getMapProvider, type MapProvider } from "./provider";
 import { TerrainController } from "./terrain";
+import { ensureWorkerUrl } from "./worker";
 import {
   DEFAULT_HEIGHT_CONFIG,
   type Bounds,
@@ -76,22 +77,6 @@ export type MapManagerOptions = {
 };
 
 const DEFAULT_ZOOM = 16;
-
-/**
- * Self-hosted module worker (copied from the installed package by
- * `scripts/sync-maplibre-worker.mjs`). Turbopack's production build does
- * not resolve MapLibre's bundled worker URL, which leaves vector tiles
- * unparsed; pointing at the served file is deterministic.
- */
-const DEFAULT_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
-
-let workerUrlApplied = false;
-
-function ensureWorkerUrl(url: string): void {
-  if (workerUrlApplied) return;
-  workerUrlApplied = true;
-  setWorkerUrl(url);
-}
 
 export class MapManager {
   static isSupported(): boolean {
@@ -149,7 +134,7 @@ export class MapManager {
 
   init(): void {
     if (this.mapRef || this.destroyed) return;
-    ensureWorkerUrl(this.options.workerUrl ?? DEFAULT_WORKER_URL);
+    ensureWorkerUrl(this.options.workerUrl);
     const map = new MapLibreMap({
       container: this.options.container,
       style: this.provider.styleUrl,
@@ -473,6 +458,20 @@ export class MapManager {
     for (const model of models) {
       await this.modelLayer.addModel(model);
     }
+  }
+
+  /**
+   * Update one model's transform in place, loading it first when it is
+   * not on the map yet. The placement editor drives this on every
+   * control change, so a slider move repaints instantly instead of
+   * re-downloading and re-parsing the GLB.
+   */
+  async setModelPlacement(config: Model3DConfig): Promise<void> {
+    if (!this.modelLayer) return;
+    this.currentModels = [config];
+    if (this.modelLayer.updatePlacement(config)) return;
+    this.modelLayer.clear();
+    await this.modelLayer.addModel(config);
   }
 
   private onMarkerActivate = (id: string): void => {
