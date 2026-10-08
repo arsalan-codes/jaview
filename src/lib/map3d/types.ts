@@ -1,5 +1,7 @@
 import type { Geometry } from "geojson";
 
+import type { ModelBoundingBox, Placement } from "./placement";
+
 /**
  * Core types of the reusable Map3D module.
  *
@@ -100,6 +102,17 @@ export type Model3DConfig = {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   visible?: boolean;
+  /**
+   * Full placement contract (anchor, unit correction, scale,
+   * heading, front axis, elevation and east/north offsets).
+   * When present it supersedes `altitude` / `rotation` / `scale`.
+   */
+  placement?: Placement;
+  /**
+   * Model-space bounding box (meters, Y up) produced by the
+   * server-side validator. Needed for the default anchor.
+   */
+  boundingBox?: ModelBoundingBox | null;
 };
 
 /** A building/property marked by the user ("نشانکردن به عنوان ملک"). */

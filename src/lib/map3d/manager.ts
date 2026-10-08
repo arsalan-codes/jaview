@@ -106,6 +106,8 @@ export class MapManager {
   private highlightController: HighlightController | null = null;
   private markerLayer: MarkerLayer | null = null;
   private modelLayer: Model3DLayer | null = null;
+  /** Last applied models — re-applied after a style switch. */
+  private currentModels: Model3DConfig[] = [];
   private pinLayer: PinnedLayer | null = null;
   private storedPins: PinnedBuilding[] = [];
   private terrainController: TerrainController | null = null;
@@ -251,6 +253,9 @@ export class MapManager {
       allowedHosts: this.options.allowedModelHosts,
       onError: (error) => this.emitError(error),
     });
+    // A style swap wipes custom layers — re-apply the last models so a
+    // model survives a street/satellite switch without duplication.
+    if (this.currentModels.length) void this.setModels(this.currentModels);
 
     // Apply current mode after every (re)load.
     this.applyVisibility();
@@ -462,6 +467,7 @@ export class MapManager {
   }
 
   async setModels(models: Model3DConfig[]): Promise<void> {
+    this.currentModels = models;
     if (!this.modelLayer) return;
     this.modelLayer.clear();
     for (const model of models) {

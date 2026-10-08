@@ -6,6 +6,7 @@ import type {
 import { MercatorCoordinate } from "maplibre-gl";
 
 import { isAllowedModelUrl } from "./capabilities";
+import { computePlacementMatrix } from "./placement";
 import type { Map3DError, Model3DConfig } from "./types";
 
 /**
@@ -13,22 +14,31 @@ import type { Map3DError, Model3DConfig } from "./types";
  *
  * three.js is *dynamically imported on first use* — applications that
  * never place a model never pay for it. Models render through a MapLibre
- * custom layer sharing the map's WebGL2 context.
+ * custom layer sharing the map's WebGL2 context (no second canvas, no
+ * independent camera: the map's `mainMatrix` is the projection).
  *
- * Placement math: `defaultProjectionData.mainMatrix` projects mercator
- * [0..1] world coordinates (x east, y south, z up) to clip space. A glTF
- * model is Y-up, so each model gets T(anchor) · S(unit) · Rx(90°) — the
- * rotation maps three's +Y to mercator up and +Z to north.
+ * Placement math: when `config.placement` is present it is rendered
+ * through `computePlacementMatrix`, the single source of truth also
+ * exercised by the editor and the public property page. Otherwise the
+ * legacy `altitude`/`rotation`/`scale` fields are used.
+ *
+ * The loaded scene is wrapped in a `THREE.Group` so the file's own
+ * node transforms are preserved — only the wrapper carries the
+ * placement matrix.
  *
  * Security: `isAllowedModelUrl` (capabilities.ts) gates every fetch.
  */
 
 const MODEL_LAYER_ID = "app-map3d-models";
 
+/** Draco decoder files served from `public/draco/gltf/`. */
+const DRACO_DECODER_PATH = "/draco/gltf/";
+
 type ThreeModule = typeof import("three");
 
 type ModelEntry = {
   config: Model3DConfig;
+  /** Wrapper group carrying the placement matrix. */
   object: import("three").Object3D;
 };
 
@@ -38,6 +48,8 @@ export class Model3DLayer {
   private camera: import("three").Camera | null = null;
   private renderer: import("three").WebGLRenderer | null = null;
   private models = new Map<string, ModelEntry>();
+  private dracoLoader: import("three/examples/jsm/loaders/DRACOLoader.js").DRACOLoader | null =
+    null;
   private initialized = false;
   private destroyed = false;
 
@@ -109,6 +121,31 @@ export class Model3DLayer {
     }
   }
 
+  /**
+   * A GLTFLoader wired with the Draco and Meshopt decoders.
+   * The Draco loader (and its worker pool) is created once and
+   * reused; it is disposed with the layer.
+   */
+  private async createLoader() {
+    const [{ GLTFLoader }, { DRACOLoader }, { MeshoptDecoder }] =
+      await Promise.all([
+        import("three/examples/jsm/loaders/GLTFLoader.js"),
+        import("three/examples/jsm/loaders/DRACOLoader.js"),
+        import("three/examples/jsm/libs/meshopt_decoder.module.js"),
+      ]);
+
+    if (!this.dracoLoader) {
+      const draco = new DRACOLoader();
+      draco.setDecoderPath(DRACO_DECODER_PATH);
+      this.dracoLoader = draco;
+    }
+
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(this.dracoLoader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
+  }
+
   /** Add (or replace) one model. Loads lazily; failures are non-fatal. */
   async addModel(config: Model3DConfig): Promise<void> {
     if (!(await this.initialize())) return;
@@ -127,47 +164,25 @@ export class Model3DLayer {
     this.removeModel(config.id);
 
     try {
-      const { GLTFLoader } = await import(
-        "three/examples/jsm/loaders/GLTFLoader.js"
-      );
-      const gltf = await new GLTFLoader().loadAsync(config.modelUrl);
+      const loader = await this.createLoader();
+      const gltf = await loader.loadAsync(config.modelUrl);
       if (this.destroyed || !this.scene) {
         disposeObject(gltf.scene);
         return;
       }
 
-      const anchor = MercatorCoordinate.fromLngLat(
-        [config.longitude, config.latitude],
-        config.altitude ?? 0,
-      );
-      const metersToMercator = anchor.meterInMercatorCoordinateUnits();
-      const scale = config.scale ?? 1;
-      const [sx, sy, sz] =
-        typeof scale === "number" ? [scale, scale, scale] : scale;
-      const [rotX, rotY, rotZ] = (config.rotation ?? [0, 0, 0]).map(
-        (deg) => (deg * Math.PI) / 180,
-      );
+      const matrix = this.buildMatrix(three, config);
 
-      const matrix = new three.Matrix4()
-        .makeTranslation(anchor.x, anchor.y, anchor.z)
-        .scale(
-          new three.Vector3(
-            metersToMercator * sx,
-            metersToMercator * sy,
-            metersToMercator * sz,
-          ),
-        )
-        .multiply(new three.Matrix4().makeRotationX(Math.PI / 2 + rotX))
-        .multiply(new three.Matrix4().makeRotationY(rotY))
-        .multiply(new three.Matrix4().makeRotationZ(rotZ));
+      // Wrapper group: keeps the file's own transforms intact while
+      // the placement matrix sits on the wrapper alone.
+      const wrapper = new three.Group();
+      wrapper.matrixAutoUpdate = false;
+      wrapper.matrix.copy(matrix);
+      wrapper.add(gltf.scene);
+      wrapper.visible = config.visible !== false;
 
-      const object = gltf.scene;
-      object.matrixAutoUpdate = false;
-      object.matrix.copy(matrix);
-      object.visible = config.visible !== false;
-      scene.add(object);
-
-      this.models.set(config.id, { config, object });
+      this.scene.add(wrapper);
+      this.models.set(config.id, { config, object: wrapper });
       this.options.map.triggerRepaint();
     } catch (cause) {
       this.options.onError?.({
@@ -176,6 +191,58 @@ export class Model3DLayer {
         cause,
       });
     }
+  }
+
+  /** Placement (preferred) or legacy transform, as a three.Matrix4. */
+  private buildMatrix(
+    three: ThreeModule,
+    config: Model3DConfig,
+  ): import("three").Matrix4 {
+    const mercator = MercatorCoordinate.fromLngLat(
+      [config.longitude, config.latitude],
+      0,
+    );
+    const metersToMercator = mercator.meterInMercatorCoordinateUnits();
+    const mercatorAnchor = {
+      x: mercator.x,
+      y: mercator.y,
+      z: mercator.z,
+    };
+
+    if (config.placement) {
+      const elements = computePlacementMatrix({
+        placement: config.placement,
+        mercator: mercatorAnchor,
+        metersToMercator,
+        boundingBox: config.boundingBox ?? null,
+      });
+      return new three.Matrix4().fromArray(elements);
+    }
+
+    // Legacy path (no placement contract): altitude + rotation + scale.
+    const anchor = MercatorCoordinate.fromLngLat(
+      [config.longitude, config.latitude],
+      config.altitude ?? 0,
+    );
+    const scale = config.scale ?? 1;
+    const [sx, sy, sz] =
+      typeof scale === "number" ? [scale, scale, scale] : scale;
+    const [rotX, rotY, rotZ] = (config.rotation ?? [0, 0, 0]).map(
+      (deg) => (deg * Math.PI) / 180,
+    );
+
+    return new three.Matrix4()
+      .makeTranslation(anchor.x, anchor.y, anchor.z)
+      .scale(
+        new three.Vector3(
+          metersToMercator * sx,
+          metersToMercator * sy,
+          metersToMercator * sz,
+        ),
+      )
+      .multiply(new three.Matrix4().makeRotationX(Math.PI / 2 + rotX))
+      .multiply(new three.Matrix4().makeRotationY(rotY))
+      .multiply(new three.Matrix4().makeRotationZ(rotZ));
   }
 
   removeModel(id: string): void {
@@ -202,6 +269,8 @@ export class Model3DLayer {
   destroy(): void {
     this.destroyed = true;
     this.clear();
+    this.dracoLoader?.dispose();
+    this.dracoLoader = null;
     this.renderer?.dispose();
     this.renderer = null;
     this.scene = null;
@@ -211,16 +280,32 @@ export class Model3DLayer {
   }
 }
 
-/** Recursively release GPU resources of a loaded model. */
+/**
+ * Recursively release GPU resources of a loaded model: geometry,
+ * materials and every texture they reference (deduplicated, since
+ * one texture may back several materials).
+ */
 function disposeObject(object: import("three").Object3D): void {
+  const textures = new Set<import("three").Texture>();
   object.traverse((child) => {
     const mesh = child as import("three").Mesh;
     if (mesh.geometry) mesh.geometry.dispose();
     const material = mesh.material;
-    if (Array.isArray(material)) {
-      for (const item of material) item.dispose();
-    } else if (material) {
-      (material as import("three").Material).dispose();
+    if (!material) return;
+    const list = Array.isArray(material) ? material : [material];
+    for (const item of list) {
+      for (const key of Object.keys(item)) {
+        const value = (item as unknown as Record<string, unknown>)[key];
+        if (
+          value &&
+          typeof value === "object" &&
+          (value as { isTexture?: boolean }).isTexture
+        ) {
+          textures.add(value as import("three").Texture);
+        }
+      }
+      item.dispose();
     }
   });
+  for (const texture of textures) texture.dispose();
 }

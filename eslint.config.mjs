@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated MapLibre worker (scripts/sync-maplibre-worker.mjs):
     "public/maplibre/**",
+    // Vendored Draco decoder (three.js, copied by hand):
+    "public/draco/**",
   ]),
 ]);
 
