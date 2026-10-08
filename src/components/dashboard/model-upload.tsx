@@ -1,0 +1,368 @@
+"use client";
+
+import * as React from "react";
+import { toast } from "sonner";
+import {
+  AlertTriangle,
+  Box,
+  CheckCircle2,
+  Loader2,
+  RotateCcw,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { formatFileSize, toPersianDigits } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+/**
+ * GLB/glTF uploader for the listing form's «مدل سه‌بعدی» step.
+ *
+ * Two statuses are kept apart on purpose (spec §upload): the progress
+ * bar reflects bytes actually transferred (XHR `upload.onprogress`, not
+ * a timer), while «در حال اعتبارسنجی» covers the window after the last
+ * byte where the *server* is checking the file. Nothing here declares
+ * the file valid — only a server response with `status: "ready"` does,
+ * and success is reported only then.
+ *
+ * Any local preview would have to run off an object URL that is revoked
+ * on cleanup; the canonical reference is always the server file, which
+ * is what the placement step loads once (and only once) it is ready.
+ */
+
+export type ModelAsset = {
+  id: string;
+  name: string;
+  url: string;
+  size: number;
+  status: string;
+  error: string | null;
+  boundingBox: { min: number[]; max: number[] } | null;
+  triangleCount: number | null;
+  textureCount: number | null;
+};
+
+type Phase = "idle" | "uploading" | "failed";
+
+const MAX_BYTES = 30 * 1024 * 1024;
+
+export function ModelUpload({
+  value,
+  onChange,
+}: {
+  value: ModelAsset | null;
+  onChange: (asset: ModelAsset | null) => void;
+}) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const fileRef = React.useRef<File | null>(null);
+  const xhrRef = React.useRef<XMLHttpRequest | null>(null);
+
+  const [phase, setPhase] = React.useState<Phase>("idle");
+  const [progress, setProgress] = React.useState(0);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const busy = phase === "uploading";
+  // All bytes are gone but no answer yet — the server is validating.
+  const validating = busy && progress >= 100;
+
+  React.useEffect(() => {
+    return () => xhrRef.current?.abort();
+  }, []);
+
+  function reset() {
+    xhrRef.current = null;
+    setPhase("idle");
+    setProgress(0);
+    setError(null);
+  }
+
+  function startUpload(file: File) {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".glb") && !lower.endsWith(".gltf")) {
+      toast.error("فقط فایل GLB یا glTF انتخاب کنید.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      toast.error("حجم فایل نباید بیشتر از ۳۰ مگابایت باشد.");
+      return;
+    }
+
+    fileRef.current = file;
+    setError(null);
+    setProgress(0);
+    setPhase("uploading");
+
+    const xhr = new XMLHttpRequest();
+    xhrRef.current = xhr;
+
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return;
+      setProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+    };
+
+    xhr.onload = () => {
+      xhrRef.current = null;
+      let payload: {
+        data?: { model?: ModelAsset };
+        error?: { message?: string; details?: Array<{ message?: string }> };
+      } = {};
+      try {
+        payload = JSON.parse(xhr.responseText) as typeof payload;
+      } catch {
+        payload = {};
+      }
+
+      const model = payload.data?.model;
+      if (xhr.status >= 200 && xhr.status < 300 && model?.status === "ready") {
+        onChange(model);
+        setPhase("idle");
+        setProgress(0);
+        toast.success("فایل مدل با موفقیت بارگذاری و بررسی شد");
+        return;
+      }
+
+      // Prefer the server's per-file messages (they name the exact rule
+      // that failed) and fall back to the envelope message.
+      const details = payload.error?.details
+        ?.map((item) => item.message)
+        .filter((message): message is string => Boolean(message));
+      const message =
+        details && details.length > 0
+          ? details.join("\n")
+          : (payload.error?.message ?? "بارگذاری مدل ناموفق بود.");
+      setPhase("failed");
+      setProgress(0);
+      setError(message);
+    };
+
+    xhr.onerror = () => {
+      xhrRef.current = null;
+      setPhase("failed");
+      setProgress(0);
+      setError("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
+    };
+
+    xhr.onabort = () => {
+      xhrRef.current = null;
+      reset();
+    };
+
+    const formData = new FormData();
+    formData.append("file", file);
+    xhr.open("POST", "/api/models");
+    xhr.send(formData);
+  }
+
+  function onPick(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Allow re-picking the same file after a failure.
+    event.target.value = "";
+    if (file) startUpload(file);
+  }
+
+  function cancel() {
+    xhrRef.current?.abort();
+  }
+
+  async function remove() {
+    if (!value) return;
+    try {
+      const res = await fetch(`/api/models/${value.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const payload = (await res.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        toast.error(payload?.error?.message ?? "حذف فایل ناموفق بود");
+        return;
+      }
+      fileRef.current = null;
+      reset();
+      onChange(null);
+      toast.success("فایل مدل حذف شد");
+    } catch {
+      toast.error("خطا در حذف فایل مدل");
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+
+  if (value) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-start gap-3 rounded-lg border border-success/40 bg-success/10 p-3">
+          <CheckCircle2
+            className="mt-0.5 size-5 shrink-0 text-success"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-foreground">
+              {value.name}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {formatFileSize(value.size)}
+              {value.triangleCount !== null ? (
+                <>
+                  {" · "}
+                  {toPersianDigits(value.triangleCount)} مثلث
+                </>
+              ) : null}
+              {value.textureCount !== null ? (
+                <>
+                  {" · "}
+                  {toPersianDigits(value.textureCount)} تکسچر
+                </>
+              ) : null}
+            </p>
+            <p className="mt-0.5 text-[11px] font-bold text-success">
+              از سوی سرور تأیید شد
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => inputRef.current?.click()}
+              title="جایگزینی فایل"
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={remove}
+              title="حذف فایل"
+              className="text-danger hover:text-danger"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+          className="hidden"
+          onChange={onPick}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+        className="hidden"
+        onChange={onPick}
+        disabled={busy}
+      />
+
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={busy}
+        className={cn(
+          "flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors",
+          "border-border-soft bg-primary-container hover:border-accent-600/50",
+          busy && "pointer-events-none opacity-70",
+        )}
+      >
+        <Box className="size-7 text-accent-600" aria-hidden="true" />
+        <span className="text-sm font-bold text-foreground">
+          {busy ? "در حال بارگذاری…" : "انتخاب فایل مدل سه‌بعدی"}
+        </span>
+        <span className="text-[11px] text-muted">
+          GLB یا glTF خودکفا، حداکثر ۳۰ مگابایت · تکسچر باید جاسازی‌شده باشد
+        </span>
+      </button>
+
+      {busy ? (
+        <div className="space-y-2 rounded-lg border border-border-soft bg-surface p-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs font-bold text-foreground">
+              {validating ? "در حال اعتبارسنجی سرور…" : "در حال بارگذاری…"}
+            </p>
+            <div className="flex items-center gap-2">
+              {!validating ? (
+                <span className="text-[11px] tabular-nums text-muted">
+                  {toPersianDigits(progress)}٪
+                </span>
+              ) : (
+                <Loader2
+                  className="size-3.5 animate-spin text-accent-600"
+                  aria-hidden="true"
+                />
+              )}
+              <Button type="button" variant="ghost" size="sm" onClick={cancel}>
+                <X className="size-4" aria-hidden="true" />
+                انصراف
+              </Button>
+            </div>
+          </div>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-border-soft"
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="پیشرفت بارگذاری مدل"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full transition-[width] duration-150",
+                validating ? "bg-success" : "bg-accent-600",
+              )}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {phase === "failed" ? (
+        <div className="flex items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/10 p-3">
+          <AlertTriangle
+            className="mt-0.5 size-4.5 shrink-0 text-danger"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-danger">
+              فایل از اعتبارسنجی سرور رد شد
+            </p>
+            {error ? (
+              <p className="mt-1 whitespace-pre-line text-[11px] leading-5 text-foreground">
+                {error}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex shrink-0 gap-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fileRef.current && startUpload(fileRef.current)}
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              تلاش دوباره
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => inputRef.current?.click()}
+            >
+              <Upload className="size-3.5" aria-hidden="true" />
+              انتخاب مجدد
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

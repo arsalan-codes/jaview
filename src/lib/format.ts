@@ -60,6 +60,23 @@ export function formatArea(area: number | null | undefined): string {
   return `${toPersianDigits(rounded.toString().replace(".", "٫"))} متر`;
 }
 
+/** "۱۲٫۴ مگابایت" — used by the model-upload progress UI. */
+export function formatFileSize(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) {
+    return "—";
+  }
+  const scaled = (value: number): string => {
+    const rounded = Math.round(value * 10) / 10;
+    return Number.isInteger(rounded)
+      ? String(rounded)
+      : rounded.toFixed(1).replace(".", "٫");
+  };
+  if (bytes < 1024) return `${toPersianDigits(Math.round(bytes))} بایت`;
+  const kilobytes = bytes / 1024;
+  if (kilobytes < 1024) return `${toPersianDigits(scaled(kilobytes))} کیلوبایت`;
+  return `${toPersianDigits(scaled(kilobytes / 1024))} مگابایت`;
+}
+
 const JALALI_MONTHS = [
   "فروردین",
   "اردیبهشت",
