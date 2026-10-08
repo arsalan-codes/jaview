@@ -25,6 +25,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { LocationPicker } from "@/components/property/location-picker";
+import {
+  ModelUpload,
+  type ModelAsset,
+} from "@/components/dashboard/model-upload";
+import { PlacementEditor } from "@/components/dashboard/placement-editor";
+import { DEFAULT_PLACEMENT, type Placement } from "@/lib/map3d/placement";
 import {
   baseInfoSchema,
   locationSchema,
@@ -50,7 +57,13 @@ import { cn } from "@/lib/utils";
  * Multi-step property create/edit form (spec §15, §16, §17).
  *
  * Steps: ۱ اطلاعات پایه → ۲ موقعیت → ۳ مشخصات → ۴ قیمت →
- * ۵ امکانات و تصاویر → ۶ بازبینی و ثبت
+ * ۵ امکانات و تصاویر → ۶ مدل سه‌بعدی → ۷ تنظیم روی نقشه →
+ * ۸ بازبینی و ثبت
+ *
+ * The model and placement steps own their state outside react-hook-form
+ * because the placement is *not* part of `createPropertySchema`: on a
+ * create the property does not exist yet, so the transform is staged
+ * here and persisted right after the property comes back with a slug.
  */
 
 export type PropertyFormValues = z.infer<typeof createPropertySchema>;
@@ -83,10 +96,12 @@ export type FormImage = {
 
 const STEPS = [
   { title: "اطلاعات پایه", description: "عنوان و نوع ملک" },
-  { title: "موقعیت", description: "استان، شهر و آدرس" },
+  { title: "موقعیت", description: "استان، شهر و نقشه" },
   { title: "مشخصات", description: "متراژ و اتاق‌ها" },
   { title: "قیمت", description: "قیمت یا اجاره" },
   { title: "امکانات و تصاویر", description: "ویژگی‌ها و گالری" },
+  { title: "مدل سه‌بعدی", description: "فایل GLB یا glTF" },
+  { title: "تنظیم روی نقشه", description: "جای‌گذاری مدل" },
   { title: "بازبینی", description: "بررسی نهایی و ثبت" },
 ];
 
@@ -115,6 +130,18 @@ export function PropertyForm({
   const [amenityQuery, setAmenityQuery] = React.useState("");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  // 3D model + placement (see the note on the component).
+  const [modelAsset, setModelAsset] = React.useState<ModelAsset | null>(null);
+  const [placement, setPlacement] = React.useState<Placement>({
+    ...DEFAULT_PLACEMENT,
+    anchorPoint: [0, 0, 0],
+  });
+  const [placementVersion, setPlacementVersion] = React.useState(0);
+  const [placementConfirmed, setPlacementConfirmed] = React.useState(false);
+  // Latched after a successful create so a retry (e.g. the placement save
+  // failed) updates that same listing instead of creating a duplicate.
+  const [createdSlug, setCreatedSlug] = React.useState<string | null>(null);
+
   const form = useForm<PropertyFormValues>({
     resolver: zodResolver(createPropertySchema) as never,
     defaultValues: initialData ?? {
@@ -129,6 +156,7 @@ export function PropertyForm({
       address: "",
       latitude: null,
       longitude: null,
+      locationConfirmed: false,
       area: 0,
       bedrooms: 0,
       bathrooms: 0,
@@ -169,6 +197,99 @@ export function PropertyForm({
     control: form.control,
     name: "districtId",
   });
+  const watchedLatitude = useWatch({
+    control: form.control,
+    name: "latitude",
+  });
+  const watchedLongitude = useWatch({
+    control: form.control,
+    name: "longitude",
+  });
+  const watchedLocationConfirmed = useWatch({
+    control: form.control,
+    name: "locationConfirmed",
+  });
+  const watchedSubmitAs = useWatch({
+    control: form.control,
+    name: "submitAs",
+  });
+
+  const hasCoordinates =
+    typeof watchedLatitude === "number" &&
+    typeof watchedLongitude === "number" &&
+    Number.isFinite(watchedLatitude) &&
+    Number.isFinite(watchedLongitude);
+
+  // In edit mode the saved placement — and the version the next save must
+  // echo back — lives behind its own endpoint, so load it once on mount.
+  React.useEffect(() => {
+    if (!isEdit || !propertySlug) return;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const res = await fetch(`/api/properties/${propertySlug}/placement`);
+        if (!res.ok) return;
+        const payload = (await res.json()) as {
+          data?: {
+            placement?: {
+              version: number;
+              transformVersion: number;
+              confirmed: boolean;
+              anchorType: Placement["anchorType"];
+              anchorPoint: [number, number, number];
+              unitCorrection: Placement["unitCorrection"];
+              scale: number;
+              headingDegrees: number;
+              frontAxis: Placement["frontAxis"];
+              elevationOffset: number;
+              eastOffset: number;
+              northOffset: number;
+              asset: ModelAsset | null;
+            } | null;
+          };
+        };
+        const saved = payload.data?.placement;
+        if (cancelled || !saved) return;
+
+        setPlacementVersion(saved.version);
+        setPlacementConfirmed(saved.confirmed);
+        setPlacement({
+          anchorType: saved.anchorType,
+          anchorPoint: saved.anchorPoint,
+          unitCorrection: saved.unitCorrection,
+          scale: saved.scale,
+          headingDegrees: saved.headingDegrees,
+          frontAxis: saved.frontAxis,
+          elevationOffset: saved.elevationOffset,
+          eastOffset: saved.eastOffset,
+          northOffset: saved.northOffset,
+          transformVersion: saved.transformVersion,
+        });
+        if (saved.asset) setModelAsset(saved.asset);
+      } catch {
+        // Offline or a transient error: the editor just starts empty
+        // rather than guessing at stored values.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isEdit, propertySlug]);
+
+  // One choke point for invalidation: whenever the pin moves — from the
+  // map or the manual inputs — any earlier confirmation is void (spec:
+  // changing the location invalidates the confirmation).
+  const coordsKey = `${watchedLatitude ?? "n"},${watchedLongitude ?? "n"}`;
+  const lastCoordsKey = React.useRef(coordsKey);
+  React.useEffect(() => {
+    if (coordsKey === lastCoordsKey.current) return;
+    lastCoordsKey.current = coordsKey;
+    if (form.getValues("locationConfirmed")) {
+      form.setValue("locationConfirmed", false, { shouldDirty: true });
+    }
+  }, [coordsKey, form]);
 
   const province = regions.find((p) => p.id === watchedProvince);
   const city = province?.cities.find((c) => c.id === watchedCity);
@@ -186,12 +307,17 @@ export function PropertyForm({
     [setValue],
   );
 
+  // Index-aligned with STEPS. The model and placement steps are optional
+  // and carry their own UI-side validation, so they contribute no schema
+  // (`validateStep` treats a missing schema as "nothing to check").
   const stepSchemas = [
     baseInfoSchema,
     locationSchema,
     detailsSchema,
     pricingSchema,
     amenitiesSchema,
+    null,
+    null,
     propertyImagesSchema,
   ];
 
@@ -294,6 +420,13 @@ export function PropertyForm({
     syncImages(next);
   }
 
+  // A different file means a different silhouette and bounding box —
+  // whatever was confirmed before no longer describes what will render.
+  function handleModelChange(next: ModelAsset | null) {
+    setModelAsset(next);
+    setPlacementConfirmed(false);
+  }
+
   // -------------------------------------------------------------------------
   // Submit
   // -------------------------------------------------------------------------
@@ -314,16 +447,30 @@ export function PropertyForm({
       return;
     }
 
+    // A model with nowhere to stand cannot be placed; sending the uploader
+    // back to the map is cheaper than storing an orphaned transform.
+    if (modelAsset && !hasCoordinates) {
+      toast.error("برای ثبت مدل سه‌بعدی، ابتدا موقعیت ملک را روی نقشه مشخص کنید.");
+      setStep(1);
+      return;
+    }
+
     const payload = {
       ...values,
       images,
-      submitAs: "PENDING" as const,
+      // Honour the review step's «پیش‌نویس» choice — the schema exempts
+      // drafts from the location gate, so overriding it here would make
+      // the checkbox a lie.
+      submitAs: values.submitAs ?? "PENDING",
     };
 
     setPending(true);
     try {
-      const url = isEdit ? `/api/properties/${propertySlug}` : "/api/properties";
-      const method = isEdit ? "PATCH" : "POST";
+      // A retry after a failed placement save must PATCH the listing that
+      // already exists instead of POSTing a second copy of it.
+      const slug = createdSlug ?? propertySlug ?? null;
+      const url = slug ? `/api/properties/${slug}` : "/api/properties";
+      const method = slug ? "PATCH" : "POST";
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
@@ -336,6 +483,89 @@ export function PropertyForm({
         return;
       }
 
+      const savedSlug: string | undefined =
+        slug ?? response.data?.property?.slug;
+      if (!savedSlug) {
+        toast.error("آگهی ثبت شد اما شناسه آن دریافت نشد؛ دوباره تلاش کنید.");
+        return;
+      }
+      if (!createdSlug) setCreatedSlug(savedSlug);
+
+      // The placement can only be attached once the property exists — on a
+      // create, this is the first moment its slug is known.
+      if (modelAsset) {
+        const sendPlacement = (version: number) =>
+          fetch(`/api/properties/${savedSlug}/placement`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              assetId: modelAsset.id,
+              version,
+              anchorType: placement.anchorType,
+              anchorPoint: placement.anchorPoint,
+              unitCorrection: placement.unitCorrection,
+              scale: placement.scale,
+              headingDegrees: placement.headingDegrees,
+              frontAxis: placement.frontAxis,
+              elevationOffset: placement.elevationOffset,
+              eastOffset: placement.eastOffset,
+              northOffset: placement.northOffset,
+            }),
+          });
+
+        const placementRes = await sendPlacement(placementVersion);
+
+        // A concurrent edit (another tab) answers 409. Adopt the version
+        // the server now expects and explain, instead of leaving every
+        // later attempt stuck on the same stale number.
+        if (placementRes.status === 409) {
+          const fresh = (await fetch(`/api/properties/${savedSlug}/placement`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)) as {
+            data?: { placement?: { version?: number } };
+          } | null;
+          const version = fresh?.data?.placement?.version;
+          if (typeof version === "number") setPlacementVersion(version);
+          toast.error(
+            "جای‌گذاری در برگه دیگری ویرایش شده است؛ نسخهٔ به‌روز بارگذاری شد. دوباره «ثبت آگهی» را بزنید تا تنظیمات شما جایگزین شود.",
+          );
+          return;
+        }
+
+        if (!placementRes.ok) {
+          const problem = await placementRes.json().catch(() => null);
+          toast.error(
+            problem?.error?.message ??
+              "ذخیره جای‌گذاری مدل ناموفق بود؛ آگهی خود ذخیره شد.",
+          );
+          setStep(6);
+          return;
+        }
+        const saved = (await placementRes.json().catch(() => null)) as {
+          data?: { placement?: { version?: number } };
+        } | null;
+        if (typeof saved?.data?.placement?.version === "number") {
+          setPlacementVersion(saved.data.placement.version);
+        }
+
+        // Success is only claimed once the server confirms the pairing.
+        if (placementConfirmed) {
+          const confirmRes = await fetch(
+            `/api/properties/${savedSlug}/placement/confirm`,
+            { method: "POST" },
+          );
+          if (!confirmRes.ok) {
+            const problem = await confirmRes.json().catch(() => null);
+            toast.error(
+              problem?.error?.message ??
+                "آگهی ذخیره شد اما تأیید جای‌گذاری انجام نشد.",
+            );
+            setStep(6);
+            return;
+          }
+        }
+      }
+
       toast.success(
         isEdit ? "آگهی با موفقیت ویرایش شد" : "آگهی شما ثبت و در انتظار تأیید است",
       );
@@ -346,6 +576,38 @@ export function PropertyForm({
     } finally {
       setPending(false);
     }
+  }
+
+  /**
+   * The resolver checks every field, but its errors land on fields the
+   * uploader may not be looking at — the confirmation toggle lives on
+   * step ۲ while the gate fires on step ۸. Intercept the submit so an
+   * unconfirmed location explains itself and jumps back to the map
+   * instead of failing silently.
+   */
+  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const values = form.getValues();
+    const latitude = values.latitude;
+    const longitude = values.longitude;
+    const hasPoint =
+      typeof latitude === "number" &&
+      typeof longitude === "number" &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude);
+
+    // Drafts are exempt — exactly what the server-side gate allows.
+    if (values.submitAs !== "DRAFT" && (!values.locationConfirmed || !hasPoint)) {
+      event.preventDefault();
+      toast.error(
+        hasPoint
+          ? "برای ارسال آگهی، ابتدا موقعیت ملک را روی نقشه تأیید کنید."
+          : "ابتدا نقطه ملک را روی نقشه انتخاب و سپس تأیید کنید.",
+      );
+      setStep(1);
+      return;
+    }
+
+    void form.handleSubmit(onSubmit)(event);
   }
 
   const filteredAmenities = amenities.filter((amenity) =>
@@ -367,7 +629,7 @@ export function PropertyForm({
 
   return (
     <form
-      onSubmit={form.handleSubmit(onSubmit)}
+      onSubmit={handleFormSubmit}
       className="space-y-6"
       noValidate
     >
@@ -623,33 +885,89 @@ export function PropertyForm({
             />
           </div>
 
+          {/* The map and the manual inputs below are two views of one
+              state: form.latitude / form.longitude. */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label>موقعیت ملک روی نقشه *</Label>
+              <span className="text-[11px] text-muted">
+                روی نقشه کلیک کنید یا نشانگر را بکشید
+              </span>
+            </div>
+
+            <LocationPicker
+              latitude={watchedLatitude ?? null}
+              longitude={watchedLongitude ?? null}
+              onChange={(latitude, longitude) => {
+                form.setValue("latitude", latitude, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                form.setValue("longitude", longitude, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="latitude">عرض جغرافیایی (اختیاری)</Label>
+              <Label htmlFor="latitude">عرض جغرافیایی (دستی)</Label>
               <Input
                 id="latitude"
                 type="number"
                 step="any"
                 dir="ltr"
                 {...form.register("latitude", { valueAsNumber: true })}
-                placeholder="35.6892"
+                placeholder="38.1987"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="longitude">طول جغرافیایی (اختیاری)</Label>
+              <Label htmlFor="longitude">طول جغرافیایی (دستی)</Label>
               <Input
                 id="longitude"
                 type="number"
                 step="any"
                 dir="ltr"
                 {...form.register("longitude", { valueAsNumber: true })}
-                placeholder="51.3890"
+                placeholder="44.7666"
               />
             </div>
           </div>
+
+          {/* The uploader's explicit statement that the pin is right —
+              publishing is gated on it (see handleFormSubmit). */}
+          <label className="flex items-start gap-2.5 rounded-lg border border-border-soft bg-primary-container p-3">
+            <Controller
+              control={form.control}
+              name="locationConfirmed"
+              render={({ field }) => (
+                <Checkbox
+                  checked={field.value === true}
+                  disabled={!hasCoordinates}
+                  onCheckedChange={(checked) =>
+                    field.onChange(checked === true)
+                  }
+                  className="mt-0.5"
+                />
+              )}
+            />
+            <span className="text-sm text-foreground">
+              موقعیت ملک را تأیید می‌کنم
+              <span className="block text-[11px] text-muted">
+                {hasCoordinates
+                  ? "با جابه‌جایی نقطه، این تأیید به‌صورت خودکار باطل می‌شود و باید دوباره تأیید کنید."
+                  : "برای تأیید، ابتدا نقطه‌ای روی نقشه انتخاب کنید."}
+              </span>
+            </span>
+          </label>
+          <FieldError form={form} name="locationConfirmed" />
+
           <p className="flex items-center gap-1.5 text-[11px] text-muted">
             <MapPin className="size-3.5" aria-hidden="true" />
-            با وارد کردن مختصات، ملک شما روی نقشه نمایش داده می‌شود.
+            با وارد کردن مختصات، ملک شما روی نقشه و در مدل سه‌بعدی نمایش داده
+            می‌شود.
           </p>
         </div>
       ) : null}
@@ -1020,13 +1338,111 @@ export function PropertyForm({
       ) : null}
 
       {/* ----------------------------------------------------------------- */}
-      {/* Step 6 — review                                                   */}
+      {/* Step 6 — 3D model                                                  */}
       {/* ----------------------------------------------------------------- */}
       {step === 5 ? (
+        <div className="space-y-4 rounded-card border border-border-soft bg-surface p-5 shadow-card">
+          <div>
+            <h3 className="text-sm font-bold text-foreground">
+              مدل سه‌بعدی ملک
+            </h3>
+            <p className="mt-1 text-[11px] leading-5 text-muted">
+              خروجی موتور سه‌بعدی خود را با پسوند
+              <span dir="ltr" className="mx-1 font-bold">
+                .glb
+              </span>
+              بگیرید و تکسچرها را داخل همان فایل جاسازی کنید. فایل‌های
+              چندتکه‌ای (glTF با تصویر یا مدل جدا) پذیرفته نمی‌شوند؛ در
+              خروجی GLB با تکسچرهای جاسازی‌شده بگیرید. حداکثر حجم ۳۰
+              مگابایت و صحت‌سنجی نهایی بر عهده سرور است.
+            </p>
+          </div>
+
+          <ModelUpload value={modelAsset} onChange={handleModelChange} />
+
+          {!modelAsset ? (
+            <p className="text-[11px] text-muted">
+              این مرحله اختیاری است؛ بدون مدل هم می‌توانید آگهی را ثبت
+              کنید.
+            </p>
+          ) : (
+            <p className="text-[11px] text-success">
+              فایل از سوی سرور بررسی شد. در مرحله بعد جای مدل را روی نقشه
+              تنظیم می‌کنید.
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      {/* ----------------------------------------------------------------- */}
+      {/* Step 7 — placement                                                 */}
+      {/* ----------------------------------------------------------------- */}
+      {step === 6 ? (
+        <div className="space-y-4 rounded-card border border-border-soft bg-surface p-5 shadow-card">
+          <div>
+            <h3 className="text-sm font-bold text-foreground">
+              تنظیم مدل روی نقشه
+            </h3>
+            <p className="mt-1 text-[11px] leading-5 text-muted">
+              نقطه اتصال، مقیاس، جهت‌گیری و ارتفاع را طوری تنظیم کنید که
+              مدل درست روی زمین ملک بنشیند. هر تغییری پس از «تأیید
+              جای‌گذاری»، آن تأیید را باطل می‌کند.
+            </p>
+          </div>
+
+          <PlacementEditor
+            asset={modelAsset}
+            latitude={hasCoordinates ? (watchedLatitude as number) : null}
+            longitude={hasCoordinates ? (watchedLongitude as number) : null}
+            value={placement}
+            onChange={(next) => {
+              setPlacement(next);
+              setPlacementConfirmed(false);
+            }}
+            confirmed={placementConfirmed}
+            onConfirm={() => {
+              if (!modelAsset || !hasCoordinates) return;
+              const next = !placementConfirmed;
+              setPlacementConfirmed(next);
+              if (next) {
+                toast.success(
+                  "جای‌گذاری تأیید شد؛ هنگام ثبت آگهی ذخیره می‌شود.",
+                );
+              }
+            }}
+          />
+        </div>
+      ) : null}
+
+      {/* ----------------------------------------------------------------- */}
+      {/* Step 8 — review                                                   */}
+      {/* ----------------------------------------------------------------- */}
+      {step === 7 ? (
         <div className="space-y-4 rounded-card border border-border-soft bg-surface p-5 shadow-card">
           <h3 className="text-sm font-bold text-foreground">
             بازبینی اطلاعات آگهی
           </h3>
+
+          {/* The gate, made visible: sending as PENDING needs a confirmed
+              pin — «پیش‌نویس» is the only way around it. */}
+          {watchedSubmitAs !== "DRAFT" &&
+          (!watchedLocationConfirmed || !hasCoordinates) ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning-container p-3">
+              <p className="text-xs font-bold text-warning">
+                {hasCoordinates
+                  ? "موقعیت ملک هنوز تأیید نشده است؛ تا تأیید آن، ارسال آگهی ممکن نیست."
+                  : "هنوز نقطه‌ای برای ملک انتخاب نشده است؛ ابتدا موقعیت را روی نقشه مشخص کنید."}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setStep(1)}
+              >
+                رفتن به مرحله موقعیت
+              </Button>
+            </div>
+          ) : null}
 
           <div className="overflow-hidden rounded-lg border border-border-soft">
             <div className="relative aspect-[16/6] bg-primary-container">
@@ -1089,6 +1505,26 @@ export function PropertyForm({
               <ReviewRow
                 label="تصاویر"
                 value={`${toPersianDigits(images.length)} تصویر`}
+              />
+              <ReviewRow
+                label="موقعیت روی نقشه"
+                value={
+                  !hasCoordinates
+                    ? "تعیین‌نشده"
+                    : watchedLocationConfirmed
+                      ? "تأیید شده"
+                      : "تأیید نشده"
+                }
+              />
+              <ReviewRow
+                label="مدل سه‌بعدی"
+                value={
+                  !modelAsset
+                    ? "ندارد (اختیاری)"
+                    : placementConfirmed
+                      ? `${modelAsset.name} — جای‌گذاری تأیید شد`
+                      : `${modelAsset.name} — جای‌گذاری تأیید نشده`
+                }
               />
             </dl>
           </div>
