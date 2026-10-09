@@ -31,17 +31,17 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
           <Button
             asChild
             variant="ghost"
-            size="iconSm"
+            size="sm"
             className="text-white/85 hover:bg-white/10 hover:text-white"
           >
             <Link href="/login">
               <UserRound className="size-4" aria-hidden="true" />
-              <span className="hidden lg:inline">ورود</span>
+              ورود
             </Link>
           </Button>
         </span>
         <span className="hidden sm:inline-flex">
-          <Button asChild variant="ghost" size="iconSm" className="text-white/85 hover:bg-white/10 hover:text-white">
+          <Button asChild variant="ghost" size="sm" className="text-white/85 hover:bg-white/10 hover:text-white">
             <Link href="/register">
               <LogIn className="size-4" aria-hidden="true" />
               ثبت‌نام
