@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 
 import { DEFAULT_MAP_CENTER, PROPERTY_3D_PITCH } from "@/config/map";
-import { MapManager, type Model3DConfig } from "@/lib/map3d";
+import {
+  MapManager,
+  defaultAllowedModelHosts,
+  type Model3DConfig,
+} from "@/lib/map3d";
 import { placementFromRow, toModelBoundingBox } from "@/lib/map3d/placement";
 import { cn } from "@/lib/utils";
 
@@ -166,6 +170,7 @@ export function PropertyModelMap({
       container: containerRef.current,
       center: start,
       zoom: 16,
+      allowedModelHosts: defaultAllowedModelHosts(),
       onEvent: (event) => {
         if (event.type === "ready") {
           setReady(true);

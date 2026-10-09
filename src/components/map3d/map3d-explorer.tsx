@@ -15,6 +15,7 @@ import {
   parsePins,
   PINS_STORAGE_KEY,
   serializePins,
+  defaultAllowedModelHosts,
   type BuildingInfo,
   type LngLat,
   type Map3DError,
@@ -181,6 +182,7 @@ export function Map3DExplorer({
       zoom,
       providerId,
       customBuildings,
+      allowedModelHosts: defaultAllowedModelHosts(),
       markers: markers.map((marker) => ({
         id: marker.id,
         longitude: marker.longitude,

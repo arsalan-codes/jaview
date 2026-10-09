@@ -23,7 +23,11 @@ import {
   registerMapProvider,
   OSM_ATTRIBUTION,
 } from "@/lib/map3d/provider";
-import { detectWebGLSupport, isAllowedModelUrl } from "@/lib/map3d/capabilities";
+import {
+  defaultAllowedModelHosts,
+  detectWebGLSupport,
+  isAllowedModelUrl,
+} from "@/lib/map3d/capabilities";
 import {
   buildingsLayerSpec,
   detectBuildingSource,
@@ -321,6 +325,23 @@ describe("capabilities and model URL policy", () => {
     );
     // No origin to compare against (Node) → strict https + allowlist only.
     expect(isAllowedModelUrl("http://localhost:3000/a.glb")).toBe(false);
+  });
+
+  it("parses the deploy-time model host allowlist from the environment", () => {
+    const original = process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS;
+    try {
+      process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS =
+        "bucket.r2.cloudflarestorage.com, cdn.malekano.ir ,,  ";
+      expect(defaultAllowedModelHosts()).toEqual([
+        "bucket.r2.cloudflarestorage.com",
+        "cdn.malekano.ir",
+      ]);
+      process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS = "";
+      expect(defaultAllowedModelHosts()).toEqual([]);
+    } finally {
+      if (original === undefined) delete process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS;
+      else process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS = original;
+    }
   });
 });
 

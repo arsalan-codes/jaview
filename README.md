@@ -113,14 +113,28 @@ E2E نیازمند `npx playwright install chromium` و ساخت قبلی (`npm 
 
 ## استقرار (Deployment)
 
-`Dockerfile` چندمرحله‌ای با خروجی standalone:
+راهنمای کامل قدم‌به‌قدم برای **Vercel + Neon + R2/S3**:
+[`docs/deployment.md`](docs/deployment.md).
+
+### Vercel + Neon (توصیه‌شده)
 
 ```bash
-docker build -t malekano .
-docker run -p 3000:3000 --env-file .env malekano
+# ۱) مهاجرت اسکیما روی Neon
+DATABASE_URL="<neon-pooled-url>" DIRECT_URL="<neon-direct-url>" npx prisma migrate deploy
+# ۲) ریپو را در Vercel ایمپورت کنید و متغیرهای محیطی را طبق
+#    docs/deployment.md تنظیم کنید (STORAGE_DRIVER=s3 الزامی است)
 ```
 
-`output: "standalone"` به‌صورت پیش‌فرض فعال است؛ برای `next start` محلی تغییری لازم نیست.
+### Docker (جایگزین)
+
+```bash
+AUTH_SECRET="<random-32-chars>" docker compose up -d --build
+# یا:
+docker build -t malekano . && docker run -p 3000:3000 --env-file .env malekano
+```
+
+`output: "standalone"` فقط هنگام بیلد Docker (با `DOCKER_BUILD=1`) فعال
+می‌شود؛ بیلد عادی و `next start` محلی را مختل نمی‌کند.
 
 ## ملاحظات امنیتی
 

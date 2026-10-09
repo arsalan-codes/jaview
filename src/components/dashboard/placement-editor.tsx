@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PersianNumberInput } from "@/components/ui/persian-number-input";
 import { DEFAULT_CITY_ZOOM, DEFAULT_MAP_CENTER } from "@/config/map";
-import { MapManager, type Model3DConfig } from "@/lib/map3d";
+import {
+  MapManager,
+  defaultAllowedModelHosts,
+  type Model3DConfig,
+} from "@/lib/map3d";
 import {
   DEFAULT_PLACEMENT,
   effectiveCoordinate,
@@ -171,6 +175,7 @@ function PlacementPreview({
         ? [longitude as number, latitude as number]
         : [DEFAULT_MAP_CENTER.lng, DEFAULT_MAP_CENTER.lat],
       zoom: DEFAULT_CITY_ZOOM,
+      allowedModelHosts: defaultAllowedModelHosts(),
       onEvent: (event) => {
         if (event.type === "ready") setReady(true);
         if (event.type === "error") setFailed(true);

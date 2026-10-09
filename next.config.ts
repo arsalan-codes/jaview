@@ -1,15 +1,36 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  // Required for the production Docker image (multi-stage standalone build).
-  output: "standalone",
+/**
+ * `output: "standalone"` is only needed for the Docker image (multi-stage
+ * build copying .next/standalone). Vercel builds with its own adapter, and
+ * locally it would break `next start` — so it is enabled only when the
+ * Docker build sets DOCKER_BUILD=1.
+ */
+const config: NextConfig = {
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "fastly.picsum.photos" },
       { protocol: "https", hostname: "images.pexels.com" },
+      // Object storage (S3 / Cloudflare R2) when configured — the host is
+      // only known at deploy time, so it comes from the environment.
+      ...(process.env.STORAGE_PUBLIC_URL
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: new URL(process.env.STORAGE_PUBLIC_URL).hostname,
+            },
+          ]
+        : []),
     ],
+  },
+  // The credits page reads this generated file at request time with
+  // readFileSync; the trace must carry it into the serverless bundle
+  // (public/ assets are served by the CDN, not present in the lambda FS).
+  outputFileTracingIncludes: {
+    "/credits": ["./public/uploads/photos/credits.json"],
   },
   async headers() {
     return [
@@ -34,4 +55,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default config;

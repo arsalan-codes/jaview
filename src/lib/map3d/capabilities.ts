@@ -45,3 +45,16 @@ export function isAllowedModelUrl(
     return false;
   }
 }
+
+/**
+ * Hosts the renderer may fetch models from, taken from the environment
+ * (comma-separated). Object storage (S3 / Cloudflare R2) hosts are only
+ * known at deploy time, so they arrive via NEXT_PUBLIC_ALLOWED_MODEL_HOSTS —
+ * NEXT_PUBLIC_* values are inlined into the client bundle at build time.
+ */
+export function defaultAllowedModelHosts(): string[] {
+  return (process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS ?? "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter(Boolean);
+}

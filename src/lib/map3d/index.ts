@@ -10,7 +10,7 @@ export { CameraController } from "./camera";
 export { MarkerLayer } from "./markers";
 export { Model3DLayer } from "./models";
 export { TerrainController } from "./terrain";
-export { detectWebGLSupport, isAllowedModelUrl } from "./capabilities";
+export { detectWebGLSupport, isAllowedModelUrl, defaultAllowedModelHosts } from "./capabilities";
 export {
   DEFAULT_HEIGHT_CONFIG,
   PITCH_2D,
