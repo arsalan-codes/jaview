@@ -53,7 +53,7 @@ export const changePasswordSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  name: z.string().trim().min(3, "نام باید حداقل ۳ حرف باشد.").max(80),
+  name: z.string().trim().min(3, "نام باید حداقل ۳ حرف باشد.").max(80, "نام حداکثر ۸۰ حرف است."),
   phone: z
     .string()
     .trim()

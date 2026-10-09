@@ -5,8 +5,12 @@ import { getSessionUser } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { getAdminStats } from "@/services/stats.service";
 import { listActivityLogs } from "@/services/admin.service";
-import { toPersianDigits, formatNumber } from "@/lib/format";
-import { TrendChart, DonutChart } from "@/components/admin/charts";
+import { toPersianDigits, formatNumber, formatJalaliShort } from "@/lib/format";
+import {
+  TrendChart,
+  DonutChart,
+} from "@/components/admin/charts";
+import { PROPERTY_TYPES, activityActionLabel } from "@/config/catalog";
 import { prisma } from "@/lib/prisma";
 import {
   Users,
@@ -68,7 +72,9 @@ export default async function AdminPage() {
     .map((item) => ({ date: item.date, count: item.count }));
 
   const typeData = typeBreakdown.map((item) => ({
-    name: item.propertyType,
+    name:
+      PROPERTY_TYPES.find((option) => option.value === item.propertyType)
+        ?.label ?? item.propertyType,
     value: item._count.id,
   }));
 
@@ -177,10 +183,10 @@ export default async function AdminPage() {
                   <span className="font-bold text-foreground">
                     {log.actor?.name ?? "سیستم"}
                   </span>{" "}
-                  — {log.action}
+                  — {activityActionLabel(log.action)}
                 </span>
                 <span className="shrink-0 text-[10px] text-muted">
-                  {log.createdAt.toISOString().slice(0, 10)}
+                  {formatJalaliShort(log.createdAt)}
                 </span>
               </li>
             ))}

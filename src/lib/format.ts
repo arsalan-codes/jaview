@@ -116,6 +116,18 @@ export function formatJalaliShort(
   return toPersianDigits(`${jy}/${mm}/${dd}`);
 }
 
+/** "۱۲ مهر ۱۴۰۴، ساعت ۱۴:۳۰" */
+export function formatJalaliDateTime(
+  date: Date | string | null | undefined,
+): string {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "—";
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${formatJalaliDate(d)}، ساعت ${toPersianDigits(`${hh}:${mm}`)}`;
+}
+
 /** "۳ روز پیش" / "چند لحظه پیش" */
 export function formatRelativeTime(
   date: Date | string | null | undefined,

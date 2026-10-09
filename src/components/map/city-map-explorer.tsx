@@ -144,6 +144,9 @@ export function CityMapExplorer({
       zoom: 5,
       scrollWheelZoom: true,
     });
+    // Remove Leaflet's default English "Leaflet" prefix — the provider
+    // attributions (Esri/OSM) stay visible as required.
+    map.attributionControl.setPrefix(false);
     tileRef.current = L.tileLayer(SAT_TILES, {
       attribution: SAT_ATTR,
     }).addTo(map);

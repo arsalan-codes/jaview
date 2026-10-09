@@ -4,7 +4,8 @@ import { getSessionUser } from "@/lib/auth";
 import { listActivityLogs } from "@/services/admin.service";
 import { Card } from "@/components/ui/card";
 import { Pagination } from "@/components/search/pagination";
-import { toPersianDigits } from "@/lib/format";
+import { toPersianDigits, formatJalaliDateTime } from "@/lib/format";
+import { activityActionLabel, targetTypeLabel } from "@/config/catalog";
 import { z } from "zod";
 
 export const metadata: Metadata = {
@@ -90,19 +91,22 @@ export default async function AdminActivityPage({
                   </div>
                 </td>
                 <td className="p-3">
-                  <code className="rounded bg-primary-container px-1.5 py-0.5 text-[11px] font-bold text-primary">
-                    {log.action}
+                  <code
+                    className="rounded bg-primary-container px-1.5 py-0.5 text-[11px] font-bold text-primary"
+                    title={log.action}
+                  >
+                    {activityActionLabel(log.action)}
                   </code>
                 </td>
                 <td className="p-3 text-xs text-muted">
-                  {log.targetType}
+                  {targetTypeLabel(log.targetType)}
                   {log.targetId ? ` · ${log.targetId.slice(0, 8)}…` : ""}
                 </td>
                 <td className="p-3 text-[11px] text-muted" dir="ltr">
                   {log.ip ?? "—"}
                 </td>
                 <td className="p-3 whitespace-nowrap text-[11px] text-muted">
-                  {log.createdAt.toISOString().replace("T", " ").slice(0, 16)}
+                  {formatJalaliDateTime(log.createdAt)}
                 </td>
               </tr>
             ))}

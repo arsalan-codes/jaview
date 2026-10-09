@@ -13,6 +13,11 @@
 
 import { createHash } from "node:crypto";
 
+/** Persian digits for user-facing validation messages (dependency-free). */
+const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+const faDigits = (value: string): string =>
+  value.replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+
 /** Budgets. Every limit is overridable per call (and by config later). */
 export type GltfLimits = {
   /** Maximum accepted file size in bytes (default 30 MiB). */
@@ -463,7 +468,7 @@ export function validateGltf(
   }
   if (triangles > effective.maxTriangles) {
     errors.push(
-      `تعداد مثلث‌ها (${triangles.toLocaleString("en")}) بیشتر از سقف مجاز (${effective.maxTriangles.toLocaleString("en")}) است.`,
+      `تعداد مثلث‌ها (${faDigits(triangles.toLocaleString("en"))}) بیشتر از سقف مجاز (${faDigits(effective.maxTriangles.toLocaleString("en"))}) است.`,
     );
   }
   if (textureCount > effective.maxTextures) {

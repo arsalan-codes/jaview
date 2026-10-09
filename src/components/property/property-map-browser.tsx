@@ -6,6 +6,7 @@ import L from "leaflet";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { toPersianDigits } from "@/lib/format";
 
 export type MapMarker = {
   id: string;
@@ -57,7 +58,7 @@ function popupHtml(marker: MapMarker): string {
       </a>
       <div style="margin-top:6px;font-size:12px;color:#475569;line-height:1.9">
         <div>💰 ${price} تومان</div>
-        <div>📐 ${marker.area} متر — 🛏 ${marker.bedrooms} اتاق — 🛁 ${marker.bathrooms} سرویس</div>
+        <div>📐 ${toPersianDigits(marker.area)} متر — 🛏 ${toPersianDigits(marker.bedrooms)} اتاق — 🛁 ${toPersianDigits(marker.bathrooms)} سرویس</div>
         <div style="color:#94a3b8">${[marker.district, marker.city].filter(Boolean).join("، ")}</div>
       </div>
     </div>`;
@@ -97,6 +98,9 @@ export function PropertyMapBrowser({
       zoom: 5,
       scrollWheelZoom: true,
     });
+    // Remove Leaflet's default English "Leaflet" prefix — the provider
+    // attributions (Esri/OSM) stay visible as required.
+    map.attributionControl.setPrefix(false);
     layerRef.current = L.tileLayer(SAT_TILES, { attribution: SAT_ATTR }).addTo(map);
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;

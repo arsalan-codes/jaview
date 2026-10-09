@@ -80,13 +80,17 @@ export type LocationUpdateInput = z.infer<typeof locationUpdateSchema>;
 export const placementSchema = z.object({
   assetId: z.string().min(1, "مدل سه‌بعدی را انتخاب کنید."),
   /** Version the client last read; 0 means "creating a new placement". */
-  version: z.number().int().min(0).default(0),
+  version: z
+    .number({ message: "نسخه جای‌گذاری باید عدد باشد." })
+    .int("نسخه جای‌گذاری باید عدد صحیح باشد.")
+    .min(0, "نسخه جای‌گذاری نمی‌تواند منفی باشد.")
+    .default(0),
   anchorType: z.enum(["bbox-center", "origin", "manual"]).default("bbox-center"),
   anchorPoint: z
     .tuple([
-      z.number().finite(),
-      z.number().finite(),
-      z.number().finite(),
+      z.number({ message: "نقطه لنگر باید عدد باشد." }).finite("نقطه لنگر باید عدد معتبر باشد."),
+      z.number({ message: "نقطه لنگر باید عدد باشد." }).finite("نقطه لنگر باید عدد معتبر باشد."),
+      z.number({ message: "نقطه لنگر باید عدد باشد." }).finite("نقطه لنگر باید عدد معتبر باشد."),
     ])
     .default([0, 0, 0]),
   unitCorrection: z

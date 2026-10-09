@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   createPropertySchema,
+  detailsSchema,
+  pricingSchema,
   pricingRefinement,
+  propertyImagesSchema,
   searchSchema,
   updatePropertySchema,
 } from "@/validations/property";
+import { savedBuildingSchema } from "@/validations/saved-building";
 
 const validBase = {
   title: "آپارتمان نوساز در سعادت‌آباد",
@@ -108,5 +112,60 @@ describe("searchSchema", () => {
   it("defaults page to 1 and ignores empty strings", () => {
     const parsed = searchSchema.parse({});
     expect(parsed.page).toBe(1);
+  });
+});
+
+describe("Persian validation messages", () => {
+  /**
+   * Every user-facing message must be Persian — Zod's English defaults
+   * ("Invalid input", "Too big: …") reach the UI as toasts through the
+   * form's `toast.error(first.message)` path, so they must never exist.
+   */
+  function expectPersianOnly(
+    result:
+      | { success: true }
+      | { success: false; error: { issues: Array<{ message: string }> } },
+  ) {
+    if (result.success) return;
+    for (const issue of result.error.issues) {
+      expect(issue.message).not.toMatch(/[A-Za-z]/);
+      expect(issue.message.length).toBeGreaterThan(0);
+    }
+  }
+
+  it("pricing fields never surface English messages", () => {
+    expectPersianOnly(pricingSchema.safeParse({ price: "abc" }));
+    expectPersianOnly(pricingSchema.safeParse({ deposit: "!!", rent: "x" }));
+  });
+
+  it("details fields never surface English messages (incl. unions)", () => {
+    expectPersianOnly(
+      detailsSchema.safeParse({
+        area: "!!",
+        bedrooms: "y",
+        bathrooms: "z",
+        parking: "w",
+        floor: "q",
+        totalFloors: "e",
+        yearBuilt: "abc",
+      }),
+    );
+  });
+
+  it("property images never surface English messages", () => {
+    expectPersianOnly(propertyImagesSchema.safeParse({ images: [{ url: "" }] }));
+  });
+
+  it("saved-building pins never surface English messages", () => {
+    expectPersianOnly(
+      savedBuildingSchema.safeParse({
+        pinId: "",
+        name: "",
+        lng: "bad",
+        lat: "x",
+        height: "y",
+        base: "z",
+      }),
+    );
   });
 });

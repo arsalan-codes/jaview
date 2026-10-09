@@ -78,30 +78,65 @@ export const detailsSchema = z.object({
     .positive("متراژ باید بزرگ‌تر از صفر باشد.")
     .max(1_000_000, "متراژ نامعتبر است."),
   bedrooms: z.coerce
-    .number()
-    .int()
+    .number({ message: "تعداد اتاق را عدد وارد کنید." })
+    .int("تعداد اتاق نامعتبر است.")
     .min(0, "تعداد اتاق نامعتبر است.")
-    .max(30)
+    .max(30, "تعداد اتاق حداکثر ۳۰ است.")
     .default(0),
-  bathrooms: z.coerce.number().int().min(0).max(30).default(0),
+  bathrooms: z.coerce
+    .number({ message: "تعداد سرویس را عدد وارد کنید." })
+    .int("تعداد سرویس نامعتبر است.")
+    .min(0, "تعداد سرویس نامعتبر است.")
+    .max(30, "تعداد سرویس حداکثر ۳۰ است.")
+    .default(0),
   parking: z.coerce
-    .number()
-    .int()
+    .number({ message: "تعداد پارکینگ را عدد وارد کنید." })
+    .int("تعداد پارکینگ نامعتبر است.")
     .min(0, "تعداد پارکینگ نامعتبر است.")
-    .max(50)
+    .max(50, "تعداد پارکینگ حداکثر ۵۰ است.")
     .default(0),
   floor: z
-    .union([z.literal(""), z.coerce.number().int().min(0).max(200)])
+    .union(
+      [
+        z.literal(""),
+        z.coerce
+          .number({ message: "شماره طبقه را عدد وارد کنید." })
+          .int("شماره طبقه نامعتبر است.")
+          .min(0, "شماره طبقه نامعتبر است.")
+          .max(200, "شماره طبقه حداکثر ۲۰۰ است."),
+      ],
+      { message: "شماره طبقه را عدد وارد کنید." },
+    )
     .transform((value) => (value === "" ? null : value))
     .nullable()
     .optional(),
   totalFloors: z
-    .union([z.literal(""), z.coerce.number().int().min(0).max(200)])
+    .union(
+      [
+        z.literal(""),
+        z.coerce
+          .number({ message: "تعداد کل طبقات را عدد وارد کنید." })
+          .int("تعداد کل طبقات نامعتبر است.")
+          .min(0, "تعداد کل طبقات نامعتبر است.")
+          .max(200, "تعداد کل طبقات حداکثر ۲۰۰ است."),
+      ],
+      { message: "تعداد کل طبقات را عدد وارد کنید." },
+    )
     .transform((value) => (value === "" ? null : value))
     .nullable()
     .optional(),
   yearBuilt: z
-    .union([z.literal(""), z.coerce.number().int().min(1300, "سال ساخت نامعتبر است.").max(1500, "سال ساخت نامعتبر است.")])
+    .union(
+      [
+        z.literal(""),
+        z.coerce
+          .number({ message: "سال ساخت را عدد وارد کنید." })
+          .int("سال ساخت نامعتبر است.")
+          .min(1300, "سال ساخت نامعتبر است.")
+          .max(1500, "سال ساخت نامعتبر است."),
+      ],
+      { message: "سال ساخت را عدد وارد کنید." },
+    )
     .transform((value) => (value === "" ? null : value))
     .nullable()
     .optional(),
@@ -109,17 +144,17 @@ export const detailsSchema = z.object({
 
 export const pricingSchema = z.object({
   price: z.coerce
-    .number()
+    .number({ message: "مبلغ واردشده معتبر نیست؛ قیمت را به عدد وارد کنید." })
     .min(0, "قیمت نمی‌تواند منفی باشد.")
     .max(999_999_999_999_999, "قیمت نامعتبر است.")
     .optional(),
   deposit: z.coerce
-    .number()
+    .number({ message: "مبلغ واردشده معتبر نیست؛ ودیعه را به عدد وارد کنید." })
     .min(0, "ودیعه نمی‌تواند منفی باشد.")
     .max(999_999_999_999_999, "ودیعه نامعتبر است.")
     .optional(),
   rent: z.coerce
-    .number()
+    .number({ message: "مبلغ واردشده معتبر نیست؛ اجاره را به عدد وارد کنید." })
     .min(0, "اجاره نمی‌تواند منفی باشد.")
     .max(999_999_999_999_999, "اجاره نامعتبر است.")
     .optional(),
@@ -131,16 +166,16 @@ export const amenitiesSchema = z.object({
   hasBalcony: z.boolean().default(false),
   hasPool: z.boolean().default(false),
   isFurnished: z.boolean().default(false),
-  amenityIds: z.array(z.string()).max(40).default([]),
+  amenityIds: z.array(z.string()).max(40, "حداکثر ۴۰ امکان مجاز است.").default([]),
 });
 
 export const propertyImagesSchema = z.object({
   images: z
     .array(
       z.object({
-        url: z.string().min(1),
+        url: z.string().min(1, "آدرس تصویر الزامی است."),
         key: z.string().optional(),
-        alt: z.string().max(160).optional(),
+        alt: z.string().max(160, "متن جایگزین حداکثر ۱۶۰ حرف است.").optional(),
         isPrimary: z.boolean().default(false),
       }),
     )

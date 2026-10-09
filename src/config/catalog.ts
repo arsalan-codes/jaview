@@ -44,6 +44,46 @@ export const ROLES: Option<Role>[] = [
   { value: "USER", label: "کاربر" },
 ];
 
+/** Activity-log action codes with Persian labels (audit trail). */
+export const ACTIVITY_ACTIONS: Option<string>[] = [
+  { value: "REGISTER", label: "ثبت‌نام" },
+  { value: "LOGIN", label: "ورود به حساب" },
+  { value: "LOGOUT", label: "خروج از حساب" },
+  { value: "CHANGE_ROLE", label: "تغییر نقش کاربر" },
+  { value: "DISABLE_USER", label: "غیرفعال‌سازی کاربر" },
+  { value: "ENABLE_USER", label: "فعال‌سازی کاربر" },
+  { value: "DELETE_USER", label: "حذف کاربر" },
+  { value: "APPROVE_PROPERTY", label: "تأیید آگهی" },
+  { value: "REJECT_PROPERTY", label: "رد آگهی" },
+  { value: "APPROVE", label: "تأیید" },
+  { value: "REJECT", label: "رد" },
+  { value: "ARCHIVE", label: "بایگانی" },
+  { value: "DELETE", label: "حذف" },
+  { value: "PUBLISH", label: "انتشار" },
+  { value: "UPDATE_SETTINGS", label: "به‌روزرسانی تنظیمات" },
+];
+
+/** Activity-log target types with Persian labels. */
+export const TARGET_TYPES: Option<string>[] = [
+  { value: "USER", label: "کاربر" },
+  { value: "PROPERTY", label: "ملک" },
+  { value: "SYSTEM", label: "سیستم" },
+];
+
+/** Persian label for an activity-log action code. */
+export function activityActionLabel(value: string | null | undefined): string {
+  return (
+    ACTIVITY_ACTIONS.find((option) => option.value === value)?.label ?? value ?? "—"
+  );
+}
+
+/** Persian label for an activity-log target type. */
+export function targetTypeLabel(value: string | null | undefined): string {
+  return (
+    TARGET_TYPES.find((option) => option.value === value)?.label ?? value ?? "—"
+  );
+}
+
 export const USER_STATUSES = [
   { value: "ACTIVE", label: "فعال" },
   { value: "PENDING", label: "در انتظار" },
