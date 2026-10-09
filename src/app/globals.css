@@ -519,7 +519,11 @@ body {
 --------------------------------------------------------------------------- */
 .amlak3d-marker {
   display: block;
-  padding: 0;
+  /* 11px padding around the 14px dot → a 36px square hit
+     area (WCAG 2.2 minimum target size) without changing
+     the dot's visual size; the marker keeps its bottom
+     anchor so the dot floats just above its coordinate. */
+  padding: 11px;
   border: none;
   background: transparent;
   cursor: pointer;

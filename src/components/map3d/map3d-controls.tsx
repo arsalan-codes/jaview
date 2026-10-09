@@ -94,6 +94,7 @@ export function Map3DControls({
 }: Map3DControlsProps) {
   return (
     <div
+      dir="ltr"
       className={cn(
         "glass-dark pointer-events-auto flex flex-row gap-1 rounded-2xl p-1.5 lg:flex-col",
         className,

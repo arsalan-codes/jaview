@@ -56,7 +56,7 @@ export default async function DashboardPropertiesPage() {
           }}
         />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
+        <div dir="ltr" className="overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
           <Table>
             <TableHeader>
               <TableRow>

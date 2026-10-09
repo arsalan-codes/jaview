@@ -383,7 +383,7 @@ export function CityMapExplorer({
       </aside>
 
       {/* Category chips — mobile, above the bottom row */}
-      <div className="absolute inset-x-0 bottom-[4.75rem] z-[1100] flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar lg:hidden">
+      <div dir="ltr" className="absolute inset-x-0 bottom-[4.75rem] z-[1100] flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar lg:hidden">
         {CATEGORIES.filter(
           (category) =>
             category.value === "ALL" || (counts[category.value] ?? 0) > 0,
@@ -413,7 +413,7 @@ export function CityMapExplorer({
       </div>
 
       {/* Bottom row: filter link (+ layer toggle on mobile) */}
-      <div className="absolute inset-x-0 bottom-6 z-[1100] flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:inset-x-auto lg:bottom-3 lg:left-1/2 lg:-translate-x-1/2">
+      <div dir="ltr" className="absolute inset-x-0 bottom-6 z-[1100] flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:inset-x-auto lg:bottom-3 lg:left-1/2 lg:-translate-x-1/2">
         <Link
           href={`/properties?city=${city.slug}`}
           className="glass-dark flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-xs font-medium text-white/90 transition-colors hover:bg-primary-900/80"

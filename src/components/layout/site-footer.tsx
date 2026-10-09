@@ -61,7 +61,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="transition-colors hover:text-white"
+                    className="py-1 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -79,7 +79,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="transition-colors hover:text-white"
+                    className="py-1 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -98,7 +98,7 @@ export function SiteFooter() {
                 <a
                   href={`tel:${site.phone.replace(/-/g, "")}`}
                   dir="ltr"
-                  className="transition-colors hover:text-white"
+                  className="py-1 transition-colors hover:text-white"
                 >
                   {site.phone}
                 </a>
@@ -106,7 +106,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={`mailto:${site.email}`}
-                  className="transition-colors hover:text-white"
+                  className="py-1 transition-colors hover:text-white"
                 >
                   {site.email}
                 </a>

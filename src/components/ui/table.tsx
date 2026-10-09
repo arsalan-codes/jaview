@@ -13,8 +13,13 @@ function Table({
   ...props
 }: React.HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto">
+    // dir="ltr" on the scroller stops Chrome from leaking the
+    // table's scrollable overflow to the document in RTL pages
+    // (which would make the whole page scroll sideways); the
+    // explicit rtl table keeps the Persian column order.
+    <div dir="ltr" className="overflow-x-auto">
       <table
+        dir="rtl"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />

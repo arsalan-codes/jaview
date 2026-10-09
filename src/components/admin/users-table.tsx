@@ -86,8 +86,8 @@ export function UsersTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
-      <table className="w-full caption-bottom text-sm">
+    <div dir="ltr" className="overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
+      <table dir="rtl" className="w-full caption-bottom text-sm">
         <thead>
           <tr className="border-b border-border-soft">
             <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">

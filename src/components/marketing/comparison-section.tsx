@@ -81,8 +81,14 @@ export function ComparisonSection() {
           subtitle="جستجوی دستی در دفتر کاغذی یا پیمایش کانال‌های پیام‌رسان وقت‌گیر و پر از اشتباه است. هر ردیف زیر قابلیتی است که همین حالا روی سایت وجود دارد."
         />
 
-        <div className="mt-10 overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
-          <table className="w-full min-w-[680px] border-collapse text-sm">
+        {/* dir="ltr" on the scroller + dir="rtl" on the table:
+            in an RTL document, Chrome leaks a wider-than-viewport
+            overflow-x-auto container's scrollable overflow to the
+            document itself, making the whole page scroll sideways.
+            An LTR scroller contains it; the explicit rtl table keeps
+            the Persian column order (feature column on the right). */}
+        <div dir="ltr" className="mt-10 overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
+          <table dir="rtl" className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">
               مقایسه ملکانو با دفتر کاغذی و پیام‌رسان‌ها
             </caption>

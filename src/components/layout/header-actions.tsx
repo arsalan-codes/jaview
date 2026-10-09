@@ -22,23 +22,32 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
   if (!user) {
     return (
       <>
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="text-white/85 hover:bg-white/10 hover:text-white"
-        >
-          <Link href="/login">
-            <UserRound className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">ورود</span>
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm" className="text-white/85 hover:bg-white/10 hover:text-white">
-          <Link href="/register" className="hidden sm:inline-flex">
-            <LogIn className="size-4" aria-hidden="true" />
-            ثبت‌نام
-          </Link>
-        </Button>
+        {/* The responsive hide lives on a plain wrapper span, not on the
+            asChild link: Radix Slot concatenates classNames without
+            tailwind-merge, so the Button's base `inline-flex` would win
+            the cascade over the link's `hidden` and the button would
+            never hide — pushing the header 74px past the phone width. */}
+        <span className="hidden sm:inline-flex">
+          <Button
+            asChild
+            variant="ghost"
+            size="iconSm"
+            className="text-white/85 hover:bg-white/10 hover:text-white"
+          >
+            <Link href="/login">
+              <UserRound className="size-4" aria-hidden="true" />
+              <span className="hidden lg:inline">ورود</span>
+            </Link>
+          </Button>
+        </span>
+        <span className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" size="iconSm" className="text-white/85 hover:bg-white/10 hover:text-white">
+            <Link href="/register">
+              <LogIn className="size-4" aria-hidden="true" />
+              ثبت‌نام
+            </Link>
+          </Button>
+        </span>
         <Button asChild size="sm" className="bg-accent-600 hover:bg-accent-700">
           <Link href="/dashboard/properties/new">
             <Plus className="size-4" aria-hidden="true" />

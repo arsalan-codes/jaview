@@ -98,6 +98,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
       {/* Thumbnails */}
       {images.length > 1 ? (
         <div
+          dir="ltr"
           className="flex gap-2 overflow-x-auto no-scrollbar pb-1"
           role="tablist"
           aria-label="تصاویر ملک"
