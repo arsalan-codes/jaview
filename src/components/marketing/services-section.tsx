@@ -12,6 +12,8 @@ import { SectionHeading } from "@/components/layout/section-heading";
 const SERVICES = [
   {
     icon: HardHat,
+    href: "/contact",
+    cta: "درخواست مشاوره",
     title: "مشارکت در ساخت و ساز",
     description:
       "ملک شما با روش مشارکت در ساخت، از زمین خالی به ساختمانی نوساز و چند برابر ارزش‌تر تبدیل می‌شود. تیم ما از قرارداد تا تحویل کنار شماست.",
@@ -24,6 +26,8 @@ const SERVICES = [
   },
   {
     icon: DraftingCompass,
+    href: "/services/architecture",
+    cta: "مشاهده جزئیات خدمت",
     title: "معماری و نقشه کشی",
     description:
       "از نقشهٔ اولیه تا مجوز نهایی — طراحی معماری، نقشه‌کشی فنی و اخذ پروانه با تیم فنی ملکانو، بدون رفت‌وآمد و کاغذبازی.",
@@ -82,11 +86,11 @@ export function ServicesSection() {
               </ul>
 
               <Link
-                href="/contact"
+                href={service.href}
                 className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-input bg-accent-600 px-5 text-sm font-bold text-white transition-[color,background-color,transform] duration-[var(--motion-duration-fast)] hover:bg-accent-700 active:scale-[0.98]"
               >
                 <Phone className="size-4" aria-hidden="true" />
-                درخواست مشاوره
+                {service.cta}
               </Link>
             </article>
           ))}
