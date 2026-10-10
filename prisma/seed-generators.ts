@@ -512,8 +512,17 @@ function buildAddress(
 
 export async function buildSeedProperties(images: string[]) {
   const rand = seededRandom(42);
+  // Seeded listings are owned by the five named agents only.
+  // The demo agent (agent@example.com) is a shared-login
+  // account that gets removed from production, and
+  // Property.createdById is CASCADE — anything it owns
+  // would be deleted with the account.
   const agents = await prisma.user.findMany({
-    where: { role: "AGENT", status: "ACTIVE" },
+    where: {
+      role: "AGENT",
+      status: "ACTIVE",
+      email: { not: "agent@example.com" },
+    },
     select: { id: true, agentProfile: { select: { id: true } } },
     orderBy: { createdAt: "asc" },
   });
