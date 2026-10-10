@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { Mail, MapPin, Phone } from "lucide-react";
+
 import { ContentPage } from "@/components/layout/content-page";
 import { site } from "@/config/site";
 
@@ -20,27 +22,40 @@ export default function ContactPage() {
         از طریق روش‌های زیر با ما در ارتباط باشید.
       </p>
       <dl className="space-y-4 pt-2">
-        <div className="rounded-card border border-border-soft bg-surface p-4 shadow-card">
-          <dt className="text-sm font-bold text-foreground">
-            تلفن پشتیبانی
-          </dt>
-          <dd className="mt-1 text-sm text-muted" dir="ltr">
-            {site.phone}
-          </dd>
+        <div className="flex items-start gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-secondary">
+            <Phone className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <dt className="text-sm font-bold text-foreground">تلفن پشتیبانی</dt>
+            <dd className="mt-1 text-sm text-muted" dir="ltr">
+              <a href={`tel:${site.phoneIntl}`} className="transition-colors hover:text-secondary">
+                {site.phone}
+              </a>
+            </dd>
+          </div>
         </div>
-        <div className="rounded-card border border-border-soft bg-surface p-4 shadow-card">
-          <dt className="text-sm font-bold text-foreground">
-            ایمیل
-          </dt>
-          <dd className="mt-1 text-sm text-muted" dir="ltr">
-            {site.email}
-          </dd>
+        <div className="flex items-start gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-secondary">
+            <Mail className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <dt className="text-sm font-bold text-foreground">ایمیل</dt>
+            <dd className="mt-1 text-sm text-muted" dir="ltr">
+              <a href={`mailto:${site.email}`} className="transition-colors hover:text-secondary">
+                {site.email}
+              </a>
+            </dd>
+          </div>
         </div>
-        <div className="rounded-card border border-border-soft bg-surface p-4 shadow-card">
-          <dt className="text-sm font-bold text-foreground">
-            آدرس دفتر مرکزی
-          </dt>
-          <dd className="mt-1 text-sm text-muted">{site.address}</dd>
+        <div className="flex items-start gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-secondary">
+            <MapPin className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <dt className="text-sm font-bold text-foreground">آدرس دفتر مرکزی</dt>
+            <dd className="mt-1 text-sm text-muted">{site.address}</dd>
+          </div>
         </div>
       </dl>
       <h2 className="pt-6 text-base font-extrabold text-foreground">

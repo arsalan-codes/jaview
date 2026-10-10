@@ -45,9 +45,6 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Mobile hamburger */}
-        <MobileNav user={user} />
-
         {/* Logo — the full lockup (navy wordmark + teal emblem)
             sits on a white chip so it reads on the navy bar */}
         <Link
@@ -99,6 +96,10 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
           <ThemeToggle className="flex size-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/10 hover:text-white" />
           <NotificationBell user={user} />
           <HeaderActions user={user} />
+          {/* Mobile hamburger — sits where «ثبت آگهی» used to, at the
+              trailing edge (mobile has no room for both); hidden on
+              desktop where the full nav renders. */}
+          <MobileNav user={user} />
         </div>
       </div>
     </header>
@@ -130,7 +131,7 @@ export function MobileSearchBar({
           name="q"
           type="search"
           placeholder="جستجو در بین آگهی‌ها..."
-          className="h-9 flex-1 rounded-input border border-border-soft bg-surface px-3 text-sm"
+          className="h-9 flex-1 rounded-input border border-border-soft bg-surface px-3 text-sm text-foreground transition-[color,border-color,box-shadow] duration-[var(--motion-duration-fast)] placeholder:text-muted/70 hover:border-outline focus-visible:border-secondary focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1"
         />
         <button
           type="submit"

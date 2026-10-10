@@ -14,13 +14,15 @@ export const site = {
   heroSubtitle:
     "جست‌وجوی ملک با نقشه، فیلترهای دقیق و آگهی‌های بازبینی‌شده",
   email: "info@malekano.ir",
-  phone: "021-91000000",
-  address: "تهران، خیابان ولیعصر، بالای پارک ساعی",
+  phone: "09355194710",
+  /** E.164 form for tel:/WhatsApp links (Iran mobile: 09… → +989…). */
+  phoneIntl: "+989355194710",
+  address: "آذربایجان غربی، سلماس",
   social: {
     instagram: "https://instagram.com/malekano",
     telegram: "https://t.me/malekano",
     twitter: "https://x.com/malekano",
-    whatsapp: "https://wa.me/989120000000",
+    whatsapp: "https://wa.me/989355194710",
   },
 } as const;
 

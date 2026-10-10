@@ -22,6 +22,7 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { ComparisonSection } from "@/components/marketing/comparison-section";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { PlansSection } from "@/components/marketing/plans-section";
+import { ServicesSection } from "@/components/marketing/services-section";
 import { StatsSection } from "@/components/marketing/stats-section";
 import { TrustChips } from "@/components/marketing/trust-chips";
 import { site } from "@/config/site";
@@ -185,6 +186,9 @@ export default async function HomePage() {
 
       {/* Live statistics — read from the database on every render */}
       <StatsSection stats={stats} />
+
+      {/* Offline services: construction partnership + architecture */}
+      <ServicesSection />
 
       {/* Comparison against the alternatives */}
       <ComparisonSection />

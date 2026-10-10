@@ -48,12 +48,19 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
             </Link>
           </Button>
         </span>
-        <Button asChild size="sm" className="bg-accent-600 hover:bg-accent-700">
-          <Link href="/dashboard/properties/new">
-            <Plus className="size-4" aria-hidden="true" />
-            ثبت آگهی
-          </Link>
-        </Button>
+        {/* ثبت آگهی is hidden below sm (mobile finds it in the drawer);
+            the hide lives on a plain wrapper span, not on the asChild
+            link — Radix Slot concatenates classNames without
+            tailwind-merge, so the Button's base `inline-flex` would win
+            the cascade over the link's `hidden`. */}
+        <span className="hidden sm:inline-flex">
+          <Button asChild size="sm" className="bg-accent-600 hover:bg-accent-700">
+            <Link href="/dashboard/properties/new">
+              <Plus className="size-4" aria-hidden="true" />
+              ثبت آگهی
+            </Link>
+          </Button>
+        </span>
       </>
     );
   }

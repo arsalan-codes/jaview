@@ -1,7 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 import { site } from "@/config/site";
+import {
+  InstagramIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+  XIcon,
+} from "@/components/layout/social-icons";
 
 const quickLinks = [
   { href: "/properties", label: "آگهی‌ها" },
@@ -22,20 +29,21 @@ const legalLinks = [
 ];
 
 const SOCIALS = [
-  { key: "instagram", label: "اینستاگرام", short: "in" },
-  { key: "telegram", label: "تلگرام", short: "tg" },
-  { key: "twitter", label: "ایکس (توییتر)", short: "X" },
-  { key: "whatsapp", label: "واتس‌اپ", short: "wa" },
+  { key: "instagram", label: "اینستاگرام", href: site.social.instagram, Icon: InstagramIcon },
+  { key: "telegram", label: "تلگرام", href: site.social.telegram, Icon: TelegramIcon },
+  { key: "twitter", label: "ایکس (توییتر)", href: site.social.twitter, Icon: XIcon },
+  { key: "whatsapp", label: "واتس‌اپ", href: site.social.whatsapp, Icon: WhatsAppIcon },
 ] as const;
 
 /**
- * Site footer (spec §24) — deep navy band with four columns.
+ * Site footer (spec §24) — deep navy band: brand + description,
+ * quick links, legal links and a contact block with icons.
  */
 export function SiteFooter() {
   return (
     <footer className="band mt-auto text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid gap-9 md:grid-cols-4">
+        <div className="grid gap-9 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <span className="inline-block rounded-lg bg-white px-2 py-1 shadow-sm">
               <Image
@@ -47,9 +55,24 @@ export function SiteFooter() {
                 draggable={false}
               />
             </span>
-            <p className="text-xs leading-6 text-white/70">
+            <p className="max-w-xs text-xs leading-6 text-white/70">
               {site.description}
             </p>
+            <div className="flex gap-2 pt-1">
+              {SOCIALS.map(({ key, label, href, Icon }) => (
+                <a
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon className="size-4" />
+                </a>
+              ))}
+            </div>
           </div>
 
           <nav aria-label="لینک‌های سریع">
@@ -92,42 +115,32 @@ export function SiteFooter() {
             <h3 className="mb-4 font-display text-sm font-black text-white">
               تماس با ما
             </h3>
-            <ul className="space-y-2 text-xs text-white/70">
-              <li>{site.address}</li>
-              <li>
+            <ul className="space-y-3 text-xs text-white/70">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-accent-300" aria-hidden="true" />
+                <span className="leading-6">{site.address}</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="size-4 shrink-0 text-accent-300" aria-hidden="true" />
                 <a
-                  href={`tel:${site.phone.replace(/-/g, "")}`}
+                  href={`tel:${site.phoneIntl}`}
                   dir="ltr"
                   className="py-1 transition-colors hover:text-white"
                 >
                   {site.phone}
                 </a>
               </li>
-              <li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="size-4 shrink-0 text-accent-300" aria-hidden="true" />
                 <a
                   href={`mailto:${site.email}`}
+                  dir="ltr"
                   className="py-1 transition-colors hover:text-white"
                 >
                   {site.email}
                 </a>
               </li>
             </ul>
-
-            <div className="mt-5 flex gap-2">
-              {SOCIALS.map(({ key, label, short }) => (
-                <a
-                  key={key}
-                  href={site.social[key]}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-xs font-bold text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
-                  aria-label={label}
-                  title={label}
-                >
-                  <span aria-hidden="true">{short}</span>
-                </a>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -135,7 +148,7 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {site.name}. تمامی حقوق محفوظ است.
           </p>
-          <p>ساخته‌شده با Next.js و PostgreSQL</p>
+          <p>پلتفرم آگهی‌های املاک ایران</p>
         </div>
       </div>
     </footer>

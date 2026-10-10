@@ -32,14 +32,14 @@ function Select({
     >
       <SelectPrimitive.Trigger
         className={cn(
-          "flex h-10 w-full items-center justify-between rounded-md border border-outline-variant bg-surface px-3 text-sm text-foreground hover:border-outline focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+          "relative flex h-10 w-full items-center justify-center rounded-input border border-outline-variant bg-surface px-3 pl-9 text-center text-sm text-foreground hover:border-outline focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         aria-label={placeholder}
       >
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon asChild>
-          <ChevronDown className="size-4 opacity-50" aria-hidden="true" />
+          <ChevronDown className="absolute left-3 size-4 opacity-50" aria-hidden="true" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
@@ -56,7 +56,7 @@ function Select({
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="relative flex h-9 w-full cursor-pointer items-center rounded-md px-2 pl-8 text-sm outline-none focus:bg-primary-container focus:text-on-primary-container data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                className="relative flex h-9 w-full cursor-pointer items-center justify-center rounded-md px-2 pl-8 text-center text-sm outline-none focus:bg-primary-container focus:text-on-primary-container data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <span className="absolute left-2 flex size-4 items-center justify-center">

@@ -21,7 +21,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
 
   return (
     <Sheet
-      side="right"
+      side="left"
       open={open}
       onOpenChange={setOpen}
       trigger={

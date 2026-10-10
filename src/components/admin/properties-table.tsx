@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Dialog } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { formatArea, formatPrice } from "@/lib/format";
 import type { PropertyCardDto } from "@/lib/dto";
@@ -192,12 +193,11 @@ export function AdminPropertiesTable({
             دلیل رد «{rejecting?.title}» را وارد کنید. این متن برای
             صاحب آگهی نمایش داده می‌شود.
           </p>
-          <textarea
+          <Textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={3}
             maxLength={500}
-            className="flex w-full rounded-input border border-border-soft bg-surface px-3 py-2 text-sm"
             placeholder="مثلاً: تصویر ارسالی با ملک مطابقت ندارد."
             aria-label="دلیل رد"
           />

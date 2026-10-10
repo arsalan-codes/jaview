@@ -70,6 +70,40 @@ function MarkCell({ mark, strong }: { mark: Mark; strong?: boolean }) {
   );
 }
 
+/** One column of a mobile comparison card (label + mark badge). */
+function StatusChip({
+  label,
+  mark,
+  strong,
+}: {
+  label: string;
+  mark: Mark;
+  strong?: boolean;
+}) {
+  const { label: markLabel, Icon, className } = MARKS[mark];
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center gap-1.5 rounded-lg px-1 py-2",
+        strong && "bg-secondary-container/40",
+      )}
+    >
+      <span className="text-[10px] font-medium text-muted">{label}</span>
+      <span
+        className={cn(
+          "inline-flex size-7 items-center justify-center rounded-full",
+          className,
+          strong && mark === "yes" && "ring-2 ring-accent-600/40",
+        )}
+        title={markLabel}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        <span className="sr-only">{markLabel}</span>
+      </span>
+    </div>
+  );
+}
+
 export function ComparisonSection() {
   return (
     <section className="border-y border-border-soft bg-surface-container-low py-16 sm:py-20">
@@ -81,13 +115,34 @@ export function ComparisonSection() {
           subtitle="جستجوی دستی در دفتر کاغذی یا پیمایش کانال‌های پیام‌رسان وقت‌گیر و پر از اشتباه است. هر ردیف زیر قابلیتی است که همین حالا روی سایت وجود دارد."
         />
 
+        {/* Mobile (<sm): the same rows as compact cards — no horizontal
+            scroll, everything visible. sm+: the full table in the
+            dir="ltr" scroller. */}
+        <div className="space-y-3 sm:hidden">
+          {ROWS.map((row) => (
+            <div
+              key={row.feature}
+              className="rounded-card border border-border-soft bg-surface p-3.5 shadow-card"
+            >
+              <p className="text-xs font-bold text-foreground sm:text-sm">
+                {row.feature}
+              </p>
+              <div className="mt-2.5 grid grid-cols-3 gap-2">
+                <StatusChip label="ملکانو" mark={row.us} strong />
+                <StatusChip label="دفتر کاغذی" mark={row.desk} />
+                <StatusChip label="پیام‌رسان‌ها" mark={row.chat} />
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* dir="ltr" on the scroller + dir="rtl" on the table:
             in an RTL document, Chrome leaks a wider-than-viewport
             overflow-x-auto container's scrollable overflow to the
             document itself, making the whole page scroll sideways.
             An LTR scroller contains it; the explicit rtl table keeps
             the Persian column order (feature column on the right). */}
-        <div dir="ltr" className="mt-10 overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card">
+        <div dir="ltr" className="mt-10 hidden overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card sm:block">
           <table dir="rtl" className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">
               مقایسه ملکانو با دفتر کاغذی و پیام‌رسان‌ها

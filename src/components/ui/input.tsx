@@ -7,7 +7,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full rounded-md border border-outline-variant bg-surface px-3 text-sm text-foreground transition-colors",
+        "flex h-10 w-full rounded-input border border-outline-variant bg-surface px-3.5 text-sm text-foreground transition-[color,border-color,box-shadow] duration-[var(--motion-duration-fast)]",
         "placeholder:text-muted/70 hover:border-outline",
         "focus-visible:border-secondary focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -19,19 +19,4 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   );
 }
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <textarea
-      className={cn(
-        "flex min-h-24 w-full rounded-md border border-outline-variant bg-surface px-3 py-2 text-sm text-foreground transition-colors",
-        "placeholder:text-muted/70 hover:border-outline",
-        "focus-visible:border-secondary focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-export { Input, Textarea };
+export { Input };

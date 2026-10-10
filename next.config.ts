@@ -8,6 +8,12 @@ import type { NextConfig } from "next";
  */
 const config: NextConfig = {
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
+  experimental: {
+    // Compile lucide's per-icon imports to direct module imports — the app
+    // imports icons in ~30 files; this keeps them tree-shaken and the
+    // client bundle lean.
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
