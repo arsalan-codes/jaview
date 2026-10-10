@@ -3,6 +3,7 @@ import type {
   TransactionType,
 } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
+import { toPersianDigits } from "@/lib/format";
 import { buildSlug, shortId } from "@/lib/slug";
 
 import { CITY_COORDINATES, PROVINCE_COORDINATES } from "./seed-data";
@@ -38,13 +39,13 @@ export function buildSeedUsers(): SeedUserInput[] {
       name: "علی رضایی",
       email: "ali@malekano.ir",
       officeName: "املاک اقتصادی رضایی",
-      bio: "تخصص در خرید و فروش ملک مسکونی تهران",
+      bio: "متخصص خرید و فروش ملک مسکونی در تهران",
     },
     {
       name: "مریم کریمی",
       email: "maryam@malekano.ir",
       officeName: "دفتر املاک پارسیان",
-      bio: "مشاور املاک تجاری و اداری",
+      bio: "مشاور تخصصی املاک تجاری و اداری",
     },
     {
       name: "حسین احمدی",
@@ -60,14 +61,16 @@ export function buildSeedUsers(): SeedUserInput[] {
     },
   ].map((a, i) => ({
     ...a,
-    phone: `0912${String(100000000 + i * 1379131).slice(0, 9)}`,
+    // 11-digit mobile: 0912 + 7 digits (the old 9-digit slice made
+    // a 13-digit number that broke the wa.me links — brief §4.5).
+    phone: `0912${String(1000000 + i * 137913).slice(0, 7)}`,
     role: "AGENT" as const,
   }));
 
   const users = Array.from({ length: 20 }, (_, i) => ({
     name: `کاربر ${i + 1}`,
     email: `user${i + 1}@example.com`,
-    phone: `0913${String(100000000 + i * 7919).slice(0, 9)}`,
+    phone: `0913${String(1000000 + i * 79197).slice(0, 7)}`,
     role: "USER" as const,
   }));
 
@@ -150,7 +153,7 @@ const PROPERTY_POOL: Array<{
     yearBuilt: 1400,
     price: 12_500_000_000,
     description:
-      "ویلایی مدرن در بهترین محله کردان با نمای سنگی و تراورتن، فضای سبز اختصاصی، استخر تابستانی، پارکینگ دو دانه و آسانسور. طراحی نوین، ساخت ۱۴۰۰، کف پارکت چوبی و سیستم صوتی و نوری هوشمند. مناسب برای خانواده‌هایی که به آرامش و طبیعت اهمیت می‌دهند.",
+      "ویلایی مدرن در بهترین محله کردان با نمای سنگی و تراورتن، فضای سبز اختصاصی، استخر تابستانی، دو پارکینگ و آسانسور. طراحی نوین، ساخت ۱۴۰۰، کف پارکت چوبی و سیستم صوتی و نوری هوشمند. مناسب برای خانواده‌هایی که به آرامش و طبیعت اهمیت می‌دهند.",
   },
   {
     title: "آپارتمان ۸۵ متری لوکس در نیاوران تهران",
@@ -204,7 +207,7 @@ const PROPERTY_POOL: Array<{
     yearBuilt: 1390,
     price: 18_900_000_000,
     description:
-      "خانه ویلایی ۲۴۰ متری در فرمانیه، دو طبقه، پنج خواب، چهار سرویس، پارکینگ دو دانه. حیاط بزرگ با فضای سبز، سالن پذیرایی رسمی و غیررسمی. منطقه آرام و دسترسی عالی به بزرگراه مدرس.",
+      "خانه ویلایی ۲۴۰ متری در فرمانیه، دو طبقه، پنج خواب، چهار سرویس، دو پارکینگ. حیاط بزرگ با فضای سبز، سالن پذیرایی رسمی و غیررسمی. منطقه آرام و دسترسی عالی به بزرگراه مدرس.",
   },
   {
     title: "دفتر اداری ۱۲۰ متری در مرکز تهران",
@@ -222,7 +225,7 @@ const PROPERTY_POOL: Array<{
     yearBuilt: 1399,
     price: 9_500_000_000,
     description:
-      "دفتر اداری ۱۲۰ متری در طبقه دهم از هجده، سه اتاق کاری، دو سرویس، پارکینگ دو دانه. ساختمان اداری مدرن با سه آسانسور، نگهبانی و سیستم تهویه مرکزی. مناسب برای شرکت‌های مشاوره و IT.",
+      "دفتر اداری ۱۲۰ متری در طبقه دهم از هجده، سه اتاق کاری، دو سرویس، دو پارکینگ. ساختمان اداری مدرن با سه آسانسور، نگهبانی و سیستم تهویه مرکزی. مناسب برای شرکت‌های مشاوره و IT.",
   },
   {
     title: "مغازه ۷۵ متری در شهرک غرب",
@@ -243,7 +246,7 @@ const PROPERTY_POOL: Array<{
       "مغازه ۷۵ متری در پایین خیابان اصلی شهرک غرب، نمای شرقی، دهانه ۸ متری، سرویس بهداشتی و پارکینگ. تردد بالا، مناسب برای فروشگاه، کافه و یا کلینیک.",
   },
   {
-    title: "آپارتمان ۶۰ متری اجاره‌ای در جنت‌آباد",
+    title: "آپارتمان ۶۰ متری در جنت‌آباد",
     propertyType: "APARTMENT",
     transactionType: "RENT",
     citySlug: "tehran",
@@ -263,7 +266,7 @@ const PROPERTY_POOL: Array<{
       "آپارتمان ۶۰ متری در جنت‌آباد، یک خواب، یک سرویس، آشپزخانه مجزا، بالکن، آسانسور، پارکینگ و انباری. ساختمان آپارتمانی نوساز با نگهبانی. قابل اجاره به خانواده یا شخص حقیقی.",
   },
   {
-    title: "آپارتمان ۹۵ متری اجاره‌ای در احمدآباد کرج",
+    title: "آپارتمان ۹۵ متری در احمدآباد کرج",
     propertyType: "APARTMENT",
     transactionType: "RENT",
     citySlug: "karaj",
@@ -301,7 +304,7 @@ const PROPERTY_POOL: Array<{
       "زمین ۴۰۰ متری در فشم با سند قطعه واحد، کوچه ۶ متری، دسترسی آسفالت، مناسب برای ساخت ویلای مسکونی. قیمت مناسب با امکان اقساط از مالک.",
   },
   {
-    title: "ویلا اجاره‌ای در رانکو با استخر",
+    title: "ویلای ۲۸۰ متری با استخر در رانکو",
     propertyType: "VILLA",
     transactionType: "RENT",
     citySlug: "karaj",
@@ -318,7 +321,7 @@ const PROPERTY_POOL: Array<{
     deposit: 12_000_000_000,
     rent: 120_000_000,
     description:
-      "ویلای اجاره‌ای ۲۸۰ متری در رانکو با استخر تابستانی، جکوزی، سونا، چهار خواب، سه سرویس، پارکینگ دو دانه. ساخت ۱۴۰۱، وسایل کاملاً مبله و لوکس. مناسب برای اقامت طولانی یا تعطیلات.",
+      "ویلای اجاره‌ای ۲۸۰ متری در رانکو با استخر تابستانی، جکوزی، سونا، چهار خواب، سه سرویس، دو پارکینگ. ساخت ۱۴۰۱، وسایل کاملاً مبله و لوکس. مناسب برای اقامت طولانی یا تعطیلات.",
   },
   {
     title: "آپارتمان ۱۳۵ متری در زعفرانیه",
@@ -390,7 +393,7 @@ const PROPERTY_POOL: Array<{
     yearBuilt: 1392,
     price: 4_500_000_000,
     description:
-      "خانه ۱۶۰ متری در صفا‌باغ شهریار، دو طبقه، چهار خواب، دو سرویس، پارکینگ دو دانه. حیاط با فضای سبز و باغچه. آب و گاز شهری و اینترنت فیبر نوری.",
+      "خانه ۱۶۰ متری در صفا‌باغ شهریار، دو طبقه، چهار خواب، دو سرویس، دو پارکینگ. حیاط با فضای سبز و باغچه. آب و گاز شهری و اینترنت فیبر نوری.",
   },
   {
     title: "رهن ویلایی ۳۰۰ متری در کردان",
@@ -409,7 +412,7 @@ const PROPERTY_POOL: Array<{
     price: 0,
     deposit: 25_000_000_000,
     description:
-      "ویلای ۳۰۰ متری در کردان، چهار خواب، سه سرویس، استخر، سونا، پارکینگ دو دانه. ساخت ۱۳۹۹، تراورتن و کف پارکت چوبی. با رهن کامل قابل معامله.",
+      "ویلای ۳۰۰ متری در کردان، چهار خواب، سه سرویس، استخر، سونا، دو پارکینگ. ساخت ۱۳۹۹، تراورتن و کف پارکت چوبی. با رهن کامل قابل معامله.",
   },
   {
     title: "آپارتمان ۵۵ متری رهنی در تهران",
@@ -431,7 +434,7 @@ const PROPERTY_POOL: Array<{
       "آپارتمان ۵۵ متری در تهران، یک خواب، یک سرویس، آشپزخانه مجزا، بالکن، آسانسور و پارکینگ. با رهن کامل قابل معامله. مناسب برای سرمایه‌گذاری.",
   },
   {
-    title: "دفتر اداری ۸۵ متری اجاره‌ای",
+    title: "دفتر اداری ۸۵ متری",
     propertyType: "OFFICE",
     transactionType: "RENT",
     citySlug: "tehran",
@@ -633,10 +636,27 @@ export async function buildSeedProperties(images: string[]) {
 
     const slug = `${buildSlug(base.title)}-${shortId(4)}${String(i + 1).padStart(2, "0")}`;
 
+    // Repeats of a pool entry are genuinely different listings: the area
+    // varies deterministically, and the title (and description's first
+    // «N متری» mention) carries the real varied area instead of a bare
+    // counter — no Latin digits, no duplicated titles (brief §3.1/§5).
+    const cycle = Math.floor(i / PROPERTY_POOL.length);
+    const areaStep = [0, 4, -3, 6, -5, 2][i % 6];
+    const area = Math.max(20, base.area + areaStep);
+    const withVariedArea = (text: string): string =>
+      text.replace(/([۰-۹]+) متری/, `${toPersianDigits(area)} متری`);
+    const ordinal = ["", "دوم", "سوم", "چهارم", "پنجم"][cycle] ?? "";
+    const title =
+      cycle === 0
+        ? base.title
+        : /([۰-۹]+) متری/.test(base.title)
+          ? withVariedArea(base.title)
+          : `${base.title} ${ordinal}`.trim();
+
     result.push({
       slug,
-      title: `${base.title}${i >= PROPERTY_POOL.length ? ` ${Math.floor(i / PROPERTY_POOL.length) + 1}` : ""}`,
-      description: base.description,
+      title,
+      description: withVariedArea(base.description),
       transactionType: base.transactionType,
       propertyType: base.propertyType,
       status,
@@ -644,7 +664,7 @@ export async function buildSeedProperties(images: string[]) {
       price: String(price),
       rent: rent ? String(rent) : null,
       deposit: deposit ? String(deposit) : null,
-      area: base.area,
+      area,
       bedrooms: base.bedrooms,
       bathrooms: base.bathrooms,
       parking: base.parking,

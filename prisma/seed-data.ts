@@ -137,7 +137,7 @@ export const amenities = [
   { name: "سونا", slug: "sauna", group: "بخش رفاهی" },
   { name: "لابی", slug: "lobby", group: "بخش عمومی" },
   { name: "نگهبانی", slug: "security", group: "بخش عمومی" },
-  { name: "آیفی تصویری", slug: "intercom", group: "بخش عمومی" },
+  { name: "آیفون تصویری", slug: "intercom", group: "بخش عمومی" },
   { name: "سیستم صوتی", slug: "sound-system", group: "رفاهی" },
   { name: "دوربین مداربسته", slug: "cctv", group: "امنیت" },
   { name: "مبله", slug: "furnished", group: "داخلی" },

@@ -18,7 +18,7 @@ import {
 import { labelOf, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/config/catalog";
 import { getBaseUrl } from "@/config/site";
 import { getPropertyDetail, trackPropertyView } from "@/services/property.service";
-import { getLatestProperties } from "@/services/property.service";
+import { getLatestProperties, getSimilarProperties } from "@/services/property.service";
 import { getPropertyModel } from "@/services/placement.service";
 import { cn } from "@/lib/utils";
 
@@ -121,7 +121,22 @@ export default async function PropertyDetailPage({
   // Track the view server-side (never blocks render).
   void trackPropertyView(slug);
 
-  const related = await getLatestProperties(6);
+  // Similar listings: same city/type/price band first, never the listing
+  // itself (§4.4). Falls back through wider passes so the grid stays full.
+  const similar = await getSimilarProperties(
+    {
+      id: property.id,
+      citySlug: property.citySlug,
+      // The DTO widens the enum to string; the value originates from the
+      // database column, so narrowing back is safe.
+      propertyType: property.propertyType as Parameters<
+        typeof getSimilarProperties
+      >[0]["propertyType"],
+      price: property.price,
+      rent: property.rent,
+    },
+    6,
+  );
 
   // The listing's confirmed 3D placement, if it has one. Only a
   // confirmed placement is ever handed to a visitor — an unconfirmed
@@ -129,11 +144,20 @@ export default async function PropertyDetailPage({
   // cost the page its content, so the map simply falls back to 2D.
   const model3d = await getPropertyModel(slug).catch(() => null);
 
+  const isResidential =
+    property.propertyType === "APARTMENT" ||
+    property.propertyType === "VILLA" ||
+    property.propertyType === "HOUSE";
+
+  // Bedrooms are a residential attribute — never shown for commercial
+  // types (office, shop, land) where the value is meaningless (§4.1).
   const specItems = [
-    { key: "قیمت هر متر", value: formatPrice(property.pricePerMeter) },
-    { key: "تعداد اتاق", value: `${formatNumber(property.bedrooms)} خواب` },
-    { key: "تعداد سرویس", value: `${formatNumber(property.bathrooms)} سرویس` },
-    { key: "تعداد پارکینگ", value: `${formatNumber(property.parking)} پارکینگ` },
+    { key: "قیمت هر مترمربع", value: formatPrice(property.pricePerMeter) },
+    ...(isResidential
+      ? [{ key: "اتاق خواب", value: formatNumber(property.bedrooms) }]
+      : []),
+    { key: "سرویس بهداشتی", value: formatNumber(property.bathrooms) },
+    { key: "پارکینگ", value: formatNumber(property.parking) },
     property.floor !== null
       ? { key: "طبقه", value: formatNumber(property.floor) }
       : null,
@@ -148,13 +172,21 @@ export default async function PropertyDetailPage({
     { key: "تعداد بازدید", value: formatNumber(property.viewCount) },
   ].filter(Boolean) as { key: string; value: string }[];
 
-  const amenityLabels = [
+  // Structured flags first; table amenities that merely duplicate them
+  // are filtered out so nothing renders twice (§4.3).
+  const flagLabels = [
     ...(property.hasElevator ? ["آسانسور"] : []),
     ...(property.hasStorage ? ["انباری"] : []),
     ...(property.hasBalcony ? ["بالکن"] : []),
     ...(property.hasPool ? ["استخر"] : []),
     ...(property.isFurnished ? ["مبله"] : []),
-    ...property.amenities.map((a) => a.name),
+  ];
+
+  const amenityLabels = [
+    ...flagLabels,
+    ...property.amenities
+      .map((a) => a.name)
+      .filter((name) => !flagLabels.includes(name)),
   ];
 
   return (
@@ -372,7 +404,7 @@ export default async function PropertyDetailPage({
           actionLabel="مشاهده همه"
         />
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((item) => (
+          {similar.map((item) => (
             <PropertyCard key={item.id} property={item} />
           ))}
         </div>

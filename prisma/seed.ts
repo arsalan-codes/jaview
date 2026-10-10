@@ -156,6 +156,21 @@ async function seedUsers() {
     });
 
     if (input.role === "AGENT") {
+      // Deterministic per-agent variance so the directory does not read
+      // as five copies of the same profile (brief §4.7). The values are
+      // still sample data — real profiles replace them before launch.
+      const agentIndex = buildSeedUsers()
+        .filter((u) => u.role === "AGENT")
+        .findIndex((u) => u.email === input.email);
+      const profileSeed = [
+        { rating: "4.7", reviewCount: 24, totalSales: 11 },
+        { rating: "4.8", reviewCount: 38, totalSales: 19 },
+        { rating: "4.9", reviewCount: 17, totalSales: 7 },
+        { rating: "4.6", reviewCount: 29, totalSales: 14 },
+        { rating: "4.8", reviewCount: 45, totalSales: 22 },
+        { rating: "5.0", reviewCount: 8, totalSales: 4 },
+      ][Math.max(0, agentIndex)];
+
       await prisma.agentProfile.upsert({
         where: { userId: user.id },
         update: {},
@@ -163,9 +178,9 @@ async function seedUsers() {
           userId: user.id,
           officeName: input.officeName,
           bio: input.bio,
-          rating: "4.8",
-          reviewCount: 32,
-          totalSales: 15,
+          rating: profileSeed.rating,
+          reviewCount: profileSeed.reviewCount,
+          totalSales: profileSeed.totalSales,
           isVerified: true,
         },
       });

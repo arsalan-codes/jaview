@@ -11,6 +11,7 @@ import {
   findPropertyBySlug,
   findFeaturedProperties,
   findLatestProperties,
+  findSimilarProperties,
   searchProperties,
   recordView,
 } from "@/repositories/property.repo";
@@ -50,6 +51,21 @@ export async function getFeaturedProperties(limit = 8) {
 
 export async function getLatestProperties(limit = 12) {
   const rows = await findLatestProperties(limit);
+  return rows.map(toPropertyCard);
+}
+
+/** Similar listings for a detail page (§4.4) — excludes the listing itself. */
+export async function getSimilarProperties(
+  input: {
+    id: string;
+    citySlug: string | null;
+    propertyType: Parameters<typeof findSimilarProperties>[0]["propertyType"];
+    price: string;
+    rent: string | null;
+  },
+  limit = 6,
+) {
+  const rows = await findSimilarProperties(input, limit);
   return rows.map(toPropertyCard);
 }
 

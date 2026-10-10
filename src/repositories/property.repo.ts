@@ -196,6 +196,91 @@ export async function findLatestProperties(limit = 12) {
   });
 }
 
+/**
+ * Similar listings for a property page (brief §4.4): the listing itself
+ * is never included, and candidates are ranked same city + same type
+ * within a comparable price band first, then relaxed city/type passes
+ * until the grid is full.
+ */
+export async function findSimilarProperties(
+  input: {
+    id: string;
+    citySlug: string | null;
+    propertyType: PropertyListItem["propertyType"];
+    price: string;
+    rent: string | null;
+  },
+  limit = 6,
+): Promise<PropertyListItem[]> {
+  const numericPrice = Number(input.price);
+  const numericRent = input.rent ? Number(input.rent) : null;
+
+  // ±50% for sale prices; ±100% for rents (rents vary much wider).
+  const priceBand =
+    numericPrice > 0
+      ? {
+          price: {
+            gte: Math.round(numericPrice * 0.5),
+            lte: Math.round(numericPrice * 1.5),
+          },
+        }
+      : numericRent
+        ? {
+            rent: {
+              gte: Math.round(numericRent * 0.5),
+              lte: Math.round(numericRent * 2),
+            },
+          }
+        : {};
+
+  const base = { ...publishedOnly, id: { not: input.id } };
+  const cityWhere = input.citySlug
+    ? { city: { slug: input.citySlug } }
+    : {};
+
+  const tier1 = await prisma.property.findMany({
+    where: {
+      ...base,
+      ...cityWhere,
+      propertyType: input.propertyType,
+      ...priceBand,
+    },
+    include: listInclude,
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+  if (tier1.length >= limit) return tier1;
+
+  const seen = new Set(tier1.map((row) => row.id));
+  const tier2 = (
+    await prisma.property.findMany({
+      where: { ...base, ...cityWhere, ...priceBand },
+      include: listInclude,
+      orderBy: { createdAt: "desc" },
+      take: limit * 2,
+    })
+  )
+    .filter((row) => !seen.has(row.id))
+    .slice(0, limit - tier1.length);
+  if (tier1.length + tier2.length >= limit) {
+    return [...tier1, ...tier2];
+  }
+
+  const seen2 = new Set([...tier1, ...tier2].map((row) => row.id));
+  const tier3 = (
+    await prisma.property.findMany({
+      where: base,
+      include: listInclude,
+      orderBy: { createdAt: "desc" },
+      take: limit * 3,
+    })
+  )
+    .filter((row) => !seen2.has(row.id))
+    .slice(0, limit - tier1.length - tier2.length);
+
+  return [...tier1, ...tier2, ...tier3];
+}
+
 export async function findAgentProperties(agentId: string, limit = 12) {
   return prisma.property.findMany({
     where: { ...publishedOnly, agentId },

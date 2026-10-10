@@ -58,7 +58,7 @@ export default async function AgentsPage() {
                     {agent.isVerified ? (
                       <Verified
                         className="size-4 shrink-0 text-secondary"
-                        aria-label="تأیید شده"
+                        aria-label="تأییدشده"
                       />
                     ) : null}
                   </p>
@@ -70,7 +70,7 @@ export default async function AgentsPage() {
                   <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
                     <Star className="size-3 text-warning" aria-hidden="true" />
                     <span className="font-bold text-foreground">
-                      {agent.rating.toFixed(1)}
+                      {toPersianDigits(agent.rating.toFixed(1).replace(".", "٫"))}
                     </span>
                     ({formatNumber(agent.reviewCount)} نظر)
                   </p>
@@ -90,7 +90,7 @@ export default async function AgentsPage() {
                   <span>{formatNumber(agent.totalSales)} معامله</span>
                 </div>
                 {agent.isVerified ? (
-                  <Badge variant="secondary">تأیید شده</Badge>
+                  <Badge variant="secondary">تأییدشده</Badge>
                 ) : null}
               </div>
             </Link>

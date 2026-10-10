@@ -49,7 +49,7 @@ export function ContactAgentCard({
           <p className="flex items-center gap-1.5 font-bold text-foreground">
             {agent.name}
             {agent.isVerified ? (
-              <Verified className="size-4 text-secondary" aria-label="تأیید شده" />
+              <Verified className="size-4 text-secondary" aria-label="تأییدشده" />
             ) : null}
           </p>
           {agent.officeName ? (
@@ -58,7 +58,7 @@ export function ContactAgentCard({
           <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
             <Star className="size-3 text-warning" aria-hidden="true" />
             <span className="font-bold text-foreground">
-              {toPersianDigits(agent.rating.toFixed(1))}
+              {toPersianDigits(agent.rating.toFixed(1).replace(".", "٫"))}
             </span>
             ({toPersianDigits(agent.reviewCount)} نظر)
           </p>
@@ -119,16 +119,16 @@ export function ContactAgentCard({
               href={whatsappHref ?? "#"}
               target="_blank"
               rel="noreferrer"
-              aria-label={whatsappHref ? "واتساپ" : "واتساپ در دسترس نیست"}
+              aria-label={whatsappHref ? "واتس‌اپ" : "واتس‌اپ در دسترس نیست"}
             >
-              WhatsApp
+              واتس‌اپ
             </a>
           </Button>
         </div>
 
         {agent.phone ? (
           <p className="text-center text-xs text-muted" dir="ltr">
-            {agent.phone}
+            {toPersianDigits(agent.phone)}
           </p>
         ) : null}
       </div>
