@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 const CHIPS = [
   { icon: ShieldCheck, label: "آگهی‌های بازبینی‌شده" },
-  { icon: MapPinned, label: "نقشهٔ شهر و نقشهٔ سه‌بعدی" },
+  { icon: MapPinned, label: "نقشهٔ تعاملی و سه‌بعدی" },
   { icon: MessageCircle, label: "گفت‌وگوی مستقیم با مشاور" },
 ] as const;
 

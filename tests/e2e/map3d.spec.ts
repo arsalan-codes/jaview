@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { topmostMarker } from "./helpers";
 
 /**
- * 3D map module (MapLibre GL + OpenFreeMap).
+ * Merged interactive map (/map?city=… — the former /map3d view).
  *
  * These tests load real vector tiles from OpenFreeMap, so they get a
  * generous timeout. `?debug=1` exposes the MapManager on
@@ -15,6 +15,7 @@ type DebugMap = {
   loaded: () => boolean;
   getPitch: () => number;
   getZoom: () => number;
+  setZoom: (zoom: number) => void;
   getLayer: (id: string) => Record<string, unknown> | undefined;
   getSource: (id: string) => unknown;
   queryRenderedFeatures: (options?: { layers?: string[] }) => unknown[];
@@ -26,9 +27,9 @@ type DebugManager = {
 };
 
 test.describe("3D map module", () => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
 
-  /** Wait until the engine is ready AND the render loop finished loading. */
+  /** Wait until the engine is ready AND the style finished loading. */
   async function waitForMapLoaded(page: Page) {
     await expect(page.locator("[data-ready]")).toHaveAttribute(
       "data-ready",
@@ -40,18 +41,52 @@ test.describe("3D map module", () => {
         const manager = (
           window as unknown as { __map3d?: DebugManager | null }
         ).__map3d;
-        return manager?.map?.loaded?.() === true;
+        return manager?.map?.isStyleLoaded?.() === true;
       },
       undefined,
-      { timeout: 90_000 },
+      { timeout: 150_000 },
     );
+    // Soft-wait for the full tile load: on a slow tile network loaded()
+    // can lag behind long after the style + markers are usable, and the
+    // feature assertions below do their own targeted waits.
+    await page
+      .waitForFunction(
+        () => {
+          const manager = (
+            window as unknown as { __map3d?: DebugManager | null }
+          ).__map3d;
+          return manager?.map?.loaded?.() === true;
+        },
+        undefined,
+        { timeout: 20_000 },
+      )
+      .catch(() => {});
   }
 
   test("renders style, detects buildings and renders their 3D extrusions", async ({
     page,
   }) => {
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
+
+    // The merged city view opens at a city-level zoom — move to building
+    // level, where the extrusions render.
+    await page.evaluate(() => {
+      const manager = (
+        window as unknown as { __map3d?: DebugManager | null }
+      ).__map3d;
+      manager?.map?.setZoom?.(16.5);
+    });
+    await page.waitForFunction(
+      () => {
+        const manager = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d;
+        return (manager?.map?.getZoom?.() ?? 0) > 16;
+      },
+      undefined,
+      { timeout: 20_000 },
+    );
 
     const base = await page.evaluate(() => {
       const manager = (
@@ -95,6 +130,24 @@ test.describe("3D map module", () => {
       { timeout: 20_000 },
     );
 
+    // Wait until the extrusions actually render at building-level zoom.
+    await page.waitForFunction(
+      () => {
+        const map = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d?.map;
+        return (
+          (map?.queryRenderedFeatures({ layers: ["app-3d-buildings"] })
+            .length ?? 0) > 0 &&
+          (map?.queryRenderedFeatures({
+            layers: ["app-custom-buildings-extrusion"],
+          }).length ?? 0) > 0
+        );
+      },
+      undefined,
+      { timeout: 45_000 },
+    );
+
     const rendered = await page.evaluate(() => {
       const map = (
         window as unknown as { __map3d?: DebugManager | null }
@@ -120,7 +173,7 @@ test.describe("3D map module", () => {
   test("custom building quick-jump selects it and opens the info panel", async ({
     page,
   }) => {
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
 
     await page
@@ -168,7 +221,7 @@ test.describe("3D map module", () => {
   test("zoom controls change zoom and OSM attribution is visible", async ({
     page,
   }) => {
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
 
     await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText(
@@ -204,7 +257,7 @@ test.describe("3D map module", () => {
   test("pinning a building shows it as a persistent 3D property", async ({
     page,
   }) => {
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
 
     // Select the demo building and pin it.
@@ -280,7 +333,7 @@ test.describe("3D map module", () => {
   });
 
   test("a listing can be shown as a 3D property volume", async ({ page }) => {
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
 
     // Fit the whole seeded coordinate spread (the demo data spans ~1°

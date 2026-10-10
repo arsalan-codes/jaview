@@ -12,7 +12,10 @@ import { expect, test, type Page } from "@playwright/test";
  * inherits the generous timeouts of the other 3D-map tests.
  */
 
-type DebugMap = { loaded: () => boolean };
+type DebugMap = {
+  isStyleLoaded: () => boolean;
+  loaded: () => boolean;
+};
 type DebugManager = { map: DebugMap };
 
 type SavedPin = {
@@ -40,11 +43,25 @@ async function waitForMapLoaded(page: Page) {
       const manager = (
         window as unknown as { __map3d?: DebugManager | null }
       ).__map3d;
-      return manager?.map?.loaded?.() === true;
+      return manager?.map?.isStyleLoaded?.() === true;
     },
     undefined,
-    { timeout: 90_000 },
+    { timeout: 150_000 },
   );
+  // Soft-wait: full tile load can lag on a slow network without
+  // affecting the DOM-driven interactions these tests perform.
+  await page
+    .waitForFunction(
+      () => {
+        const manager = (
+          window as unknown as { __map3d?: DebugManager | null }
+        ).__map3d;
+        return manager?.map?.loaded?.() === true;
+      },
+      undefined,
+      { timeout: 20_000 },
+    )
+    .catch(() => {});
 }
 
 /** Current account pins as seen by the API (null when signed out). */
@@ -99,7 +116,7 @@ test.describe("saved buildings (account pin sync)", () => {
 
     /* ------------------------------------------------- pin → account */
 
-    await page.goto("/map3d?debug=1");
+    await page.goto("/map?city=tehran&debug=1");
     await waitForMapLoaded(page);
 
     await page

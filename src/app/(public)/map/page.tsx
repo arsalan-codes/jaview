@@ -3,8 +3,14 @@ import { notFound } from "next/navigation";
 import { Compass } from "lucide-react";
 
 import { CityPicker } from "@/components/map/city-picker";
-import { CityMapExplorer } from "@/components/map/city-map-explorer-lazy";
+import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
+import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
+import { getSessionUser } from "@/lib/auth";
+import { formatPrice } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
+import { CITY_COORDINATES } from "../../../../prisma/seed-data";
 import { listMapMarkers } from "@/services/map.service";
+import { listSavedBuildings } from "@/services/saved-building.service";
 import {
   getCityBySlug,
   getProvincesWithCities,
@@ -12,36 +18,52 @@ import {
 } from "@/services/region.service";
 import { searchSchema } from "@/validations/property";
 
+import {
+  DEMO_CUSTOM_BUILDINGS,
+  quickPlacesFromBuildings,
+} from "./demo-buildings";
+
 /**
- * /map — "نقشه شهر" (spec §10).
+ * /map — the merged interactive map (formerly «نقشه شهر» + «نقشه سه‌بعدی»).
  *
  * Step 1: pick a province + city.
- * Step 2: the satellite map of that city opens with every listed
- * property as a pin; clicking a pin shows the full details panel.
+ * Step 2: the 3D map of that city opens with every listed property as a
+ * marker — satellite imagery stays one toggle away (the provider switch
+ * inside the explorer), buildings extrude in 3D and clicking a marker
+ * opens the property card.
  */
 
 type MapPageProps = {
   searchParams: Promise<{ city?: string }>;
 };
 
+/** [lat, lng] in the seed data; the explorer wants [lng, lat]. */
+const TEHRAN_CENTER: [number, number] = [51.389, 35.6892];
+
 export async function generateMetadata({
   searchParams,
 }: MapPageProps): Promise<Metadata> {
   const { city } = await searchParams;
   if (!city) {
-    return {
-      title: "نقشه شهر",
+    return pageMetadata({
+      path: "/map",
+      title: "نقشه",
       description:
-        "استان و شهر خود را انتخاب کنید و همه املاک ثبت‌شده را روی نقشه ماهواره‌ای با جزئیات ببینید.",
-    };
+        "استان و شهر خود را انتخاب کنید و املاک ثبت‌شده را روی نقشهٔ تعاملی سه‌بعدی با جزئیات ببینید.",
+    });
   }
   const cityRow = await getCityBySlug(city);
   return cityRow
     ? {
         title: `نقشه املاک ${cityRow.name}`,
-        description: `مشاهده املاک ${cityRow.name} روی نقشه ماهواره‌ای — موقعیت، قیمت و مشخصات هر ملک.`,
+        description: `مشاهده املاک ${cityRow.name} روی نقشهٔ تعاملی — موقعیت، قیمت و مشخصات هر ملک.`,
       }
-    : { title: "نقشه شهر" };
+    : pageMetadata({
+        path: "/map",
+        title: "نقشه",
+        description:
+          "استان و شهر خود را انتخاب کنید و املاک ثبت‌شده را روی نقشهٔ تعاملی سه‌بعدی ببینید.",
+      });
 }
 
 export default async function MapPage({ searchParams }: MapPageProps) {
@@ -64,12 +86,12 @@ export default async function MapPage({ searchParams }: MapPageProps) {
               نقشه تعاملی املاک
             </p>
             <h1 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
-              نقشه شهر
+              نقشه املاک
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-white/70">
-              ابتدا استان و شهر مورد نظر را انتخاب کنید؛ سپس نقشهٔ
-              ماهواره‌ای همان شهر باز می‌شود و همهٔ املاک ثبت‌شده را روی
-              آن مشاهده می‌کنید.
+              ابتدا استان و شهر مورد نظر را انتخاب کنید؛ سپس نقشهٔ سه‌بعدی
+              همان شهر باز می‌شود و همهٔ املاک ثبت‌شده را روی آن مشاهده
+              می‌کنید.
             </p>
           </div>
         </section>
@@ -86,17 +108,48 @@ export default async function MapPage({ searchParams }: MapPageProps) {
   const cityRow = await getCityBySlug(city);
   if (!cityRow) notFound();
 
+  const user = await getSessionUser();
   const filters = searchSchema.parse({ city });
-  const markers = await listMapMarkers(filters as never, 200);
+  const [markerRows, savedPins] = await Promise.all([
+    listMapMarkers(filters as never, 200),
+    user ? listSavedBuildings(user) : Promise.resolve([]),
+  ]);
+
+  const markers: Map3DMarkerInput[] = markerRows
+    .filter(
+      (row) =>
+        typeof row.latitude === "number" &&
+        typeof row.longitude === "number",
+    )
+    .map((row) => ({
+      id: row.id,
+      longitude: row.longitude as number,
+      latitude: row.latitude as number,
+      title: row.title,
+      price: formatPrice(row.price),
+      slug: row.slug,
+    }));
+
+  // The demo custom buildings sit on Tehran coordinates — they are only
+  // meaningful for the Tehran view.
+  const isTehran = city === "tehran";
+  const cityCoords = CITY_COORDINATES[city] ?? [
+    TEHRAN_CENTER[1],
+    TEHRAN_CENTER[0],
+  ];
+  const center: [number, number] = [cityCoords[1], cityCoords[0]];
 
   return (
-    <CityMapExplorer
-      city={{
-        name: cityRow.name,
-        slug: cityRow.slug,
-        provinceName: cityRow.province.name,
-      }}
+    <Map3DExplorer
+      center={center}
+      zoom={13.8}
       markers={markers}
+      customBuildings={isTehran ? DEMO_CUSTOM_BUILDINGS : undefined}
+      quickPlaces={isTehran ? quickPlacesFromBuildings(DEMO_CUSTOM_BUILDINGS) : []}
+      initialSavedPins={savedPins}
+      syncEnabled={Boolean(user)}
+      title={`نقشه املاک ${cityRow.name}`}
+      headerLink={{ href: "/map", label: "تغییر شهر" }}
     />
   );
 }

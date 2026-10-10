@@ -65,6 +65,10 @@ export type Map3DExplorerProps = {
   /** True when the visitor is signed in (enables account sync + notes). */
   syncEnabled?: boolean;
   height?: string;
+  /** Top-bar label (defaults to «نقشه سه‌بعدی»). */
+  title?: string;
+  /** Optional small link rendered in the top bar (e.g. «تغییر شهر»). */
+  headerLink?: { href: string; label: string };
 };
 
 /** Diff two pin lists and mirror the change onto the account. */
@@ -97,6 +101,8 @@ export function Map3DExplorer({
   initialSavedPins,
   syncEnabled = false,
   height = "h-[calc(100dvh_-_4rem)]",
+  title,
+  headerLink,
 }: Map3DExplorerProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const managerRef = React.useRef<MapManager | null>(null);
@@ -480,10 +486,18 @@ export function Map3DExplorer({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1100] flex flex-wrap items-center gap-2 p-3 lg:p-4">
         <div className="glass-dark pointer-events-auto flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
           <Compass className="size-4 text-sky-300" aria-hidden="true" />
-          نقشه سه‌بعدی
+          {title ?? "نقشه سه‌بعدی"}
           <span className="text-[11px] font-normal text-white/60">
             {getMapProvider(providerId).name}
           </span>
+          {headerLink ? (
+            <a
+              href={headerLink.href}
+              className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+            >
+              {headerLink.label}
+            </a>
+          ) : null}
         </div>
 
         <div className="pointer-events-auto ms-auto flex items-center gap-2">
