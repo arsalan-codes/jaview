@@ -19,9 +19,10 @@ export function toEnglishDigits(value: string): string {
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 }
 
-/** Group an integer string by 3 digits: "12500000000" -> "12,500,000,000" */
+/** Group an integer string by 3 digits: "12500000000" -> "12٬500٬000٬000"
+ *  (the Persian thousands separator U+066C, not the comma). */
 function groupDigits(plain: string): string {
-  return plain.replace(/\B(?=(\d{3})+(?!\d))/g, "،");
+  return plain.replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
 }
 
 /** Format a money amount (Rials or Tomans, as string/number) with Persian digits. */
@@ -91,6 +92,12 @@ const JALALI_MONTHS = [
   "بهمن",
   "اسفند",
 ];
+
+/** "۱۴۰۵" — the Jalali year alone (footer copyright). */
+export function formatJalaliYear(date: Date = new Date()): string {
+  const { jy } = toJalaali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  return toPersianDigits(jy);
+}
 
 /** "۱۲ مهر ۱۴۰۴" */
 export function formatJalaliDate(

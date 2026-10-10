@@ -16,11 +16,11 @@ export default function ContactPage() {
     <ContentPage
       eyebrow="پشتیبانی"
       title="تماس با ما"
-      subtitle="ما همیشه در خدمت شما هستیم"
+      subtitle="در ساعات کاری، پاسخگوی شما هستیم"
     >
       <p>
         برای طرح پرسش‌ها، ارائهٔ پیشنهادها یا گزارش مشکلات، می‌توانید از
-        راه‌های زیر با تیم پشتیبانی در ارتباط باشید.
+        راه‌های زیر با تیم پشتیبانی تماس بگیرید.
       </p>
       <dl className="space-y-4 pt-2">
         <div className="flex items-start gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card">
@@ -63,7 +63,7 @@ export default function ContactPage() {
         ساعت پاسخگویی
       </h2>
       <p>
-        شنبه تا پنجشنبه، ۹ صبح تا ۱۸ عصر — جمعه‌ها تا ۱۳ عصر.
+        شنبه تا پنجشنبه از ساعت ۹ تا ۱۸؛ جمعه‌ها از ساعت ۹ تا ۱۳.
       </p>
     </ContentPage>
   );

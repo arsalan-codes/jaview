@@ -89,12 +89,12 @@ export function HeroSearch({
           submit();
         }}
         role="search"
-        aria-label="جستجوی ملک"
+        aria-label="جست‌وجوی ملک"
       >
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <label htmlFor="hero-q" className="sr-only">
-              جستجو در بین آگهی‌ها
+              جست‌وجو در بین آگهی‌ها
             </label>
             <Input
               id="hero-q"
@@ -102,7 +102,7 @@ export function HeroSearch({
               onChange={(event) =>
                 setForm({ ...form, q: event.target.value })
               }
-              placeholder="جستجو در بین آگهی‌ها..."
+              placeholder="جست‌وجو در بین آگهی‌ها..."
               className="h-12 pe-10 text-sm"
             />
             <Search
@@ -120,7 +120,7 @@ export function HeroSearch({
               className="h-12 w-full text-sm sm:w-40"
             />
             <Button type="submit" size="lg" className="h-12 px-8">
-              جستجو
+              جست‌وجو
             </Button>
           </div>
         </div>
@@ -162,7 +162,7 @@ export function HeroSearch({
             placeholder={
               form.bedrooms
                 ? optionLabelOf(ROOM_OPTIONS, form.bedrooms)
-                : "تعداد خواب: همه"
+                : "تعداد اتاق خواب: همه"
             }
           />
         </div>

@@ -29,13 +29,10 @@ export const metadata: Metadata = {
   authors: [{ name: site.name }],
   generator: "Malekano",
   robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "fa_IR",
     siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
-    description: site.description,
   },
   twitter: {
     card: "summary_large_image",

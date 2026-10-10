@@ -13,7 +13,7 @@ const TILE =
 export function StatsSection({ stats }: { stats: PublicStats }) {
   const items = [
     { icon: Building2, value: stats.properties, label: "آگهی فعال" },
-    { icon: MapPinned, value: stats.cities, label: "شهر پوشش‌داده‌شده" },
+    { icon: MapPinned, value: stats.cities, label: "شهر تحت پوشش" },
     { icon: Landmark, value: stats.provinces, label: "استان" },
     { icon: Eye, value: stats.views, label: "بازدید آگهی‌ها" },
   ];
@@ -24,7 +24,7 @@ export function StatsSection({ stats }: { stats: PublicStats }) {
         align="center"
         eyebrow="آمار و اعتماد"
         title="ملکانو در یک نگاه"
-        subtitle="آمار زندهٔ پلتفرم؛ با انتشار هر آگهی تازه به‌روزرسانی می‌شود."
+        subtitle="آمار زندهٔ سامانه؛ با انتشار هر آگهی تازه به‌روزرسانی می‌شود."
       />
 
       <dl className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">

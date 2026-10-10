@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import { site } from "@/config/site";
-import { toPersianDigits } from "@/lib/format";
+import { formatJalaliYear, toPersianDigits } from "@/lib/format";
 import {
   InstagramIcon,
   TelegramIcon,
@@ -147,10 +147,9 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[11px] text-white/50 sm:flex-row">
           <p>
-            © {toPersianDigits(new Date().getFullYear())} {site.name}. تمامی
-            حقوق محفوظ است.
+            © {formatJalaliYear()} {site.name}. تمامی حقوق محفوظ است.
           </p>
-          <p>پلتفرم آگهی‌های املاک ایران</p>
+          <p>سامانهٔ آگهی‌های املاک ایران</p>
         </div>
       </div>
     </footer>

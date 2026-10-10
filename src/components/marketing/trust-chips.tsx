@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
  */
 const CHIPS = [
   { icon: ShieldCheck, label: "آگهی‌های بازبینی‌شده" },
-  { icon: MapPinned, label: "نقشه شهر و سه‌بعدی" },
-  { icon: MessageCircle, label: "گفتگوی مستقیم با مشاور" },
+  { icon: MapPinned, label: "نقشهٔ شهر و نقشهٔ سه‌بعدی" },
+  { icon: MessageCircle, label: "گفت‌وگوی مستقیم با مشاور" },
 ] as const;
 
 export function TrustChips({

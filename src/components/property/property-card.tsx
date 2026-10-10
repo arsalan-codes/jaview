@@ -11,9 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { transactionBadgeClass } from "@/config/catalog";
 import {
   formatArea,
+  formatJalaliDate,
   formatNumber,
   formatPrice,
-  formatRelativeTime,
 } from "@/lib/format";
 import type { PropertyCardDto } from "@/lib/dto";
 import { cn } from "@/lib/utils";
@@ -169,9 +169,13 @@ export function PropertyCard({
 
           <div className="flex items-end justify-between border-t border-border-soft pt-2">
             <div className="leading-tight">
-              <p className="text-base font-extrabold text-primary">
-                {formatPrice(property.price)}
-              </p>
+              {/* Rentals and mortgage listings carry deposit/rent instead of
+                  a sale price — a zero price line is never shown. */}
+              {Number(property.price) > 0 ? (
+                <p className="text-base font-extrabold text-primary">
+                  {formatPrice(property.price)}
+                </p>
+              ) : null}
               {property.deposit ? (
                 <p className="text-[11px] text-muted">
                   ودیعه: {formatPrice(property.deposit)}
@@ -179,12 +183,15 @@ export function PropertyCard({
               ) : null}
               {property.rent ? (
                 <p className="text-[11px] text-muted">
-                  اجاره ماهانه: {formatPrice(property.rent)}
+                  اجارهٔ ماهانه: {formatPrice(property.rent)}
                 </p>
               ) : null}
             </div>
+            {/* Jalali date instead of relative time: the listing pages are
+                cached, so a relative timestamp frozen at build would read
+                wrong («۱۲ ساعت پیش» forever). */}
             <p className="text-[10px] text-muted/80">
-              {formatRelativeTime(property.createdAt)}
+              {formatJalaliDate(property.createdAt)}
             </p>
           </div>
         </div>

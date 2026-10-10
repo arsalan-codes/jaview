@@ -19,13 +19,16 @@ const ROWS: ReadonlyArray<{
   desk: Mark;
   chat: Mark;
 }> = [
-  { feature: "جستجوی سریع با فیلترهای دقیق", us: "yes", desk: "no", chat: "no" },
-  { feature: "نقشه تعاملی و سه‌بعدی شهر", us: "yes", desk: "no", chat: "no" },
-  { feature: "مقایسه چند آگهی کنار هم", us: "yes", desk: "no", chat: "no" },
-  { feature: "ذخیره آگهی‌های موردعلاقه", us: "yes", desk: "no", chat: "partial" },
-  { feature: "گفتگوی مستقیم با مشاور", us: "yes", desk: "partial", chat: "yes" },
-  { feature: "اطلاع‌رسانی آگهی تازه", us: "yes", desk: "no", chat: "partial" },
-  { feature: "دسترسی از هر مکان و ساعت", us: "yes", desk: "no", chat: "yes" },
+  { feature: "جست‌وجوی سریع با فیلترهای دقیق", us: "yes", desk: "no", chat: "no" },
+  {
+    feature: "نقشهٔ تعاملی و نقشهٔ سه‌بعدی شهر",
+    us: "yes",
+    desk: "no",
+    chat: "no",
+  },
+  { feature: "ذخیرهٔ آگهی‌های مورد علاقه", us: "yes", desk: "no", chat: "partial" },
+  { feature: "گفت‌وگوی مستقیم با مشاور", us: "yes", desk: "partial", chat: "yes" },
+  { feature: "دسترسی در هر مکان و زمان", us: "yes", desk: "no", chat: "yes" },
 ];
 
 const MARKS: Record<Mark, { label: string; Icon: typeof Check; className: string }> = {
@@ -45,6 +48,8 @@ const MARKS: Record<Mark, { label: string; Icon: typeof Check; className: string
     className: "bg-surface-container-low text-muted",
   },
 };
+
+/* Legend labels mirror the cell labels exactly (دارد / محدود / ندارد). */
 
 function MarkCell({ mark, strong }: { mark: Mark; strong?: boolean }) {
   const { label, Icon, className } = MARKS[mark];
@@ -112,7 +117,7 @@ export function ComparisonSection() {
           align="center"
           eyebrow="مقایسه شفاف"
           title="چرا ملکانو، نه فقط یک فهرست آگهی؟"
-          subtitle="جست‌وجوی حضوری در دفاتر و پیمایش کانال‌های پیام‌رسان، زمان‌بر و مستعد خطاست. جدول زیر تفاوت رویکرد ملکانو را در هر قابلیت نشان می‌دهد."
+          subtitle="جست‌وجوی حضوری در دفاتر و پیمایش کانال‌های پیام‌رسان زمان‌بر است و احتمال خطا دارد. جدول زیر ملکانو را با این دو روش مقایسه می‌کند."
         />
 
         {/* Mobile (<sm): the same rows as compact cards — no horizontal
@@ -129,7 +134,7 @@ export function ComparisonSection() {
               </p>
               <div className="mt-2.5 grid grid-cols-3 gap-2">
                 <StatusChip label="ملکانو" mark={row.us} strong />
-                <StatusChip label="دفتر کاغذی" mark={row.desk} />
+                <StatusChip label="مراجعهٔ حضوری به دفاتر" mark={row.desk} />
                 <StatusChip label="پیام‌رسان‌ها" mark={row.chat} />
               </div>
             </div>
@@ -145,7 +150,7 @@ export function ComparisonSection() {
         <div dir="ltr" className="mt-10 hidden overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card sm:block">
           <table dir="rtl" className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">
-              مقایسه ملکانو با دفتر کاغذی و پیام‌رسان‌ها
+              مقایسهٔ ملکانو با مراجعهٔ حضوری به دفاتر و پیام‌رسان‌ها
             </caption>
             <thead>
               <tr className="border-b border-border-soft">
@@ -165,7 +170,7 @@ export function ComparisonSection() {
                   scope="col"
                   className="px-3 py-4 text-center text-xs font-bold text-muted sm:px-4 sm:text-sm"
                 >
-                  دفتر کاغذی
+                  مراجعهٔ حضوری به دفاتر
                 </th>
                 <th
                   scope="col"
@@ -201,7 +206,7 @@ export function ComparisonSection() {
             <span className="inline-flex size-4 items-center justify-center rounded-full bg-success-container text-on-success-container">
               <Check className="size-3" aria-hidden="true" />
             </span>
-            کامل
+            دارد
           </li>
           <li className="inline-flex items-center gap-1.5">
             <span className="inline-flex size-4 items-center justify-center rounded-full bg-warning-container text-on-warning-container">

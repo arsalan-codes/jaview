@@ -40,12 +40,13 @@ export function FinalCta() {
         <span className="eyebrow">همین حالا شروع کنید</span>
 
         <h2 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
-          ملک خود را برای فروش یا اجاره ثبت کنید
+          ملک خود را برای فروش یا اجارهٔ آن ثبت کنید
         </h2>
 
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-          ثبت آگهی رایگان است؛ پس از بازبینی، آگهی شما در معرض دید هزاران
-          جست‌وجوگر ملک قرار می‌گیرد و تیم ما تا پایان معامله در کنار شماست.
+          ثبت آگهی رایگان است؛ پس از بازبینی، آگهی شما در معرض دید
+          جست‌وجوگران ملک قرار می‌گیرد و تیم ما تا پایان معامله در کنار
+          شماست.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -62,7 +63,7 @@ export function FinalCta() {
             className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/25 px-7 text-sm font-semibold text-white transition-colors hover:border-white/45 hover:bg-white/10"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
-            گفتگو با مشاوران
+            گفت‌وگو با مشاوران
           </Link>
         </div>
 

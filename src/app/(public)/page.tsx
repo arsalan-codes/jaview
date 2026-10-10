@@ -15,6 +15,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import type { Metadata } from "next";
 
 import { HeroSearch } from "@/components/search/hero-search";
 import { PropertyCard } from "@/components/property/property-card";
@@ -29,6 +30,14 @@ import { site } from "@/config/site";
 import { getLatestProperties } from "@/services/property.service";
 import { getRegionsTree } from "@/services/region.service";
 import { getPublicStats } from "@/services/stats.service";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+  },
+};
 
 /**
  * Home page (spec §5–§6, §24), laid out with the reference site's
@@ -56,13 +65,13 @@ const FEATURES = [
     icon: BadgeCheck,
     title: "آگهی‌های بازبینی‌شده",
     description:
-      "هر آگهی پیش از انتشار از نظر صحت اطلاعات و تطابق تصاویر با ملک بررسی می‌شود.",
+      "هر آگهی پیش از انتشار از نظر صحت اطلاعات بررسی می‌شود.",
   },
   {
     icon: Clock,
     title: "به‌روزرسانی پیوسته",
     description:
-      "وضعیت هر ملک — فعال، فروخته‌شده یا اجاره‌داده‌شده — به‌صورت لحظه‌ای به‌روز می‌شود.",
+      "وضعیت هر ملک (فعال، فروخته‌شده یا اجاره‌داده‌شده) به‌طور پیوسته به‌روزرسانی می‌شود.",
   },
   {
     icon: ShieldCheck,
@@ -74,7 +83,7 @@ const FEATURES = [
     icon: MessageCircle,
     title: "گفت‌وگوی مستقیم با مشاور",
     description:
-      "ارتباط مستقیم با صاحب ملک یا مشاور معرفی‌شده، بدون واسطه.",
+      "ارتباط مستقیم با آگهی‌دهنده یا مشاور معرفی‌شده.",
   },
 ] as const;
 
@@ -176,7 +185,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="در سراسر ایران"
             title="جدیدترین آگهی‌ها"
-            subtitle="آخرین آگهی‌های منتشرشده و فعال در پلتفرم."
+            subtitle="آخرین آگهی‌های منتشرشده و فعال در سامانه."
             actionHref="/properties"
             actionLabel="مشاهده همه"
           />
@@ -201,9 +210,9 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <SectionHeading
           align="center"
-          eyebrow="مزیت‌های پلتفرم"
-          title="هر آنچه برای یک معاملهٔ مطمئن لازم دارید"
-          subtitle="از بازبینی آگهی تا گفت‌وگوی مستقیم با مشاور؛ تمام ابزارها در یک سامانه."
+          eyebrow="مزیت‌های سامانه"
+          title="هر آنچه برای یک معاملهٔ مطمئن به آن نیاز دارید"
+          subtitle="همهٔ ابزارهای لازم، از بازبینی آگهی تا گفت‌وگو با مشاور، در یک سامانه."
         />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature) => (
@@ -231,7 +240,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="شهرها و مناطق"
             title="مناطق محبوب"
-            subtitle="شهرهایی که بیشترین آگهی فعال را در پلتفرم دارند."
+            subtitle="شهرهای پرطرفدار ملکانو."
             actionHref="/properties"
             actionLabel="مشاهده همه"
           />

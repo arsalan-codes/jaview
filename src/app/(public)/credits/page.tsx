@@ -24,7 +24,7 @@ type Credit = {
 
 const LICENCE_NAMES: Record<string, string> = {
   cc0: "CC0",
-  pdm: "علامت عمومی",
+  pdm: "مالکیت عمومی (Public Domain)",
   by: "CC BY",
   "by-sa": "CC BY-SA",
 };
@@ -69,14 +69,14 @@ export default function CreditsPage() {
       subtitle="تصاویر و فونت‌های بخش‌های مختلف سایت از مجموعه‌های آزاد تهیه شده‌اند."
     >
       <p>
-        عکس‌های بخش‌های اصلی سایت — تصویر صفحه نخست، کاشی‌های دسته‌بندی،
-        کارت شهرها و گالری آگهی‌ها — از پایگاه Openverse تهیه شده‌اند. همه
-        آن‌ها با مجوز Creative Commons (CC0، علامت عمومی، CC BY یا CC BY-SA)
-        منتشر شده‌اند و استفاده تجاری آن‌ها مجاز است.
+        عکس‌های بخش‌های اصلی سایت — تصویر صفحه نخست، کارت‌های دسته‌بندی،
+        کارت شهرها و گالری آگهی‌ها — از پایگاه Openverse تهیه شده‌اند.
+        همهٔ آن‌ها با مجوز Creative Commons (CC0، مالکیت عمومی، CC BY یا
+        CC BY-SA) منتشر شده‌اند و استفاده تجاری آن‌ها مجاز است.
       </p>
       <p>
-        مجوزهای CC BY و CC BY-SA وظیفه‌اند ذکر پدیدآورنده، عنوان اثر و نام
-        مجوز را داشته باشند؛ جدول زیر همان ارجاع است.
+        مجوزهای CC BY و CC BY-SA ایجاب می‌کنند که پدیدآورنده، عنوان اثر
+        و نام مجوز ذکر شود؛ فهرست زیر همین ارجاع‌هاست.
       </p>
 
       {credits.length === 0 ? (
@@ -91,10 +91,10 @@ export default function CreditsPage() {
               className="rounded-card border border-border-soft bg-surface p-4"
             >
               <p className="text-sm font-bold text-foreground">
-                {credit.title || credit.file}
+                {credit.title || "تصویر بدون عنوان توصیفی"}
               </p>
               <p className="mt-1 text-xs leading-6 text-muted">
-                {credit.creator || "نامشخص"}
+                {credit.creator || "ناشناس"}
                 {" · "}
                 <a
                   href={
@@ -127,17 +127,10 @@ export default function CreditsPage() {
         </ul>
       )}
 
-      <p className="pt-4 text-xs leading-6 text-muted">
-        فایل‌های تصویری در پوشه public/uploads/photos نگهداری می‌شوند و فایل
-        کامل ارجاعات به‌صورت ماشین‌خوان در credits.json کنار همان تصاویر
-        قرار دارد.
-      </p>
       <p className="pt-4 text-sm leading-7 text-foreground/90">
-        نکتهٔ دیگر، فونت‌های سایت است: متن بدنه با «وزیرمتن»، تیترها با
-        «استعداد» و شماره‌ها و برچسب‌های بخش‌ها با «یکان» (نسخهٔ کلاسیک،
-        مجوز SIL Open Font License 1.1؛ اشکال اصلی حروف اثر مسعود سپهر)
-        نمایش داده می‌شوند. فایل‌های فونت در پوشهٔ public/fonts نگهداری
-        می‌شوند.
+        فونت‌های سایت: متن اصلی با «وزیرمتن»، تیترها با «استعداد» و
+        شماره‌ها و برچسب‌ها با «یکان» (نسخهٔ کلاسیک، مجوز SIL Open Font
+        License 1.1؛ اشکال اصلی حروف اثر مسعود سپهر) نمایش داده می‌شوند.
       </p>
     </ContentPage>
   );
