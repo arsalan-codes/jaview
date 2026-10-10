@@ -41,17 +41,33 @@ npx tsx prisma/seed.ts
 
 > در پروداکشن حساب‌های نمونه را حذف کنید یا رمز آن‌ها را عوض کنید.
 
-## ۳. Object storage — Cloudflare R2 (پیشنهادی)
+## ۳. Object storage — Backblaze B2 / R2 / S3
 
-۱. در [dash.cloudflare.com](https://dash.cloudflare.com) یک **R2 Bucket**
-   بسازید (مثلاً `malekano-uploads`).
-۲. از بخش **R2 → Manage R2 API Tokens** یک Token بسازید
-   (Object Read & Write، فقط برای همین باکت) — `Access Key` و
-   `Secret Key` را نگه دارید. Account ID هم از URL داشبورد مشخص است.
-۳. دسترسی عمومی خواندن: یا **R2.dev subdomain** را برای باکت فعال کنید
-   یا یک **Custom Domain** به باکت وصل کنید.
+### Backblaze B2 (پیشنهادی — رایگان تا ۱۰GB در ماه)
 
-معادل S3 هم کار می‌کند (endpoint خالی، region واقعی).
+۱. در [backblaze.com](https://backblaze.com) حساب بسازید و **B2 Cloud
+   Storage** را فعال کنید.
+۲. یک باکت بسازید (مثلاً `malekano-uploads`) با **Public** visibility —
+   یا از قبل با API: `b2_create_bucket` با `bucketType: "allPublic"`.
+   > حساب‌های بدون سابقهٔ پرداخت اجازهٔ باکت Public ندارند — یک کارت
+   > در Account → Payment Info ثبت کنید (تا ۱۰GB رایگان می‌ماند).
+3. **Application Key استاندارد** بسازید (App Keys → Add Application Key):
+   - **Master Application Key با S3-Compatible API کار نمی‌کند** —
+     حتماً کلید استاندارد (Bucket: `malekano-uploads`، Read and Write).
+   - keyID → `STORAGE_ACCESS_KEY`، applicationKey → `STORAGE_SECRET_KEY`
+4. مقدارها:
+   - `STORAGE_ENDPOINT=https://s3.<region>.backblazeb2.com` (region از
+     `b2_authorize_account`، مانند `eu-central-003`)
+   - `STORAGE_PUBLIC_URL=https://<bucket>.s3.<region>.backblazeb2.com`
+
+### Cloudflare R2 یا AWS S3
+
+- R2: `STORAGE_ENDPOINT=https://<accountid>.r2.cloudflarestorage.com`،
+  `STORAGE_REGION=auto`، و Public URL باکت.
+- S3: endpoint خالی، region واقعی، و bucket policy به‌جای ACL.
+
+> دسترسی عمومی همیشه از تنظیمات خود باکت می‌آید (نه ACL تک‌فایل) —
+> درایور عمداً ACL نمی‌فرستد (B2 و R2 آن را رد می‌کنند).
 
 ## ۴. اپلیکیشن — Vercel
 

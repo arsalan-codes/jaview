@@ -151,7 +151,9 @@ export class S3StorageAdapter implements StorageAdapter {
         Key: key,
         Body: buffer,
         ContentType: meta.contentType,
-        ACL: "public-read",
+        // No per-object ACL: B2 and R2 reject canned ACLs outright, and on
+        // AWS S3 the modern "bucket owner enforced" ownership disables them.
+        // Public access comes from the bucket's own policy/visibility.
       }),
     );
 
