@@ -16,6 +16,7 @@ import Link from "next/link";
 
 import { SectionHeading } from "@/components/layout/section-heading";
 import { site } from "@/config/site";
+import { toPersianDigits } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "معماری و نقشه کشی",
@@ -422,7 +423,7 @@ export default function ArchitectureServicePage() {
               className="cta-grad inline-flex h-12 items-center gap-2 rounded-lg px-7 text-sm font-bold"
             >
               <Phone className="size-4" aria-hidden="true" />
-              {site.phone}
+              {toPersianDigits(site.phone)}
             </a>
             <Link
               href="/contact"

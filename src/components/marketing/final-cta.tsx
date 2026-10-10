@@ -44,8 +44,8 @@ export function FinalCta() {
         </h2>
 
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-          ثبت آگهی رایگان است؛ پس از بازبینی در برابر هزاران جست‌وجوگر ملک
-          نمایش داده می‌شود و مشاوران ما تا پایان معامله کنار شما هستند.
+          ثبت آگهی رایگان است؛ پس از بازبینی، آگهی شما در معرض دید هزاران
+          جست‌وجوگر ملک قرار می‌گیرد و تیم ما تا پایان معامله در کنار شماست.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

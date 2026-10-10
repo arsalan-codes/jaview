@@ -69,7 +69,7 @@ export type PropertyModelData = {
   } | null;
 };
 
-const STREET_PROVIDER = "openfreemap-liberty";
+const STREET_PROVIDER = "malekano-map";
 const SATELLITE_PROVIDER = "satellite-imagery";
 const MODEL_LAYER_ID = "property-model";
 

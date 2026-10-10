@@ -55,22 +55,26 @@ const FEATURES = [
   {
     icon: BadgeCheck,
     title: "آگهی‌های بازبینی‌شده",
-    description: "هر آگهی پیش از انتشار توسط تیم ما بررسی می‌شود.",
+    description:
+      "هر آگهی پیش از انتشار از نظر صحت اطلاعات و تطابق تصاویر با ملک بررسی می‌شود.",
   },
   {
     icon: Clock,
-    title: "به‌روزرسانی ۲۴ ساعته",
-    description: "وضعیت فروش و اجاره هر ملک همیشه در سایت درست است.",
+    title: "به‌روزرسانی پیوسته",
+    description:
+      "وضعیت هر ملک — فعال، فروخته‌شده یا اجاره‌داده‌شده — به‌صورت لحظه‌ای به‌روز می‌شود.",
   },
   {
     icon: ShieldCheck,
     title: "پشتیبانی معامله",
-    description: "تا پایان معامله در کنار شما هستیم و پاسخگو هستیم.",
+    description:
+      "تیم پشتیبانی از ابتدای آگهی تا پایان معامله پاسخگوی شماست.",
   },
   {
     icon: MessageCircle,
-    title: "گفتگوی مستقیم با مشاور",
-    description: "بدون واسطه با صاحب آگهی و مشاور صحبت کنید.",
+    title: "گفت‌وگوی مستقیم با مشاور",
+    description:
+      "ارتباط مستقیم با صاحب ملک یا مشاور معرفی‌شده، بدون واسطه.",
   },
 ] as const;
 
@@ -172,7 +176,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="در سراسر ایران"
             title="جدیدترین آگهی‌ها"
-            subtitle="آگهی‌هایی که تازه منتشر شده و در حال حاضر فعال‌اند."
+            subtitle="آخرین آگهی‌های منتشرشده و فعال در پلتفرم."
             actionHref="/properties"
             actionLabel="مشاهده همه"
           />
@@ -198,8 +202,8 @@ export default async function HomePage() {
         <SectionHeading
           align="center"
           eyebrow="مزیت‌های پلتفرم"
-          title="هر چیزی که برای یک معامله مطمئن لازم دارید"
-          subtitle="از بازبینی آگهی تا گفتگوی مستقیم با مشاور — همه‌چیز در یک جا."
+          title="هر آنچه برای یک معاملهٔ مطمئن لازم دارید"
+          subtitle="از بازبینی آگهی تا گفت‌وگوی مستقیم با مشاور؛ تمام ابزارها در یک سامانه."
         />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature) => (
@@ -227,7 +231,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="شهرها و مناطق"
             title="مناطق محبوب"
-            subtitle="شهرهایی که بیشترین آگهی فعال را دارند."
+            subtitle="شهرهایی که بیشترین آگهی فعال را در پلتفرم دارند."
             actionHref="/properties"
             actionLabel="مشاهده همه"
           />

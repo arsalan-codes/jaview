@@ -5,7 +5,7 @@ test.describe("public pages", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/ملکانو/);
     await expect(
-      page.getByRole("heading", { name: /خانه رویایی/ }),
+      page.getByRole("heading", { name: /ملک مناسب/ }),
     ).toBeVisible();
     // Latest properties section renders seeded cards.
     await expect(page.locator('a[href^="/properties/"]').first()).toBeVisible();

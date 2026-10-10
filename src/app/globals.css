@@ -44,10 +44,12 @@
   --color-accent-800: #1e40af;
   --color-accent-900: #1e3a8a;
 
-  /* Typography — Vazirmatn for UI text, Estedad display for headings */
+  /* Typography — Vazirmatn for UI text, Estedad display for headings,
+     Yekan (SIL OFL 1.1) for eyebrows, numerals and brand accents. */
   --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-display: "Estedad", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-yekan: "Yekan", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
 
   /* Radii — M3 shape scale (extra-small → extra-large) */
   --radius-sm: 0.375rem; /* 6px  — chips, badges   */
@@ -64,6 +66,25 @@
   --motion-duration-slow: 320ms;
   --motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Brand display face — Yekan (SIL OFL 1.1; original letter shapes by
+   Masood Sepehr). Single weight: used for eyebrows, numerals and brand
+   accents — body text and heavy headings stay on Vazirmatn/Estedad.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Yekan";
+  src:
+    url("/fonts/Yekan.woff2") format("woff2"),
+    url("/fonts/Yekan.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-yekan {
+  font-family: var(--font-yekan);
 }
 
 /* ---------------------------------------------------------------------------
@@ -313,9 +334,11 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 
-/* Persian numerals in tabular data helpers */
+/* Persian numerals in tabular data helpers — Yekan's digit forms are
+   distinctive at display sizes, so numerals use the brand display face. */
 .num {
   font-feature-settings: "tnum";
+  font-family: var(--font-yekan);
 }
 
 /* ---------------------------------------------------------------------------
@@ -335,8 +358,9 @@ body {
   border: 1px solid var(--eyebrow-bd);
   background: var(--eyebrow-bg);
   color: var(--eyebrow-fg);
+  font-family: var(--font-yekan);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0.01em;
 }

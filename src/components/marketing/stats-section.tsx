@@ -24,7 +24,7 @@ export function StatsSection({ stats }: { stats: PublicStats }) {
         align="center"
         eyebrow="آمار و اعتماد"
         title="ملکانو در یک نگاه"
-        subtitle="این اعداد همین حالا از پایگاه داده سایت خوانده می‌شوند و با هر آگهی تازه به‌روز می‌شوند."
+        subtitle="آمار زندهٔ پلتفرم؛ با انتشار هر آگهی تازه به‌روزرسانی می‌شود."
       />
 
       <dl className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">

@@ -33,9 +33,9 @@ export {
 } from "./types";
 export {
   DEFAULT_MAP_PROVIDER_ID,
+  MALEKANO_MAP,
   OSM_ATTRIBUTION,
-  OPENFREEMAP_DARK,
-  OPENFREEMAP_LIBERTY,
+  SATELLITE_IMAGERY,
   getMapProvider,
   listMapProviders,
   registerMapProvider,

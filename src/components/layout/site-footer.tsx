@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import { site } from "@/config/site";
+import { toPersianDigits } from "@/lib/format";
 import {
   InstagramIcon,
   TelegramIcon,
@@ -25,7 +26,7 @@ const legalLinks = [
   { href: "/rules", label: "قوانین و مقررات" },
   { href: "/privacy", label: "حریم خصوصی" },
   { href: "/terms", label: "شرایط استفاده" },
-  { href: "/credits", label: "منابع تصاویر" },
+  { href: "/credits", label: "منابع و ارجاعات" },
 ];
 
 const SOCIALS = [
@@ -76,7 +77,7 @@ export function SiteFooter() {
           </div>
 
           <nav aria-label="لینک‌های سریع">
-            <h3 className="mb-4 font-display text-sm font-black text-white">
+            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
               لینک‌های سریع
             </h3>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-white/70 md:grid-cols-1">
@@ -94,7 +95,7 @@ export function SiteFooter() {
           </nav>
 
           <nav aria-label="قوانین">
-            <h3 className="mb-4 font-display text-sm font-black text-white">
+            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
               قوانین
             </h3>
             <ul className="space-y-2 text-xs text-white/70">
@@ -112,7 +113,7 @@ export function SiteFooter() {
           </nav>
 
           <div>
-            <h3 className="mb-4 font-display text-sm font-black text-white">
+            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
               تماس با ما
             </h3>
             <ul className="space-y-3 text-xs text-white/70">
@@ -127,7 +128,7 @@ export function SiteFooter() {
                   dir="ltr"
                   className="py-1 transition-colors hover:text-white"
                 >
-                  {site.phone}
+                  {toPersianDigits(site.phone)}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
@@ -146,7 +147,8 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[11px] text-white/50 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {site.name}. تمامی حقوق محفوظ است.
+            © {toPersianDigits(new Date().getFullYear())} {site.name}. تمامی
+            حقوق محفوظ است.
           </p>
           <p>پلتفرم آگهی‌های املاک ایران</p>
         </div>

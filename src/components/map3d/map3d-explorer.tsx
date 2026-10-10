@@ -111,7 +111,7 @@ export function Map3DExplorer({
   const [buildingsVisible, setBuildingsVisible] = React.useState(true);
   const [buildingsAvailable, setBuildingsAvailable] = React.useState(true);
   const [providerId, setProviderId] = React.useState(
-    listMapProviders()[0]?.id ?? "openfreemap-liberty",
+    listMapProviders()[0]?.id ?? "malekano-map",
   );
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [terrainOn, setTerrainOn] = React.useState(false);

@@ -6,9 +6,9 @@ import type { Metadata } from "next";
 import { ContentPage } from "@/components/layout/content-page";
 
 export const metadata: Metadata = {
-  title: "منابع تصاویر",
+  title: "منابع و ارجاعات",
   description:
-    "پدیدآورنده، عنوان و لایسنس تصاویر استفاده‌شده در بخش‌های مختلف ملکانو.",
+    "پدیدآورنده، عنوان و لایسنس تصاویر و فونت‌های استفاده‌شده در ملکانو.",
 };
 
 type Credit = {
@@ -65,8 +65,8 @@ export default function CreditsPage() {
   return (
     <ContentPage
       eyebrow="شفافیت"
-      title="منابع تصاویر"
-      subtitle="تصاویر بخش‌های مختلف سایت از مجموعه‌های آزاد تهیه شده‌اند."
+      title="منابع و ارجاعات"
+      subtitle="تصاویر و فونت‌های بخش‌های مختلف سایت از مجموعه‌های آزاد تهیه شده‌اند."
     >
       <p>
         عکس‌های بخش‌های اصلی سایت — تصویر صفحه نخست، کاشی‌های دسته‌بندی،
@@ -131,6 +131,13 @@ export default function CreditsPage() {
         فایل‌های تصویری در پوشه public/uploads/photos نگهداری می‌شوند و فایل
         کامل ارجاعات به‌صورت ماشین‌خوان در credits.json کنار همان تصاویر
         قرار دارد.
+      </p>
+      <p className="pt-4 text-sm leading-7 text-foreground/90">
+        نکتهٔ دیگر، فونت‌های سایت است: متن بدنه با «وزیرمتن»، تیترها با
+        «استعداد» و شماره‌ها و برچسب‌های بخش‌ها با «یکان» (نسخهٔ کلاسیک،
+        مجوز SIL Open Font License 1.1؛ اشکال اصلی حروف اثر مسعود سپهر)
+        نمایش داده می‌شوند. فایل‌های فونت در پوشهٔ public/fonts نگهداری
+        می‌شوند.
       </p>
     </ContentPage>
   );

@@ -33,18 +33,19 @@ export type MapProvider = {
 export const OSM_ATTRIBUTION =
   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>';
 
-export const OPENFREEMAP_LIBERTY: MapProvider = {
-  id: "openfreemap-liberty",
-  name: "OpenFreeMap Liberty",
-  styleUrl: "https://tiles.openfreemap.org/styles/liberty",
-  attribution: OSM_ATTRIBUTION,
-  terrain: null,
-};
-
-export const OPENFREEMAP_DARK: MapProvider = {
-  id: "openfreemap-dark",
-  name: "OpenFreeMap Dark",
-  styleUrl: "https://tiles.openfreemap.org/styles/dark",
+/**
+ * The Malekano house style — a hand-written vector style over the
+ * OpenFreeMap planet tiles (OpenMapTiles schema) in the brand palette:
+ * soft blue-gray ground, light water, accent-tinted motorways and navy
+ * place labels with Persian names first. Hosted under `public/styles/`
+ * so no key and no build step is involved. The OSM attribution below
+ * must remain visible (MapLibre renders it via AttributionControl).
+ * Registered first so it is also the default provider.
+ */
+export const MALEKANO_MAP: MapProvider = {
+  id: "malekano-map",
+  name: "نقشه ملکانو",
+  styleUrl: "/styles/malekano.json",
   attribution: OSM_ATTRIBUTION,
   terrain: null,
 };
@@ -59,9 +60,8 @@ export const OPENFREEMAP_DARK: MapProvider = {
  * 3D building extrusions, roads and place labels instead of
  * going flat — the renderer detects the vector `building`
  * layer and adds its own extrusion on top, exactly as it does
- * for Liberty. The Esri credit travels with the raster source
- * itself (MapLibre renders it next to the OSM credit below).
- * Registered last so the default provider stays Liberty.
+ * for the Malekano style. The Esri credit travels with the raster
+ * source itself (MapLibre renders it next to the OSM credit below).
  */
 export const SATELLITE_IMAGERY: MapProvider = {
   id: "satellite-imagery",
@@ -71,15 +71,11 @@ export const SATELLITE_IMAGERY: MapProvider = {
   terrain: null,
 };
 
-export const DEFAULT_MAP_PROVIDER_ID = OPENFREEMAP_LIBERTY.id;
+export const DEFAULT_MAP_PROVIDER_ID = MALEKANO_MAP.id;
 
 const registry = new Map<string, MapProvider>();
 
-for (const provider of [
-  OPENFREEMAP_LIBERTY,
-  OPENFREEMAP_DARK,
-  SATELLITE_IMAGERY,
-]) {
+for (const provider of [MALEKANO_MAP, SATELLITE_IMAGERY]) {
   registry.set(provider.id, provider);
 }
 

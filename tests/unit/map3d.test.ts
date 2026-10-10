@@ -252,12 +252,11 @@ describe("GeoJSON validation", () => {
 /* ---------------------------------------------------------------- provider */
 
 describe("map provider registry", () => {
-  it("defaults to OpenFreeMap Liberty with OSM attribution", () => {
+  it("defaults to the Malekano house style with OSM attribution", () => {
     const provider = getMapProvider();
     expect(provider.id).toBe(DEFAULT_MAP_PROVIDER_ID);
-    expect(provider.styleUrl).toBe(
-      "https://tiles.openfreemap.org/styles/liberty",
-    );
+    expect(provider.id).toBe("malekano-map");
+    expect(provider.styleUrl).toBe("/styles/malekano.json");
     expect(provider.attribution).toContain("openstreetmap.org/copyright");
     expect(OSM_ATTRIBUTION).toContain("OpenFreeMap");
   });

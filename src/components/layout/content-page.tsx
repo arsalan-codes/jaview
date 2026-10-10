@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { site } from "@/config/site";
+import { toPersianDigits } from "@/lib/format";
 
 /**
  * Shared shell for simple content pages.
@@ -39,7 +40,8 @@ export function ContentPage({
         {children}
       </div>
       <p className="mx-auto mt-10 max-w-xl text-center text-xs text-muted">
-        {site.name} — {site.email} — {site.phone}
+        {site.name} — <span dir="ltr">{toPersianDigits(site.phone)}</span> —{" "}
+        <span dir="ltr">{site.email}</span>
       </p>
     </div>
   );

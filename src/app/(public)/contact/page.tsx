@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 import { ContentPage } from "@/components/layout/content-page";
 import { site } from "@/config/site";
+import { toPersianDigits } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "تماس با ما",
@@ -18,8 +19,8 @@ export default function ContactPage() {
       subtitle="ما همیشه در خدمت شما هستیم"
     >
       <p>
-        برای پاسخگویی به سؤالات، پیشنهادات و گزارش مشکلات،
-        از طریق روش‌های زیر با ما در ارتباط باشید.
+        برای طرح پرسش‌ها، ارائهٔ پیشنهادها یا گزارش مشکلات، می‌توانید از
+        راه‌های زیر با تیم پشتیبانی در ارتباط باشید.
       </p>
       <dl className="space-y-4 pt-2">
         <div className="flex items-start gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card">
@@ -30,7 +31,7 @@ export default function ContactPage() {
             <dt className="text-sm font-bold text-foreground">تلفن پشتیبانی</dt>
             <dd className="mt-1 text-sm text-muted" dir="ltr">
               <a href={`tel:${site.phoneIntl}`} className="transition-colors hover:text-secondary">
-                {site.phone}
+                {toPersianDigits(site.phone)}
               </a>
             </dd>
           </div>
