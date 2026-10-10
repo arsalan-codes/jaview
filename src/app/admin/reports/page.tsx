@@ -62,7 +62,7 @@ export default async function AdminReportsPage() {
           گزارش‌ها و آمار
         </h1>
         <p className="mt-1 text-sm text-muted">
-          روندها و نمودارهای عملکرد پلتفرم
+          روندها و نمودارهای عملکرد سامانه
         </p>
       </div>
 

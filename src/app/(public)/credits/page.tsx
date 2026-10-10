@@ -4,12 +4,14 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 
 import { ContentPage } from "@/components/layout/content-page";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/credits",
   title: "منابع و ارجاعات",
   description:
     "پدیدآورنده، عنوان و لایسنس تصاویر و فونت‌های استفاده‌شده در ملکانو.",
-};
+});
 
 type Credit = {
   file: string;

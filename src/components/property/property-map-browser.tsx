@@ -58,7 +58,7 @@ function popupHtml(marker: MapMarker): string {
       </a>
       <div style="margin-top:6px;font-size:12px;color:#475569;line-height:1.9">
         <div>💰 ${price} تومان</div>
-        <div>📐 ${toPersianDigits(marker.area)} متر — 🛏 ${toPersianDigits(marker.bedrooms)} اتاق — 🛁 ${toPersianDigits(marker.bathrooms)} سرویس</div>
+        <div>📐 ${toPersianDigits(marker.area)} متر · 🛏 ${toPersianDigits(marker.bedrooms)} اتاق · 🛁 ${toPersianDigits(marker.bathrooms)} سرویس</div>
         <div style="color:#94a3b8">${[marker.district, marker.city].filter(Boolean).join("، ")}</div>
       </div>
     </div>`;

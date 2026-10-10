@@ -46,8 +46,8 @@ export function PropertyFilters({
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="جستجو با عنوان یا آدرس..."
-          aria-label="جستجوی آگهی‌ها"
+          placeholder="جست‌وجو با عنوان یا آدرس..."
+          aria-label="جست‌وجوی آگهی‌ها"
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();

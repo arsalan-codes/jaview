@@ -41,13 +41,13 @@ export default async function AdminMessagesPage() {
           پیام‌ها
         </h1>
         <p className="mt-1 text-sm text-muted">
-          {conversations.length.toLocaleString("fa-IR")} گفتگو
+          {conversations.length.toLocaleString("fa-IR")} گفت‌وگو
         </p>
       </div>
 
       {conversations.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted shadow-card">
-          هنوز گفتگویی ثبت نشده است.
+          هنوز گفت‌وگویی ثبت نشده است.
         </Card>
       ) : (
         <div className="space-y-2">

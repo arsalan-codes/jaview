@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 
 import { ContentPage } from "@/components/layout/content-page";
 import { site } from "@/config/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
   title: "درباره ما",
-  description: site.description,
-};
+  description:
+    "ملکانو سامانهٔ تخصصی خرید، فروش و اجارهٔ املاک است؛ با هدف بازاری ساده، شفاف و قابل‌اعتماد.",
+});
 
 export default function AboutPage() {
   return (

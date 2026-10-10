@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { FilterSidebar } from "@/components/search/filter-sidebar";
 import { MobileFilterDrawer } from "@/components/search/mobile-filter-drawer";
 import { Pagination } from "@/components/search/pagination";
@@ -10,6 +12,7 @@ import { listMapMarkers } from "@/services/map.service";
 import { PropertyMapBrowser } from "@/components/property/property-map-browser-lazy";
 import { toPersianDigits } from "@/lib/format";
 import { SORT_OPTIONS, labelOf } from "@/config/catalog";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * /properties — listing page (spec §8).
@@ -17,6 +20,13 @@ import { SORT_OPTIONS, labelOf } from "@/config/catalog";
  * Server-rendered from the URL query string so every filter
  * combination is shareable (spec §35) and crawlable.
  */
+
+export const metadata: Metadata = pageMetadata({
+  path: "/properties",
+  title: "آگهی‌های ملک",
+  description:
+    "جست‌وجوی آگهی‌های فروش، اجاره و رهن ملک با فیلترهای دقیق، نقشهٔ تعاملی و نمایش روی نقشهٔ شهر.",
+});
 
 type PropertiesPageProps = {
   searchParams: Promise<Record<string, string | string[]>>;
@@ -51,7 +61,7 @@ export default async function PropertiesPage({
             {toPersianDigits(result.total)} آگهی یافت شد
             {filters.sort ? (
               <span>
-                {" — "}
+                {"؛ "}
                 مرتب‌سازی: {labelOf(SORT_OPTIONS, filters.sort)}
               </span>
             ) : null}
@@ -69,7 +79,7 @@ export default async function PropertiesPage({
         </aside>
 
         {/* Results */}
-        <section aria-label="نتایج جستجو">
+        <section aria-label="نتایج جست‌وجو">
           {/* Satellite map of live listings (spec §10) */}
           <div className="mb-4">
             <PropertyMapBrowser markers={mapMarkers} />
@@ -78,7 +88,7 @@ export default async function PropertiesPage({
           {result.items.length === 0 ? (
             <EmptyState
               title="آگهی‌ای با این مشخصات پیدا نشد"
-              description="فیلترها را تغییر دهید یا عبارت جستجو را گسترش دهید."
+              description="فیلترها را تغییر دهید یا عبارت جست‌وجو را گسترش دهید."
               action={{ href: "/properties", label: "مشاهده همه آگهی‌ها" }}
             />
           ) : (

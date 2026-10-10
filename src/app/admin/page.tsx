@@ -90,7 +90,7 @@ export default async function AdminPage() {
           داشبورد مدیریت
         </h1>
         <p className="mt-1 text-sm text-muted">
-          خلاصه وضعیت پلتفرم به‌صورت لحظه‌ای
+          خلاصه وضعیت سامانه
         </p>
       </div>
 

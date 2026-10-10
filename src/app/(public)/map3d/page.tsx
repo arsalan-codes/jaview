@@ -4,6 +4,7 @@ import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
 import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
 import { getSessionUser } from "@/lib/auth";
 import { formatPrice } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { listMapMarkers } from "@/services/map.service";
 import { listSavedBuildings } from "@/services/saved-building.service";
 import { searchSchema } from "@/validations/property";
@@ -21,11 +22,12 @@ import {
  * engine lives in `src/lib/map3d`; this page only composes data + UI.
  */
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/map3d",
   title: "نقشه سه‌بعدی",
   description:
-    "نقشه سه‌بعدی تعاملی املاک با ساختمان‌های برجسته، انتخاب ساختمان و داده‌های سفارشی — مبتنی بر MapLibre و OpenFreeMap.",
-};
+    "نقشهٔ سه‌بعدی تعاملی املاک؛ ساختمان‌ها را روی نقشه انتخاب کنید و اطلاعات هر ملک را ببینید.",
+});
 
 const MAP_CENTER: [number, number] = [51.389, 35.6894];
 

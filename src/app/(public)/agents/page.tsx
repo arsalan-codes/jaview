@@ -6,14 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listAgents } from "@/services/agent.service";
 import { toPersianDigits, formatNumber } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { Verified, Star } from "lucide-react";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/agents",
   title: "مشاوران املاک",
   description:
-    "فهرست مشاوران و دفاتر املاک معتبر با آگهی‌های واقعی در سراسر ایران.",
-};
+    "فهرست مشاوران و دفاتر املاک ملکانو با پروفایل، امتیاز و آگهی‌های فعال.",
+});
 
 /**
  * /agents — agent directory (spec §21).

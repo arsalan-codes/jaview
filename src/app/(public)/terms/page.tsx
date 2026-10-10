@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import { ContentPage } from "@/components/layout/content-page";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
   title: "شرایط استفاده",
   description: "شرایط استفاده از سامانهٔ ملکانو.",
-};
+});
 
 export default function TermsPage() {
   return (

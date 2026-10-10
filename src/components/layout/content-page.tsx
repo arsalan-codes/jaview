@@ -40,7 +40,7 @@ export function ContentPage({
         {children}
       </div>
       <p className="mx-auto mt-10 max-w-xl text-center text-xs text-muted">
-        {site.name} — <span dir="ltr">{toPersianDigits(site.phone)}</span> —{" "}
+        {site.name} · <span dir="ltr">{toPersianDigits(site.phone)}</span> ·{" "}
         <span dir="ltr">{site.email}</span>
       </p>
     </div>

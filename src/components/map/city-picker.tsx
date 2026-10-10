@@ -110,7 +110,7 @@ export function CityPicker({
       {popularCities.length > 0 ? (
         <div>
           <h2 className="text-sm font-bold text-foreground">
-            شهرهای پرطرفدار
+            مناطق محبوب
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {popularCities.map((city) => (

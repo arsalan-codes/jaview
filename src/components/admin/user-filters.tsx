@@ -30,8 +30,8 @@ export function UserFilters() {
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="جستجو با نام، ایمیل یا موبایل..."
-          aria-label="جستجوی کاربران"
+          placeholder="جست‌وجو با نام، ایمیل یا موبایل..."
+          aria-label="جست‌وجوی کاربران"
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();

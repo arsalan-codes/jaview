@@ -158,7 +158,7 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
         <SectionHeading
           title={`آگهی‌های ${agent.name}`}
           actionHref={`/properties?q=${encodeURIComponent(agent.name)}`}
-          actionLabel="جستجوی آگهی‌ها"
+          actionLabel="جست‌وجوی آگهی‌ها"
         />
         <div className="mt-6">
           {properties.length === 0 ? (

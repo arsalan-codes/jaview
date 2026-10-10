@@ -53,7 +53,7 @@ export default async function MessagesPage({
           پیام‌ها
         </h1>
         <p className="mt-1 text-sm text-muted">
-          گفتگوهای شما با مشاوران و کاربران
+          گفت‌وگوهای شما با مشاوران و کاربران
         </p>
       </div>
 

@@ -28,11 +28,11 @@ describe("toEnglishDigits", () => {
 
 describe("formatPrice", () => {
   it("formats with Persian digits, grouping and currency", () => {
-    expect(formatPrice(1850000000)).toBe("۱،۸۵۰،۰۰۰،۰۰۰ تومان");
+    expect(formatPrice(1850000000)).toBe("۱٬۸۵۰٬۰۰۰٬۰۰۰ تومان");
   });
 
   it("handles string input", () => {
-    expect(formatPrice("5000000")).toBe("۵،۰۰۰،۰۰۰ تومان");
+    expect(formatPrice("5000000")).toBe("۵٬۰۰۰٬۰۰۰ تومان");
   });
 
   it("returns em dash for nullish values", () => {
@@ -42,7 +42,7 @@ describe("formatPrice", () => {
   });
 
   it("can omit the currency suffix", () => {
-    expect(formatPrice(1000, { currency: false })).toBe("۱،۰۰۰");
+    expect(formatPrice(1000, { currency: false })).toBe("۱٬۰۰۰");
   });
 });
 
@@ -52,7 +52,7 @@ describe("formatNumber", () => {
   });
 
   it("supports grouping", () => {
-    expect(formatNumber(12500, { grouping: true })).toBe("۱۲،۵۰۰");
+    expect(formatNumber(12500, { grouping: true })).toBe("۱۲٬۵۰۰");
   });
 });
 

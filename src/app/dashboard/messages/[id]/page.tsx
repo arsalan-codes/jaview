@@ -9,7 +9,7 @@ import { listMessages } from "@/services/message.service";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "گفتگو",
+  title: "گفت‌وگو",
 };
 
 export default async function ConversationPage({
@@ -52,7 +52,7 @@ export default async function ConversationPage({
         </Link>
         <div>
           <h1 className="text-lg font-extrabold text-foreground">
-            {other?.name ?? "گفتگو"}
+            {other?.name ?? "گفت‌وگو"}
           </h1>
           {conversation.property ? (
             <Link

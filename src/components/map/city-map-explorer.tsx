@@ -322,19 +322,19 @@ export function CityMapExplorer({
 
         <label className="glass-dark flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4 lg:mx-auto lg:max-w-md">
           <Search className="size-4 shrink-0 text-white/50" aria-hidden="true" />
-          <span className="sr-only">جستجو در املاک این شهر</span>
+          <span className="sr-only">جست‌وجو در املاک این شهر</span>
           <input
             type="search"
             value={query}
             onChange={(event) => changeQuery(event.target.value)}
-            placeholder={`جستجو در املاک ${city.name}...`}
+            placeholder={`جست‌وجو در املاک ${city.name}...`}
             className="h-full w-full bg-transparent text-sm text-white outline-none placeholder:text-white/45"
           />
           {query ? (
             <button
               type="button"
               onClick={() => changeQuery("")}
-              aria-label="پاک کردن جستجو"
+              aria-label="پاک کردن جست‌وجو"
               className="text-white/60 transition-colors hover:text-white"
             >
               <X className="size-4" aria-hidden="true" />
@@ -467,7 +467,7 @@ export function CityMapExplorer({
               ملکی با این فیلتر پیدا نشد
             </p>
             <p className="mt-1 text-xs text-white/60">
-              عبارت جستجو یا دسته‌بندی را تغییر دهید.
+              عبارت جست‌وجو یا دسته‌بندی را تغییر دهید.
             </p>
             <button
               type="button"

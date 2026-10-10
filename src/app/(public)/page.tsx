@@ -127,7 +127,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary-950/75 via-primary-900/60 to-primary-950/85" />
 
         <div className="on-dark relative z-10 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6">
-          <span className="eyebrow">خرید، فروش و اجاره ملک در سراسر ایران</span>
+          <span className="eyebrow">خرید، فروش و اجارهٔ ملک در سراسر ایران</span>
 
           <h1 className="mt-5 font-display text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
             <HeroHeadline />

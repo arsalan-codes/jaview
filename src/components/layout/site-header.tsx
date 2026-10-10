@@ -124,19 +124,19 @@ export function MobileSearchBar({
         }}
       >
         <label className="sr-only" htmlFor="mobile-q">
-          جستجو در بین آگهی‌ها
+          جست‌وجو در بین آگهی‌ها
         </label>
         <input
           id="mobile-q"
           name="q"
           type="search"
-          placeholder="جستجو در بین آگهی‌ها..."
+          placeholder="جست‌وجو در بین آگهی‌ها..."
           className="h-9 flex-1 rounded-input border border-border-soft bg-surface px-3 text-sm text-foreground transition-[color,border-color,box-shadow] duration-[var(--motion-duration-fast)] placeholder:text-muted/70 hover:border-outline focus-visible:border-secondary focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1"
         />
         <button
           type="submit"
           className="flex size-9 items-center justify-center rounded-input bg-accent-600 text-white"
-          aria-label="جستجو"
+          aria-label="جست‌وجو"
         >
           <svg
             viewBox="0 0 24 24"

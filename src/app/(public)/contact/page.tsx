@@ -4,12 +4,14 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 import { ContentPage } from "@/components/layout/content-page";
 import { site } from "@/config/site";
+import { pageMetadata } from "@/lib/metadata";
 import { toPersianDigits } from "@/lib/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/contact",
   title: "تماس با ما",
-  description: "اطلاعات تماس با تیم پشتیبانی ملکانو.",
-};
+  description: "اطلاعات تماس با تیم پشتیبانی ملکانو؛ تلفن، ایمیل و نشانی دفتر.",
+});
 
 export default function ContactPage() {
   return (

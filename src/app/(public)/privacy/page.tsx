@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import { ContentPage } from "@/components/layout/content-page";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "حریم خصوصی",
   description: "سیاست حریم خصوصی ملکانو.",
-};
+});
 
 export default function PrivacyPage() {
   return (

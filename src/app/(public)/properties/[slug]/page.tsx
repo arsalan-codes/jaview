@@ -18,7 +18,7 @@ import {
 import { labelOf, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/config/catalog";
 import { getBaseUrl } from "@/config/site";
 import { getPropertyDetail, trackPropertyView } from "@/services/property.service";
-import { getLatestProperties, getSimilarProperties } from "@/services/property.service";
+import { getSimilarProperties } from "@/services/property.service";
 import { getPropertyModel } from "@/services/placement.service";
 import { cn } from "@/lib/utils";
 

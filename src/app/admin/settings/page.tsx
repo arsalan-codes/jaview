@@ -25,7 +25,7 @@ export default async function AdminSettingsPage() {
           تنظیمات سیستم
         </h1>
         <p className="mt-1 text-sm text-muted">
-          تنظیمات کلی پلتفرم
+          تنظیمات کلی سامانه
         </p>
       </div>
 

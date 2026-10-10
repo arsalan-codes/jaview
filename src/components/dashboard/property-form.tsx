@@ -1175,9 +1175,9 @@ export function PropertyForm({
             <Input
               value={amenityQuery}
               onChange={(event) => setAmenityQuery(event.target.value)}
-              placeholder="جستجو در امکانات..."
+              placeholder="جست‌وجو در امکانات..."
               className="mb-3"
-              aria-label="جستجو در امکانات"
+              aria-label="جست‌وجو در امکانات"
             />
             <div className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
               {filteredAmenities.map((amenity) => {
@@ -1545,7 +1545,7 @@ export function PropertyForm({
             <span className="text-sm text-foreground">
               ذخیره به‌عنوان پیش‌نویس
               <span className="block text-[11px] text-muted">
-                آگهی تاییدی، تا بررسی تیم ما، منتشر نمی‌شود.
+                آگهی تأییدشده، تا بررسی تیم ما، منتشر نمی‌شود.
               </span>
             </span>
           </label>

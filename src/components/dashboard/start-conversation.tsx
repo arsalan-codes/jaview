@@ -45,7 +45,7 @@ export function StartConversation({
   return (
     <p className="flex items-center gap-2 text-sm text-muted">
       <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-      در حال آماده‌سازی گفتگو...
+      در حال آماده‌سازی گفت‌وگو...
     </p>
   );
 }

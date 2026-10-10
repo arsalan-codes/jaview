@@ -87,7 +87,7 @@ export function ChatRoom({
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <p className="mt-16 text-center text-sm text-muted">
-            اولین پیام را برای شروع گفتگو بفرستید.
+            اولین پیام را برای شروع گفت‌وگو بفرستید.
           </p>
         ) : (
           messages.map((message) => {
