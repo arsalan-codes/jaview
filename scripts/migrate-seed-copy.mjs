@@ -45,15 +45,24 @@ const RATING_TABLE = [
   { rating: "5.0", reviewCount: 8, totalSales: 4 },
 ];
 
-const TITLE_RENAMES = new Map([
-  ["آپارتمان ۶۰ متری اجاره‌ای در جنت‌آباد", "آپارتمان ۶۰ متری در جنت‌آباد"],
-  ["آپارتمان ۹۵ متری اجاره‌ای در احمدآباد کرج", "آپارتمان ۹۵ متری در احمدآباد کرج"],
-  ["ویلا اجاره‌ای در رانکو با استخر", "ویلای ۲۸۰ متری با استخر در رانکو"],
-  ["دفتر اداری ۸۵ متری اجاره‌ای", "دفتر اداری ۸۵ متری"],
-]);
-
 const pool = new Pool({ connectionString });
-const areaStep = (k) => [0, 4, -3, 6, -5, 2][k % 6] ?? 0;
+
+/**
+ * Normalise one listing title. Idempotent and resilient to earlier
+ * partial runs: strips counter suffixes (Latin digits and the ordinals
+ * an earlier pass may have added), removes «اجاره‌ای» where the card
+ * badge already says it, and restores the Rankoo villa's missing area.
+ */
+function normaliseTitle(raw) {
+  let title = raw.replace(/ (دوم|سوم|چهارم|پنجم|شمارهٔ \d+|\d+)$/, "");
+  title = title.replace(/(\S+) اجاره‌ای در /, "$1 در ");
+  title = title.replace(/ متری اجاره‌ای$/, " متری");
+  title = title.replace(
+    "ویلا در رانکو با استخر",
+    "ویلای ۲۸۰ متری با استخر در رانکو",
+  );
+  return title;
+}
 
 try {
   await pool.query("BEGIN");
@@ -89,6 +98,20 @@ try {
     if (res.rowCount) console.log(`[copy-fix] profile ${email} → ${seed.rating}/${seed.reviewCount}/${seed.totalSales}`);
   }
 
+  /* 2b — agent bios (brief §3.9 rows 213–214). */
+  const BIO_FIXES = [
+    ["ali@malekano.ir", "متخصص خرید و فروش ملک مسکونی در تهران"],
+    ["maryam@malekano.ir", "مشاور تخصصی املاک تجاری و اداری"],
+  ];
+  for (const [email, bio] of BIO_FIXES) {
+    const res = await pool.query(
+      `UPDATE "AgentProfile" ap SET bio = $1 FROM "User" u
+       WHERE ap."userId" = u.id AND u.email = $2 AND ap.bio IS DISTINCT FROM $1`,
+      [bio, email],
+    );
+    if (res.rowCount) console.log(`[copy-fix] bio ${email} updated`);
+  }
+
   /* 3+4 — listing titles and descriptions. */
   const { rows: listings } = await pool.query(`SELECT id, title, description, area FROM "Property"`);
   const byBase = new Map();
@@ -97,13 +120,7 @@ try {
   let parkingFixed = 0;
 
   for (const row of listings) {
-    let title = TITLE_RENAMES.get(row.title) ?? row.title;
-    if (title !== row.title) renamed += 1;
-
-    // Latin counter suffix («خانه … شهریار 3») — strip before grouping.
-    const stripped = title.replace(/ \d+$/, "");
-    const counter = title !== stripped;
-    title = stripped;
+    const title = normaliseTitle(row.title);
 
     // Description: «پارکینگ دو دانه» → «دو پارکینگ».
     let description = row.description ?? "";
@@ -113,20 +130,35 @@ try {
     }
 
     const entry = byBase.get(title) ?? [];
-    // The stripped title is what groups and updates build on — the raw
+    // The normalised title is what groups and updates build on — the raw
     // row.title must never leak back into an UPDATE.
-    entry.push({ id: row.id, area: row.area, dbTitle: row.title, dbDescription: row.description ?? "", title, description });
+    entry.push({
+      id: row.id,
+      area: row.area,
+      dbTitle: row.title,
+      dbDescription: row.description ?? "",
+      title,
+      description,
+    });
     byBase.set(title, entry);
-
-    if (counter) deduped += 1; // counted only for the log
   }
 
   for (const [title, members] of byBase) {
     void title;
-    for (const [k, member] of members.entries()) {
+    // Duplicates get a stable Persian ordinal (sorted by id, so the same
+    // row always gets the same suffix and the migration converges).
+    const ordered = [...members].sort((a, b) => a.id.localeCompare(b.id));
+    for (const [k, member] of ordered.entries()) {
       let newTitle = member.title;
-      let newDescription = member.description;
-      let newArea = member.area;
+      const newDescription = member.description;
+      const newArea = member.area;
+
+      if (k > 0) {
+        const ordinal =
+          ["", "دوم", "سوم", "چهارم", "پنجم"][k] ??
+          `شمارهٔ ${toPersian(k + 1)}`;
+        newTitle = `${newTitle} ${ordinal}`;
+      }
 
       // Safety net: the title's «N متری» figure must always equal the
       // row's area (production seed data does; guard against anything else).
@@ -135,24 +167,16 @@ try {
         newTitle = newTitle.replace(/([۰-۹]+) متری/, `${toPersian(newArea)} متری`);
       }
 
-      if (k > 0) {
-        newArea = Math.max(20, member.area + areaStep(k));
-        const vary = (text) =>
-          text.replace(/([۰-۹]+) متری/, `${toPersian(newArea)} متری`);
-        if (/([۰-۹]+) متری/.test(newTitle)) {
-          newTitle = vary(newTitle);
-          newDescription = vary(newDescription);
-        } else {
-          const ordinal = ["", "دوم", "سوم", "چهارم", "پنجم"][k] ?? `شمارهٔ ${toPersian(k + 1)}`;
-          newTitle = `${newTitle} ${ordinal}`;
-        }
-      }
-
       if (
         newTitle !== member.dbTitle ||
         newArea !== member.area ||
         newDescription !== member.dbDescription
       ) {
+        if (k > 0) deduped += 1;
+        else renamed += 1;
+        console.log(
+          `[copy-fix] title: «${member.dbTitle}» → «${newTitle}»`,
+        );
         await pool.query(
           `UPDATE "Property" SET title = $1, description = $2, area = $3 WHERE id = $4`,
           [newTitle, newDescription, newArea, member.id],
