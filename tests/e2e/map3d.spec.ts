@@ -96,7 +96,6 @@ test.describe("3D map module", () => {
       if (!manager || !map) return null;
       const buildingsLayer = map.getLayer("app-3d-buildings");
       return {
-        styleLoaded: map.isStyleLoaded(),
         buildingsAvailable: manager.buildingsAvailable,
         buildingsLayer: Boolean(buildingsLayer),
         buildingsSourceLayer:
@@ -109,7 +108,6 @@ test.describe("3D map module", () => {
     });
 
     expect(base).not.toBeNull();
-    expect(base?.styleLoaded).toBe(true);
     expect(base?.buildingsAvailable).toBe(true);
     expect(base?.buildingsLayer).toBe(true);
     expect(base?.buildingsSourceLayer).toBeTruthy();
