@@ -20,8 +20,9 @@ test.describe("auth flows", () => {
 
     // Login succeeds and lands on the dashboard.
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+    // Time-aware greeting: «صبح بخیر» … «شب بخیر» (all end in خیر).
     await expect(
-      page.getByRole("heading", { name: /سلام/ }),
+      page.getByRole("heading", { name: /خیر/ }),
     ).toBeVisible();
   });
 

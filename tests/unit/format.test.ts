@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   formatArea,
   formatJalaliDate,
+  formatListingPrice,
   formatNumber,
   formatPrice,
   formatRelativeTime,
+  getTehranGreeting,
   toEnglishDigits,
   toPersianDigits,
 } from "@/lib/format";
@@ -83,5 +85,53 @@ describe("formatRelativeTime", () => {
   it("renders relative phrasing", () => {
     const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000);
     expect(formatRelativeTime(fiveMinAgo)).toBe("۵ دقیقه پیش");
+  });
+});
+
+describe("formatListingPrice", () => {
+  it("shows a single price line for sales", () => {
+    expect(
+      formatListingPrice({ transactionType: "SALE", price: 1850000000 }),
+    ).toEqual([{ label: "قیمت", value: "۱٬۸۵۰٬۰۰۰٬۰۰۰ تومان" }]);
+  });
+
+  it("shows deposit + rent for rentals and never a bare zero price", () => {
+    expect(
+      formatListingPrice({
+        transactionType: "RENT",
+        price: 0,
+        deposit: 50000000,
+        rent: 3500000,
+      }),
+    ).toEqual([
+      { label: "ودیعه", value: "۵۰٬۰۰۰٬۰۰۰ تومان" },
+      { label: "اجارهٔ ماهانه", value: "۳٬۵۰۰٬۰۰۰ تومان" },
+    ]);
+  });
+
+  it("labels the deposit as رهن for mortgage deals", () => {
+    expect(
+      formatListingPrice({
+        transactionType: "MORTGAGE",
+        price: 0,
+        deposit: 2000000000,
+      }),
+    ).toEqual([{ label: "رهن", value: "۲٬۰۰۰٬۰۰۰٬۰۰۰ تومان" }]);
+  });
+
+  it("falls back to a dash when nothing is set", () => {
+    expect(
+      formatListingPrice({ transactionType: "RENT", price: 0 }),
+    ).toEqual([{ label: "قیمت", value: "—" }]);
+  });
+});
+
+describe("getTehranGreeting", () => {
+  it("greets by the Tehran hour", () => {
+    // 09:30 UTC+3:30 -> 06:00 Tehran -> morning
+    const morning = new Date("2026-10-12T06:00:00+03:30");
+    expect(getTehranGreeting(morning)).toBe("صبح بخیر");
+    const night = new Date("2026-10-12T21:30:00+03:30");
+    expect(getTehranGreeting(night)).toBe("شب بخیر");
   });
 });

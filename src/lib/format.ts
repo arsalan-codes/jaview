@@ -157,3 +157,49 @@ export function formatRelativeTime(
 
   return formatJalaliDate(d);
 }
+
+/** Time-aware greeting in the Tehran timezone: «صبح بخیر» … «شب بخیر». */
+export function getTehranGreeting(date: Date = new Date()): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Asia/Tehran",
+    }).format(date),
+  );
+  if (hour < 5) return "نیمه‌شب بخیر";
+  if (hour < 12) return "صبح بخیر";
+  if (hour < 17) return "ظهر بخیر";
+  if (hour < 20) return "عصر بخیر";
+  return "شب بخیر";
+}
+
+export type ListingPriceLine = { label: string; value: string };
+
+/**
+ * One or two price lines for a listing row: the sale price, or
+ * deposit + monthly rent for rentals (a bare «۰ تومان» price line
+ * is never shown — it reads as a bug on rental cards).
+ */
+export function formatListingPrice(input: {
+  transactionType: string;
+  price: string | number | null | undefined;
+  rent?: string | number | null;
+  deposit?: string | number | null;
+}): ListingPriceLine[] {
+  const { transactionType, price, rent, deposit } = input;
+  if (transactionType === "SALE") {
+    return [{ label: "قیمت", value: formatPrice(price) }];
+  }
+  const lines: ListingPriceLine[] = [];
+  if (deposit !== null && deposit !== undefined && Number(deposit) > 0) {
+    lines.push({
+      label: transactionType === "MORTGAGE" ? "رهن" : "ودیعه",
+      value: formatPrice(deposit),
+    });
+  }
+  if (rent !== null && rent !== undefined && Number(rent) > 0) {
+    lines.push({ label: "اجارهٔ ماهانه", value: formatPrice(rent) });
+  }
+  return lines.length > 0 ? lines : [{ label: "قیمت", value: "—" }];
+}

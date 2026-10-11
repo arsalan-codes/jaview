@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { PropertyCard } from "@/components/property/property-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listFavorites } from "@/services/favorite.service";
+import { toPersianDigits } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "علاقه‌مندی‌ها",
@@ -25,7 +26,9 @@ export default async function FavoritesPage() {
           علاقه‌مندی‌ها
         </h1>
         <p className="mt-1 text-sm text-muted">
-          آگهی‌هایی که ذخیره کرده‌اید
+          {favorites.length > 0
+            ? `${toPersianDigits(favorites.length)} آگهی ذخیره‌شده`
+            : "آگهی‌هایی که ذخیره کرده‌اید"}
         </p>
       </div>
 
