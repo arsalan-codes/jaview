@@ -53,11 +53,17 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
           <Menu className="size-5" aria-hidden="true" />
         </Button>
         <span className="text-sm font-extrabold text-primary">
-          {site.name}
+          <Link
+            href="/"
+            aria-label="بازگشت به صفحهٔ اصلی"
+            className="p-2 transition-opacity hover:opacity-80"
+          >
+            {site.name}
+          </Link>
         </span>
         <div className="ms-auto flex items-center gap-1">
           <ThemeToggle
-            className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
+            className="flex size-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
             aria-label="تغییر ظاهر"
           />
           <Avatar
@@ -113,7 +119,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                     active
                       ? "bg-secondary-container text-secondary"
                       : "text-foreground hover:bg-primary-container",
@@ -128,7 +134,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="mt-2 flex items-center gap-2.5 rounded-xl border border-border-soft px-3 py-2.5 text-sm font-medium text-primary"
+                className="mt-2 flex items-center gap-2.5 rounded-xl border border-border-soft px-3 py-3 text-sm font-medium text-primary"
               >
                 <LayoutDashboard className="size-4.5" aria-hidden="true" />
                 پنل مدیریت
@@ -137,10 +143,18 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
           </nav>
 
           <div className="border-t border-border-soft p-3">
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
+              className="mb-1 flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary-container"
+            >
+              <Home className="size-4.5" aria-hidden="true" />
+              بازگشت به سایت
+            </Link>
             <div className="mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-sm text-muted">
               <span>ظاهر سامانه</span>
               <ThemeToggle
-                className="flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-primary-container hover:text-foreground"
+                className="flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-primary-container hover:text-foreground"
                 aria-label="تغییر ظاهر"
               />
             </div>
@@ -150,7 +164,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
                 setOpen(false);
                 void logout();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-container"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-danger transition-colors hover:bg-danger-container"
             >
               <LogOut className="size-4.5" aria-hidden="true" />
               خروج از حساب

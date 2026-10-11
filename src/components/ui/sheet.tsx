@@ -52,10 +52,10 @@ function Sheet({
           )}
           {children}
           <SheetPrimitive.Close
-            className="absolute left-4 top-4 rounded-lg p-1 text-muted hover:bg-primary-container"
+            className="absolute left-4 top-4 rounded-lg p-2.5 text-muted transition-colors hover:bg-primary-container hover:text-foreground"
             aria-label="بستن"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           </SheetPrimitive.Close>
         </SheetPrimitive.Content>
       </SheetPrimitive.Portal>

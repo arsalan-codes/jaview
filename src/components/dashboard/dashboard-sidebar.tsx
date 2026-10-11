@@ -97,7 +97,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                   active
                     ? "bg-secondary-container text-secondary"
                     : "text-foreground/80 hover:bg-primary-container hover:text-foreground",
@@ -128,7 +128,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
               </p>
               <Link
                 href="/admin"
-                className="flex items-center gap-2.5 rounded-xl border border-border-soft px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary-container"
+                className="flex items-center gap-2.5 rounded-xl border border-border-soft px-3 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary-container"
               >
                 <LayoutDashboard
                   className="size-4.5 shrink-0"
@@ -142,10 +142,17 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
 
         {/* Appearance + account actions */}
         <div className="border-t border-border-soft p-3">
+          <Link
+            href="/"
+            className="mb-1 flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary-container"
+          >
+            <Home className="size-4.5 shrink-0" aria-hidden="true" />
+            بازگشت به سایت
+          </Link>
           <div className="mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-sm text-muted">
             <span>ظاهر سامانه</span>
             <ThemeToggle
-              className="flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-primary-container hover:text-foreground"
+              className="flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-primary-container hover:text-foreground"
               aria-label="تغییر ظاهر"
             />
           </div>
@@ -154,7 +161,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
             trigger={
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-primary-container hover:text-foreground"
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-muted transition-colors hover:bg-primary-container hover:text-foreground"
               >
                 <User className="size-4.5 shrink-0" aria-hidden="true" />
                 حساب کاربری
@@ -176,7 +183,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
           <button
             type="button"
             onClick={() => void logout()}
-            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-container"
+            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-danger transition-colors hover:bg-danger-container"
           >
             <LogOut className="size-4.5 shrink-0" aria-hidden="true" />
             خروج از حساب
