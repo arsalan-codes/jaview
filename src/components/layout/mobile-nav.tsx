@@ -6,9 +6,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { Avatar } from "@/components/ui/avatar";
-import { mainNav, site } from "@/config/site";
-import { dashboardNav } from "@/config/site";
+import { mainNav, site, dashboardNav } from "@/config/site";
 import { logout } from "@/lib/auth-client";
 import type { AuthUser } from "@/lib/rbac";
 
@@ -45,7 +43,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
             key={item.href}
             href={item.href}
             onClick={() => setOpen(false)}
-            className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
+            className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
           >
             {item.label}
           </Link>
@@ -55,22 +53,15 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
 
         {user ? (
           <>
-            <div className="mb-2 flex items-center gap-3 px-1">
-              <Avatar
-                src={user.avatarUrl}
-                fallback={user.name.slice(0, 1)}
-              />
-              <div className="leading-tight">
-                <p className="text-sm font-bold">{user.name}</p>
-                <p className="text-xs text-muted">{user.email}</p>
-              </div>
-            </div>
+            <p className="mb-1 px-3 text-[10px] font-bold tracking-wide text-muted">
+              داشبورد
+            </p>
             {dashboardNav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
+                className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
               >
                 {item.label}
               </Link>
@@ -79,7 +70,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
+                className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
               >
                 پنل مدیریت
               </Link>
@@ -90,7 +81,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
                 setOpen(false);
                 void logout();
               }}
-              className="rounded-lg px-3 py-2.5 text-right text-sm font-medium text-danger hover:bg-danger-container"
+              className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-danger hover:bg-danger-container"
             >
               خروج
             </button>
@@ -100,14 +91,14 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
+              className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
             >
               ورود
             </Link>
             <Link
               href="/register"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-primary-container"
+              className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
             >
               ثبت‌نام
             </Link>
