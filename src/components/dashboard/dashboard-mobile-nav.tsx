@@ -31,7 +31,7 @@ const ICONS = {
 export function DashboardMobileNav() {
   const pathname = usePathname();
 
-  const items = dashboardNav.slice(0, 5);
+  const items = dashboardNav;
 
   return (
     <nav

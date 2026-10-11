@@ -41,6 +41,14 @@ export const dashboardNav = [
   { href: "/dashboard/properties/new", label: "افزودن آگهی", icon: "plus" },
   { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: "heart" },
   { href: "/dashboard/messages", label: "پیام‌ها", icon: "mail" },
+] as const;
+
+/**
+ * Account-level destinations. Rendered only in the hamburger
+ * drawer (mobile) and the sidebar account section (desktop) —
+ * never duplicated in the primary/bottom navigation.
+ */
+export const dashboardAccountNav = [
   { href: "/dashboard/profile", label: "پروفایل", icon: "user" },
   { href: "/dashboard/settings", label: "تنظیمات", icon: "settings" },
 ] as const;
