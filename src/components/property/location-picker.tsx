@@ -31,6 +31,12 @@ type Props = {
   longitude: number | null;
   onChange: (latitude: number, longitude: number) => void;
   className?: string;
+  /**
+   * Where the map should sit for the selected city (from the form's
+   * province/city selects). When it changes the map flies there, so the
+   * «موقعیت» step always opens on the city the user actually chose.
+   */
+  center?: { lng: number; lat: number };
 };
 
 function pinElement(): HTMLDivElement {
@@ -54,6 +60,7 @@ export function LocationPicker({
   longitude,
   onChange,
   className,
+  center,
 }: Props) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<MapLibreMap | null>(null);
@@ -80,7 +87,9 @@ export function LocationPicker({
     const provider = getMapProvider();
     const start = hasPoint
       ? ([longitude as number, latitude as number] as [number, number])
-      : ([DEFAULT_MAP_CENTER.lng, DEFAULT_MAP_CENTER.lat] as [number, number]);
+      : center
+        ? ([center.lng, center.lat] as [number, number])
+        : ([DEFAULT_MAP_CENTER.lng, DEFAULT_MAP_CENTER.lat] as [number, number]);
 
     const map = new MapLibreMap({
       container: containerRef.current,
@@ -119,6 +128,17 @@ export function LocationPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supported]);
 
+  // When the selected city changes, take the map to that city so the
+  // «موقعیت» step always opens where the listing will be.
+  const centerKey = center ? `${center.lng},${center.lat}` : "";
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !centerKey) return;
+    const [lng, lat] = centerKey.split(",").map(Number);
+    map.flyTo({ center: [lng, lat], zoom: DEFAULT_CITY_ZOOM });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, centerKey]);
+
   // Keep the marker in step with the form (map click, drag, manual input).
   React.useEffect(() => {
     const map = mapRef.current;
@@ -153,14 +173,15 @@ export function LocationPicker({
     }
   }, [ready, hasPoint, latitude, longitude]);
 
-  // Fly back to the listing's own point (or the default centre).
+  // Fly back to the listing's own point (or the selected city's centre).
   const flyToPoint = React.useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
+    const fallback = center ?? DEFAULT_MAP_CENTER;
     map.flyTo({
       center: hasPoint
         ? [longitude as number, latitude as number]
-        : [DEFAULT_MAP_CENTER.lng, DEFAULT_MAP_CENTER.lat],
+        : [fallback.lng, fallback.lat],
       zoom: DEFAULT_CITY_ZOOM,
     });
   }, [hasPoint, latitude, longitude]);

@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPicker } from "@/components/property/location-picker";
+import { CITY_COORDINATES } from "../../../prisma/seed-data";
 import {
   ModelUpload,
   type ModelAsset,
@@ -294,6 +295,14 @@ export function PropertyForm({
   const province = regions.find((p) => p.id === watchedProvince);
   const city = province?.cities.find((c) => c.id === watchedCity);
   const district = city?.districts.find((d) => d.id === watchedDistrict);
+
+  // The location map opens on the selected city: slug → approximate
+  // county centre (WGS84) from the regions data.
+  const cityCenter = React.useMemo(() => {
+    if (!city) return undefined;
+    const coords = CITY_COORDINATES[city.slug];
+    return coords ? { lng: coords[1], lat: coords[0] } : undefined;
+  }, [city]);
 
   // Keep the RHF `images` field in sync with the local gallery state
   // so zodResolver's createPropertySchema validation sees uploads
@@ -813,6 +822,12 @@ export function PropertyForm({
                       field.onChange(value);
                       form.setValue("districtId", undefined);
                       form.setValue("neighborhoodId", undefined);
+                      // The old pin belongs to the previous city — drop it
+                      // so the map re-centres on the newly chosen city and
+                      // the user picks a fresh location.
+                      form.setValue("latitude", null);
+                      form.setValue("longitude", null);
+                      form.setValue("locationConfirmed", false);
                     }}
                     disabled={!province}
                     options={(province?.cities ?? []).map((item) => ({
@@ -898,6 +913,7 @@ export function PropertyForm({
             <LocationPicker
               latitude={watchedLatitude ?? null}
               longitude={watchedLongitude ?? null}
+              center={cityCenter}
               onChange={(latitude, longitude) => {
                 form.setValue("latitude", latitude, {
                   shouldDirty: true,

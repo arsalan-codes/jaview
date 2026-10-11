@@ -52,6 +52,10 @@ test.describe("public pages", () => {
       "/privacy",
       "/terms",
       "/credits",
+      "/services/architecture",
+      "/services/utm-surveying",
+      "/services/aerial-photography",
+      "/services/3d-design",
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
