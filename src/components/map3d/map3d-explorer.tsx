@@ -483,7 +483,7 @@ export function Map3DExplorer({
       />
 
       {/* Top bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1100] flex flex-wrap items-center gap-2 p-3 lg:p-4">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-2 p-3 lg:p-4">
         <div className="glass-dark pointer-events-auto flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
           <Compass className="size-4 text-sky-300" aria-hidden="true" />
           {title ?? "نقشه سه‌بعدی"}
@@ -536,7 +536,7 @@ export function Map3DExplorer({
       </div>
 
       {/* Controls */}
-      <div className="absolute inset-x-0 bottom-24 z-[1100] flex justify-center px-3 lg:inset-x-auto lg:bottom-auto lg:left-3 lg:top-24 lg:justify-start lg:px-0">
+      <div className="absolute inset-x-0 bottom-24 z-10 flex justify-center px-3 lg:inset-x-auto lg:bottom-auto lg:left-3 lg:top-24 lg:justify-start lg:px-0">
         <Map3DControls
           is3D={is3D}
           buildingsVisible={buildingsVisible}
@@ -559,7 +559,7 @@ export function Map3DExplorer({
 
       {/* Quick places (custom buildings) */}
       {quickPlaces.length > 0 ? (
-        <div dir="ltr" className="absolute inset-x-0 bottom-8 z-[1100] flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-4 lg:justify-center">
+        <div dir="ltr" className="absolute inset-x-0 bottom-8 z-10 flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-4 lg:justify-center">
           <span className="glass-dark flex h-8 shrink-0 items-center rounded-full px-3 text-[10px] font-bold text-white/70">
             مکان‌های نمونه
           </span>
@@ -588,7 +588,7 @@ export function Map3DExplorer({
 
       {/* Pinned properties tray ("املاک نشان‌شده") */}
       {pins.length > 0 ? (
-        <div dir="ltr" className="absolute inset-x-0 bottom-16 z-[1100] flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-14 lg:justify-center">
+        <div dir="ltr" className="absolute inset-x-0 bottom-16 z-10 flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-14 lg:justify-center">
           <span className="glass-dark flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[10px] font-bold text-amber-200">
             <BookmarkCheck className="size-3.5" aria-hidden="true" />
             املاک نشان‌شده ({toPersianDigits(pins.length)})
@@ -635,7 +635,7 @@ export function Map3DExplorer({
 
       {/* Loading overlay */}
       {!ready && !error ? (
-        <div className="absolute inset-0 z-[1150] flex items-center justify-center bg-[#0b1626]/70 backdrop-blur-sm">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0b1626]/70 backdrop-blur-sm">
           <div className="text-center">
             <Loader2
               className="mx-auto size-8 animate-spin text-sky-300"
@@ -656,7 +656,7 @@ export function Map3DExplorer({
 
       {/* Error banner (non-fatal when already ready) */}
       {error ? (
-        <div className="pointer-events-none absolute inset-x-0 top-20 z-[1150] flex justify-center px-4">
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4">
           <div
             className="glass-dark pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl border-amber-400/30 p-3"
             role="alert"

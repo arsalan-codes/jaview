@@ -144,7 +144,7 @@ export function PropertyMapBrowser({
   return (
     <div className={cn("relative overflow-hidden rounded-card border border-border-soft shadow-card", className)}>
       <div ref={containerRef} className="h-[420px] w-full" />
-      <div className="absolute left-3 top-3 z-[1000] flex gap-1 rounded-lg bg-surface/90 p-1 shadow-card backdrop-blur">
+      <div className="absolute left-3 top-3 z-10 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-card backdrop-blur">
         <button
           type="button"
           onClick={() => setMode("sat")}
@@ -167,7 +167,7 @@ export function PropertyMapBrowser({
         </button>
       </div>
       {validMarkers.length === 0 ? (
-        <div className="absolute inset-x-3 bottom-3 z-[1000] rounded-lg bg-surface/90 px-3 py-2 text-center text-xs text-muted backdrop-blur">
+        <div className="absolute inset-x-3 bottom-3 z-10 rounded-lg bg-surface/90 px-3 py-2 text-center text-xs text-muted backdrop-blur">
           با این فیلترها آگهیِ دارای موقعیت روی نقشه یافت نشد.
         </div>
       ) : null}
