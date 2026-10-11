@@ -6,13 +6,16 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { mainNav, site, dashboardNav } from "@/config/site";
-import { logout } from "@/lib/auth-client";
+import { mainNav, site } from "@/config/site";
 import type { AuthUser } from "@/lib/rbac";
 
 /**
  * Mobile navigation — hamburger + slide-over drawer
  * (spec §5, §25, §59).
+ *
+ * Site navigation only: the signed-in user's dashboard
+ * destinations live behind the account (avatar) button in
+ * the header, not in this drawer.
  */
 export function MobileNav({ user }: { user: AuthUser | null }) {
   const [open, setOpen] = React.useState(false);
@@ -49,45 +52,11 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           </Link>
         ))}
 
-        <div className="my-3 border-t border-border-soft" />
-
-        {user ? (
+        {/* Guests get the auth actions here — signed-in
+            users reach their account via the avatar button. */}
+        {!user ? (
           <>
-            <p className="mb-1 px-3 text-[10px] font-bold tracking-wide text-muted">
-              داشبورد
-            </p>
-            {dashboardNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {user.role === "ADMIN" ? (
-              <Link
-                href="/admin"
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-foreground hover:bg-primary-container"
-              >
-                پنل مدیریت
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                void logout();
-              }}
-              className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-danger hover:bg-danger-container"
-            >
-              خروج
-            </button>
-          </>
-        ) : (
-          <>
+            <div className="my-3 border-t border-border-soft" />
             <Link
               href="/login"
               onClick={() => setOpen(false)}
@@ -110,7 +79,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
               ثبت آگهی
             </Link>
           </>
-        )}
+        ) : null}
       </nav>
     </Sheet>
   );
