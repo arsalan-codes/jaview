@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { toServingUrl } from "@/lib/file-url";
 
 /**
  * DTO mapping — the only place that turns Prisma rows into
@@ -49,7 +50,12 @@ export type PropertyCardDto = {
 
 const imageUrl = (
   images: Array<{ url: string }> | undefined,
-): string | null => images?.[0]?.url ?? null;
+): string | null => {
+  const url = images?.[0]?.url;
+  // Legacy rows may hold raw (private) bucket URLs — rewrite them to the
+  // same-origin proxy so they render for visitors.
+  return url ? toServingUrl(url) || null : null;
+};
 
 export function toPropertyCard(
   row: {
@@ -205,7 +211,10 @@ export function toPropertyDetail(
     hasBalcony: row.hasBalcony,
     hasPool: row.hasPool,
     isFurnished: row.isFurnished,
-    images: row.images.map((image) => ({ url: image.url, alt: image.alt })),
+    images: row.images.map((image) => ({
+      url: toServingUrl(image.url),
+      alt: image.alt,
+    })),
     amenities: row.amenities.map(({ amenity }) => ({
       name: amenity.name,
       slug: amenity.slug,

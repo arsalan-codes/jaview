@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 import { logger } from "@/lib/logger";
 
@@ -21,7 +21,13 @@ export interface StoredFile {
   url: string;
   size: number;
   width: number | null;
-  height: number | null;
+  height: null | number;
+}
+
+export interface StoredObject {
+  stream: ReadableStream<Uint8Array>;
+  contentType: string;
+  contentLength: number | null;
 }
 
 export interface StorageAdapter {
@@ -32,6 +38,8 @@ export interface StorageAdapter {
   delete(key: string): Promise<void>;
   /** Public URL for a key previously returned by `store`. */
   publicUrl(key: string): string;
+  /** Read an object back for serving. Returns null when it is missing. */
+  read(key: string): Promise<StoredObject | null>;
 }
 
 function fileExtension(contentType: string, originalName: string): string {
@@ -115,6 +123,37 @@ export class LocalStorageAdapter implements StorageAdapter {
     // origin without needing to know what that origin is.
     return `/uploads/${key}`;
   }
+
+  async read(key: string): Promise<StoredObject | null> {
+    // Traversal guard: the resolved path must stay inside the upload dir.
+    const absolute = resolve(join(this.uploadDir, key));
+    if (!absolute.startsWith(resolve(this.uploadDir))) return null;
+    try {
+      const { readFile } = await import("node:fs/promises");
+      const data = await readFile(absolute);
+      return {
+        stream: new Blob([new Uint8Array(data)]).stream(),
+        contentType: localContentType(key),
+        contentLength: data.length,
+      };
+    } catch {
+      return null;
+    }
+  }
+}
+
+/** Content-Type for a locally stored key, by extension. */
+function localContentType(key: string): string {
+  const ext = key.split(".").pop()?.toLowerCase();
+  const byExt: Record<string, string> = {
+    webp: "image/webp",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    glb: "model/gltf-binary",
+    gltf: "model/gltf+json",
+  };
+  return (ext && byExt[ext]) || "application/octet-stream";
 }
 
 // ---------------------------------------------------------------------------
@@ -169,8 +208,36 @@ export class S3StorageAdapter implements StorageAdapter {
   }
 
   publicUrl(key: string): string {
-    if (this.baseUrl) return `${this.baseUrl.replace(/\/$/, "")}/${key}`;
-    return `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}`;
+    // The bucket is PRIVATE (B2 rejects public buckets without billing
+    // history), so direct bucket URLs 401 for visitors. Every object is
+    // served through the same-origin proxy route, which authorizes the
+    // read server-side and streams the bytes with immutable caching.
+    // Relative paths keep next/image and the renderer's model-URL
+    // policy happy (both accept same-origin paths, like the local
+    // driver's /uploads/...).
+    return `/api/files/${key}`;
+  }
+
+  async read(key: string): Promise<StoredObject | null> {
+    try {
+      const out = await this.client.send(
+        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      if (!out.Body) return null;
+      return {
+        stream: out.Body.transformToWebStream(),
+        contentType: out.ContentType ?? "application/octet-stream",
+        contentLength: out.ContentLength ?? null,
+      };
+    } catch (error) {
+      const status = (error as { $metadata?: { httpStatusCode?: number } })
+        ?.$metadata?.httpStatusCode;
+      const name = (error as { name?: string })?.name;
+      if (status === 404 || name === "NoSuchKey" || name === "NotFound") {
+        return null;
+      }
+      throw error;
+    }
   }
 }
 
