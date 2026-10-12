@@ -114,6 +114,7 @@ npx tsx prisma/seed.ts
 | `STORAGE_PUBLIC_URL` | `https://<دامنه-عمومی-باکت>` | به next/image اضافه می‌شود |
 | `NEXT_PUBLIC_ALLOWED_MODEL_HOSTS` | همان دامنه-عمومی-باکت | سیاست URL مدل سه‌بعدی |
 | `MODEL_MAX_MB` | `30` | سقف حجم مدل |
+| `ADMIN_EMAILS` | `owner@example.com,…` | ایمیل‌هایی که هنگام ثبت‌نام/ورود خودکار «مدیر سیستم» می‌شوند |
 
 > `NEXT_PUBLIC_*` هنگام بیلد داخل باندل کلاینت inline می‌شود —
 > تغییرشان نیازمند **Redeploy** است.
