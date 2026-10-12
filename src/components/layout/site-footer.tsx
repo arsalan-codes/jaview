@@ -17,7 +17,7 @@ const quickLinks = [
   { href: "/agents", label: "مشاوران" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس با ما" },
-  { href: "/favorites", label: "علاقه‌مندی‌ها" },
+  { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها" },
   { href: "/dashboard/properties/new", label: "ثبت آگهی" },
 ];
 

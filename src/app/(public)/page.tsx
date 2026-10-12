@@ -100,7 +100,9 @@ function HeroHeadline() {
   return (
     <>
       <span className="block">{head}</span>{" "}
-      <span className="mt-1 block text-accent-300">{accent}</span>
+      <span className="mt-1 block text-accent-600 dark:text-accent-300">
+        {accent}
+      </span>
     </>
   );
 }
@@ -114,38 +116,57 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Hero — full-bleed photo the fixed header floats over */}
-      <section className="relative -mt-16 flex min-h-[640px] items-center justify-center overflow-hidden bg-primary-900">
-        <Image
-          src="/uploads/photos/hero.webp"
-          alt="نمای ساختمان مسکونی مدرن"
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
+      {/* Hero — light, airy portal opener. The photograph becomes a feature
+          card so the copy sits on the page surface with first-class
+          contrast, and the page reads fresh instead of dark. */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-primary-container/60 via-background to-background">
+        {/* soft decorative washes */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-accent-200/40 blur-3xl"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary-950/75 via-primary-900/60 to-primary-950/85" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-24 end-0 h-80 w-80 rounded-full bg-primary-100/70 blur-3xl"
+        />
 
-        <div className="on-dark relative z-10 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6">
-          <span className="eyebrow">خرید، فروش و اجارهٔ ملک در سراسر ایران</span>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+            <div className="text-center lg:text-start">
+              <span className="eyebrow">
+                خرید، فروش و اجارهٔ ملک در سراسر ایران
+              </span>
 
-          <h1 className="mt-5 font-display text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
-            <HeroHeadline />
-          </h1>
+              <h1 className="mt-5 font-display text-3xl font-black leading-tight text-primary-800 dark:text-primary-50 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.25]">
+                <HeroHeadline />
+              </h1>
 
-          <p className="mt-4 text-base leading-7 text-white/85 sm:text-lg">
-            {site.heroSubtitle}
-          </p>
+              <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-muted sm:text-lg lg:mx-0">
+                {site.heroSubtitle}
+              </p>
+
+              <TrustChips tone="on-light" className="mt-6" />
+            </div>
+
+            <div className="relative h-56 overflow-hidden rounded-card shadow-pop ring-1 ring-border-soft sm:h-72 lg:h-[26rem]">
+              <Image
+                src="/uploads/photos/hero.webp"
+                alt="نمای ساختمان مسکونی مدرن"
+                fill
+                priority
+                className="object-cover"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+              />
+            </div>
+          </div>
 
           <div className="mt-8">
             <Suspense
-              fallback={<div className="h-44 rounded-card bg-white/10" />}
+              fallback={<div className="h-44 rounded-card bg-primary-container/50" />}
             >
               <HeroSearch />
             </Suspense>
           </div>
-
-          <TrustChips tone="on-dark" className="mt-7" />
         </div>
       </section>
 
@@ -167,8 +188,12 @@ export default async function HomePage() {
                   className="object-cover transition-transform duration-[var(--motion-duration-fast)] group-hover:scale-105"
                   loading="lazy"
                 />
-                <span className="absolute inset-0 grid place-items-center bg-primary-950/35 text-white">
-                  <category.icon className="size-5" aria-hidden="true" />
+                {/* Fresh look: the photo stays visible, the icon sits on a
+                    small white badge instead of a dark full-bleed overlay. */}
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="grid size-9 place-items-center rounded-full bg-white/90 text-primary-700 shadow-sm backdrop-blur-sm transition-transform duration-[var(--motion-duration-fast)] group-hover:scale-110">
+                    <category.icon className="size-4.5" aria-hidden="true" />
+                  </span>
                 </span>
               </span>
               <span className="pb-1 text-center text-sm font-medium text-foreground">
@@ -261,7 +286,7 @@ export default async function HomePage() {
                     loading="lazy"
                   />
                 ) : null}
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-950/85 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary-950/75 via-primary-950/25 to-transparent" />
                 <div className="relative z-10 flex w-full items-center justify-between p-3">
                   <div>
                     <p className="font-bold text-white">{city.name}</p>

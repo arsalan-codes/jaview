@@ -100,7 +100,7 @@
 
   /* Content */
   --foreground: #0f2a47;
-  --muted: #64748b;
+  --muted: #475569;
   --outline: #64748b;
   --outline-variant: #e8edf3;
   --border-soft: #e8edf3;
@@ -150,7 +150,9 @@
   --motion-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Marketing surface — deep navy band used by hero / final CTA / footer */
-  --band: #061220;
+  /* Marketing band — the brand navy itself (matches the fixed header),
+      so header / hero closer / footer read as one continuous identity. */
+  --band: #12314f;
   /* Eyebrow accent — blue tint that reads on both light and dark bands */
   --eyebrow-fg: #2563eb;
   --eyebrow-bg: rgb(37 99 235 / 0.1);

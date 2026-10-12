@@ -34,6 +34,29 @@ function FavoriteButton({
   const [favorite, setFavorite] = React.useState(Boolean(initialFavorite));
   const [pending, setPending] = React.useState(false);
 
+  // Parents that know the state pass `isFavorite`; when they don't
+  // (home sections, similar listings, dashboard favorites grid) the
+  // button syncs once on mount so an already-saved listing never
+  // shows a hollow heart or fails silently with a 409.
+  const unknownState = initialFavorite === undefined;
+  React.useEffect(() => {
+    if (!unknownState) return;
+    let cancelled = false;
+    void fetch(`/api/favorites/check?id=${propertyId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!cancelled && payload && typeof payload.isFavorite === "boolean") {
+          setFavorite(payload.isFavorite);
+        }
+      })
+      .catch(() => {
+        /* guest or network error — keep the visual default */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [unknownState, propertyId]);
+
   async function toggle() {
     if (pending) return;
     setPending(true);
@@ -49,7 +72,15 @@ function FavoriteButton({
           body: method === "POST" ? JSON.stringify({ propertyId }) : undefined,
         },
       );
-      if (res.ok) setFavorite(!favorite);
+      if (res.ok) {
+        setFavorite(!favorite);
+      } else if (res.status === 409) {
+        // Server says it is already saved — adopt that state.
+        setFavorite(true);
+      } else if (res.status === 404) {
+        // Server says it is not saved — adopt that state.
+        setFavorite(false);
+      }
     } catch {
       // Network error — state stays unchanged.
     } finally {

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 import { mainNav, site } from "@/config/site";
 import { HeaderActions } from "@/components/layout/header-actions";
@@ -14,36 +13,16 @@ import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/rbac";
 
 /**
- * Site header — navy bar with logo, main navigation and auth actions (spec §5).
- *
- * On the homepage the bar starts transparent, floating over the hero photo,
- * and turns into the solid navy bar once the page is scrolled (reference
- * pattern). Every other route renders solid immediately.
+ * Site header — solid navy bar with logo, main navigation and auth
+ * actions (spec §5). Always solid: the homepage hero is a light
+ * surface now, so the floating-transparent variant is gone and the
+ * white-on-navy nav stays legible everywhere.
  */
 export function SiteHeader({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
-  const canOverlay = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    if (!canOverlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [canOverlay]);
-
-  const overlay = canOverlay && !scrolled;
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 w-full border-b text-white transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300",
-        overlay
-          ? "border-white/15 bg-transparent shadow-none backdrop-blur-0"
-          : "border-transparent bg-primary-700/95 shadow-header backdrop-blur-md",
-      )}
-    >
+    <header className="fixed inset-x-0 top-0 z-40 w-full border-b border-transparent bg-primary-700/95 text-white shadow-header backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo — the full lockup (navy wordmark + teal emblem)
             sits on a white chip so it reads on the navy bar */}

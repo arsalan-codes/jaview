@@ -18,12 +18,12 @@ export function FinalCta() {
         alt=""
         fill
         sizes="100vw"
-        className="object-cover opacity-45"
+        className="object-cover opacity-55"
         loading="lazy"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-primary-950/85 via-primary-900/75 to-primary-950/90"
+        className="absolute inset-0 bg-gradient-to-b from-primary-950/70 via-primary-900/55 to-primary-950/85"
       />
 
       {/* accent glow */}
