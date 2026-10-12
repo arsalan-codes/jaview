@@ -90,14 +90,26 @@ async function viaB2Native(origins: string[]): Promise<void> {
     throw new Error(`b2_authorize_account failed: ${auth.status} ${(await auth.text()).slice(0, 200)}`);
   }
   const session = (await auth.json()) as {
-    apiUrl: string;
+    apiInfo?: {
+      clusterApiUrl?: string;
+      storageApiUrls?: Array<{ storageApiUrl: string; region: string }>;
+    };
+    apiUrl?: string;
     authorizationToken: string;
     accountId: string;
   };
   console.log("[cors] authorize ok, response keys:", Object.keys(session).join(","));
+  // v3 moved the API base into apiInfo; v2 had a flat apiUrl.
+  const apiUrl =
+    session.apiInfo?.storageApiUrls?.[0]?.storageApiUrl ??
+    session.apiInfo?.clusterApiUrl ??
+    session.apiUrl;
+  if (!apiUrl) {
+    throw new Error(`no storage api url in authorize response: ${JSON.stringify(session.apiInfo).slice(0, 200)}`);
+  }
 
   // Find the bucket id for the bucket name.
-  const listRes = await fetch(`${session.apiUrl}/b2api/v3/b2_list_buckets`, {
+  const listRes = await fetch(`${apiUrl}/b2api/v3/b2_list_buckets`, {
     method: "POST",
     headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
     body: JSON.stringify({ accountId: session.accountId }),
@@ -112,7 +124,7 @@ async function viaB2Native(origins: string[]): Promise<void> {
     throw new Error(`bucket "${STORAGE_BUCKET}" not found among ${(list.buckets ?? []).length} buckets`);
   }
 
-  const update = await fetch(`${session.apiUrl}/b2api/v3/b2_update_bucket`, {
+  const update = await fetch(`${apiUrl}/b2api/v3/b2_update_bucket`, {
     method: "POST",
     headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
     body: JSON.stringify({
