@@ -58,7 +58,26 @@ npx tsx prisma/seed.ts
 4. مقدارها:
    - `STORAGE_ENDPOINT=https://s3.<region>.backblazeb2.com` (region از
      `b2_authorize_account`، مانند `eu-central-003`)
-   - `STORAGE_PUBLIC_URL=https://<bucket>.s3.<region>.backblazeb2.com`
+   - `STORAGE_PUBLIC_URL` لازم نیست — خالی بگذارید.
+
+### سروکردن فایل‌ها — باکت خصوصی + پروکسی داخلی
+
+باکت **Private** بماند (حساب بدون کارت اجازهٔ Public ندارد و نیازی هم
+نیست): همهٔ فایل‌ها از مسیر هم‌مبدأ `/api/files/<key>` سرو می‌شوند.
+
+- مسیر پروکسی، خواندن را با اعتبارنامهٔ سرور مجاز می‌کند و بایت‌ها را
+  استریم می‌کند — بازدیدکننده هرگز مستقیم به باکت نمی‌رود.
+- `S3StorageAdapter.publicUrl()` مسیر نسبی `/api/files/<key>` برمی‌گرداند؛
+  `next/image` و سیاست URL مدل سه‌بعدی، مسیر هم‌مبدأ را می‌پذیرند.
+- ردیف‌های قدیمی دیتابیس که URL خام باکت ذخیره کرده‌اند، موقع خروجی DTO
+  با `toServingUrl()` به شکل پروکسی بازنویسی می‌شوند (`src/lib/file-url.ts`).
+- کلید آپلود یکتاست (`<سال>/<timestamp>-<random>.<ext>`)، پس پاسخ با
+  `Cache-Control: public, max-age=31536000, immutable` کش می‌شود — این
+  قاعده در `next.config.ts` **بعد از** قاعدهٔ no-store برای `/api/*`
+  آمده تا برنده شود.
+- اگر بعداً باکت Public شد یا CDN جلوی آن نشست، می‌توانید
+  `STORAGE_PUBLIC_URL` را به آدرس عمومی بدهید تا پروکسی دور زده شود؛
+  فعلاً برای سادگی و امنیت، همیشه پروکسی فعال است.
 
 ### Cloudflare R2 یا AWS S3
 
