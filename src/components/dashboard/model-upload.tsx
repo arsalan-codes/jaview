@@ -47,6 +47,8 @@ export type ModelAsset = {
 type Phase = "idle" | "uploading" | "failed";
 
 const MAX_BYTES = 30 * 1024 * 1024;
+/** One multipart request is safe under the ~4.5MB serverless body cap. */
+const CHUNK_THRESHOLD = 4 * 1024 * 1024;
 
 export function ModelUpload({
   value,
@@ -176,100 +178,18 @@ export function ModelUpload({
   }
 
   async function runUpload(file: File) {
-    let aborted = false;
-    try {
-      // Step 1 — ask the server how to upload.
-      const presignRes = await fetch("/api/models/presign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: file.name, size: file.size, type: file.type }),
-      });
-      const presignPayload = (await presignRes.json().catch(() => ({}))) as {
-        data?: {
-          upload?:
-            | { mode: "direct"; key: string; uploadUrl: string; contentType: string }
-            | { mode: "server" };
-        };
-        error?: { message?: string };
-      };
-
-      if (!presignRes.ok || !presignPayload.data?.upload) {
-        fail(
-          presignPayload.error?.message ??
-            "آماده‌سازی آپلود ناموفق بود؛ دوباره تلاش کنید.",
-        );
-        return;
-      }
-
-      const plan = presignPayload.data.upload;
-      if (plan.mode === "server") {
-        startServerUpload(file);
-        return;
-      }
-
-      // Step 2 — stream the bytes straight to the bucket (no request-body
-      // limit; progress comes from the PUT itself).
-      const xhr = new XMLHttpRequest();
-      xhrRef.current = xhr;
-      xhr.open("PUT", plan.uploadUrl);
-      xhr.setRequestHeader("Content-Type", plan.contentType);
-
-      const finished = new Promise<boolean>((resolve) => {
-        xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
-        xhr.onerror = () => resolve(false);
-        xhr.onabort = () => {
-          xhrRef.current = null;
-          aborted = true;
-          reset();
-          resolve(false);
-        };
-      });
-      xhr.send(file);
-      const uploaded = await finished;
-      xhrRef.current = null;
-
-      if (!uploaded) {
-        if (aborted) return;
-        // Presigned PUT failed (most commonly: the bucket does not yet
-        // allow browser PUTs). Fall back to the server-relayed chunked
-        // upload — same-origin slices, no bucket CORS involved.
-        await runChunkedUpload(file, abortedRef);
-        return;
-      }
-
-      // Step 3 — the server downloads the exact bytes and validates.
-      setProgress(100);
-      const confirmRes = await fetch("/api/models", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: plan.key, name: file.name, size: file.size }),
-      });
-      const payload = (await confirmRes.json().catch(() => ({}))) as {
-        data?: { model?: ModelAsset };
-        error?: { message?: string; details?: Array<{ message?: string }> };
-      };
-
-      const model = payload.data?.model;
-      if (confirmRes.ok && model?.status === "ready") {
-        onChange(model);
-        setPhase("idle");
-        setProgress(0);
-        toast.success("فایل مدل با موفقیت بارگذاری و بررسی شد");
-        return;
-      }
-
-      const details = payload.error?.details
-        ?.map((item) => item.message)
-        .filter((message): message is string => Boolean(message));
-      const message =
-        details && details.length > 0
-          ? details.join("\n")
-          : (payload.error?.message ?? "اعتبارسنجی مدل ناموفق بود.");
-      fail(message);
-    } catch {
-      xhrRef.current = null;
-      fail("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
+    // Same-origin by design: the object bucket is frequently slow or
+    // outright unreachable from Iranian ISPs, so a presigned browser
+    // PUT can hang for minutes before it fails — the UI looked "stuck
+    // at 0%" and the chunked fallback started too late. Small files
+    // ride one multipart request; larger ones travel as ≤4MiB slices.
+    // The presigned direct path (POST /api/models/presign) stays
+    // available for buckets with CORS configured — docs/deployment.md.
+    if (file.size <= CHUNK_THRESHOLD) {
+      startServerUpload(file);
+      return;
     }
+    await runChunkedUpload(file, abortedRef);
   }
 
   /**
