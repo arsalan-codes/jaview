@@ -2,7 +2,7 @@
 
 import { MercatorCoordinate } from "maplibre-gl";
 import * as React from "react";
-import { ArrowUp, Check, Compass, RotateCcw, Box } from "lucide-react";
+import { ArrowUp, Check, Compass, RotateCcw, Box, Maximize2, Minimize2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -153,12 +153,42 @@ function PlacementPreview({
   longitude: number | null;
   placement: Placement;
 }) {
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const managerRef = React.useRef<MapManager | null>(null);
   const queueRef = React.useRef<Promise<void>>(Promise.resolve());
   const [supported] = React.useState(() => MapManager.isSupported());
   const [ready, setReady] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [is3d, setIs3d] = React.useState(false);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+  React.useEffect(() => {
+    function onFullscreenChange() {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  // Zoom control and rotate/pitch drag so the three-d treatment is
+  // actually usable — a pitched view without rotation reads flat.
+  React.useEffect(() => {
+    const manager = managerRef.current;
+    if (!manager) return;
+    manager.set3DMode(is3d);
+  }, [is3d]);
+
+  async function toggleFullscreen() {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+    } else {
+      await wrapper.requestFullscreen().catch(() => undefined);
+    }
+  }
 
   React.useEffect(() => {
     if (!supported || !containerRef.current || managerRef.current) return;
@@ -232,11 +262,56 @@ function PlacementPreview({
 
   return (
     <div
-      ref={containerRef}
-      dir="ltr"
-      className="h-72 w-full overflow-hidden rounded-lg border border-border-soft bg-primary-container sm:h-80"
-      aria-label="پیش‌نمایش جای‌گذاری مدل سه‌بعدی"
-    />
+      ref={wrapperRef}
+      className={cn(
+        "relative w-full overflow-hidden border border-border-soft",
+        isFullscreen
+          ? "fixed inset-0 z-50 rounded-none bg-black"
+          : "rounded-lg bg-primary-container",
+      )}
+    >
+      <div
+        ref={containerRef}
+        dir="ltr"
+        className={cn(
+          "w-full bg-primary-container",
+          isFullscreen ? "h-full" : "h-72 sm:h-80",
+        )}
+        aria-label="پیش‌نمایش جای‌گذاری مدل سه‌بعدی"
+      />
+
+      {/* ۳بعدی + تمام‌صفحه — دقیق‌کار کردن با مدل روی محوطه راحت شود */}
+      <div className="absolute left-2 top-2 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => setIs3d((v) => !v)}
+          aria-pressed={is3d}
+          title={is3d ? "نمای دوبعدی" : "نمای سه‌بعدی"}
+          className={cn(
+            "flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-bold shadow-card backdrop-blur transition-colors",
+            is3d
+              ? "border-accent-600 bg-accent-600 text-white"
+              : "border-border-soft bg-surface/95 text-foreground hover:bg-surface",
+          )}
+        >
+          <Box className="size-3.5" aria-hidden="true" />
+          {is3d ? "نمای دوبعدی" : "نمای سه‌بعدی"}
+        </button>
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه"}
+          className="flex items-center gap-1.5 rounded-md border border-border-soft bg-surface/95 px-2.5 py-1.5 text-xs font-bold text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
+        >
+          {isFullscreen ? (
+            <Minimize2 className="size-3.5" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="size-3.5" aria-hidden="true" />
+          )}
+          {isFullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه"}
+        </button>
+      </div>
+    </div>
   );
 }
 

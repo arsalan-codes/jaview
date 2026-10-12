@@ -101,6 +101,51 @@ export async function trackPropertyView(
 // Management (owner / agent / admin)
 // ---------------------------------------------------------------------------
 
+/** Location ids must exist AND nest the way the client submitted them. */
+async function assertLocationLinks(input: {
+  provinceId: string;
+  cityId: string;
+  districtId?: string | null;
+  neighborhoodId?: string | null;
+}): Promise<void> {
+  const city = await prisma.city.findUnique({
+    where: { id: input.cityId },
+    select: { id: true, provinceId: true },
+  });
+  if (!city || city.provinceId !== input.provinceId) {
+    throw validationError("شهر انتخاب‌شده با استان هم‌خوان نیست؛ دوباره انتخاب کنید.");
+  }
+  if (input.districtId) {
+    const district = await prisma.district.findUnique({
+      where: { id: input.districtId },
+      select: { id: true, cityId: true },
+    });
+    if (!district || district.cityId !== input.cityId) {
+      throw validationError("محلهٔ انتخاب‌شده با شهر هم‌خوان نیست؛ دوباره انتخاب کنید.");
+    }
+    if (input.neighborhoodId) {
+      const neighborhood = await prisma.neighborhood.findUnique({
+        where: { id: input.neighborhoodId },
+        select: { id: true, districtId: true },
+      });
+      if (!neighborhood || neighborhood.districtId !== input.districtId) {
+        throw validationError("محدودهٔ انتخاب‌شده با محله هم‌خوان نیست؛ دوباره انتخاب کنید.");
+      }
+    }
+  } else if (input.neighborhoodId) {
+    throw validationError("انتخاب محدوده بدون محله معتبر نیست.");
+  }
+}
+
+/** Referenced amenities must exist — a stale id used to become a 500. */
+async function assertAmenitiesExist(amenityIds: string[]): Promise<void> {
+  if (amenityIds.length === 0) return;
+  const found = await prisma.amenity.count({ where: { id: { in: amenityIds } } });
+  if (found !== amenityIds.length) {
+    throw validationError("یکی از امکانات انتخاب‌شده معتبر نیست؛ دوباره انتخاب کنید.");
+  }
+}
+
 export async function createProperty(
   user: AuthUser,
   input: CreatePropertyInput,
@@ -108,6 +153,12 @@ export async function createProperty(
   if (!canCreateProperty(user)) {
     throw forbidden("برای ثبت آگهی ابتدا باید وارد حساب خود شوید.");
   }
+
+  // The schema guarantees *shape*, not existence — a stale access (edited
+  // away after loading the form) or a hand-crafted request would surface
+  // as a raw Prisma FK 500. Name the bad link with a proper 400 instead.
+  await assertLocationLinks(input);
+  await assertAmenitiesExist(input.amenityIds);
 
   const images = input.images;
   const primaryIndex = images.findIndex((image) => image.isPrimary);
@@ -183,6 +234,20 @@ export async function updateProperty(
   if (!canManageProperty(user, existing)) {
     throw forbidden("شما اجازه ویرایش این آگهی را ندارید.");
   }
+
+  // Same link-existence guard as create — a swapped hierarchy must be a
+  // readable 400, not a raw Prisma FK 500 (see createProperty).
+  await assertLocationLinks({
+    provinceId: input.provinceId ?? existing.provinceId,
+    cityId: input.cityId ?? existing.cityId,
+    districtId:
+      input.districtId !== undefined ? input.districtId : existing.districtId,
+    neighborhoodId:
+      input.neighborhoodId !== undefined
+        ? input.neighborhoodId
+        : existing.neighborhoodId,
+  });
+  if (input.amenityIds) await assertAmenitiesExist(input.amenityIds);
 
   // Work out the resulting location so confirmation stays coherent
   // with the coordinates that actually land in the row. (The update

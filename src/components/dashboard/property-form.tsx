@@ -106,6 +106,39 @@ const STEPS = [
   { title: "بازبینی", description: "بررسی نهایی و ثبت" },
 ];
 
+/** Which wizard step owns each top-level form field (submit jump-to). */
+const FIELD_STEP: Record<string, number> = {
+  title: 0,
+  transactionType: 0,
+  propertyType: 0,
+  description: 0,
+  provinceId: 1,
+  cityId: 1,
+  districtId: 1,
+  neighborhoodId: 1,
+  address: 1,
+  latitude: 1,
+  longitude: 1,
+  locationConfirmed: 1,
+  area: 2,
+  bedrooms: 2,
+  bathrooms: 2,
+  parking: 2,
+  floor: 2,
+  totalFloors: 2,
+  yearBuilt: 2,
+  price: 3,
+  deposit: 3,
+  rent: 3,
+  hasElevator: 4,
+  hasStorage: 4,
+  hasBalcony: 4,
+  hasPool: 4,
+  isFurnished: 4,
+  amenityIds: 4,
+  images: 4,
+};
+
 export function PropertyForm({
   regions,
   amenities,
@@ -319,15 +352,18 @@ export function PropertyForm({
   // Index-aligned with STEPS. The model and placement steps are optional
   // and carry their own UI-side validation, so they contribute no schema
   // (`validateStep` treats a missing schema as "nothing to check").
+  // Step 4 also enforces the gallery: without that, an empty-gallery
+  // listing tripped the final resolver with NO visible message and the
+  // submit button seemed dead.
   const stepSchemas = [
     baseInfoSchema,
     locationSchema,
     detailsSchema,
     pricingSchema,
-    amenitiesSchema,
+    amenitiesSchema.extend({ images: propertyImagesSchema.shape.images }),
     null,
     null,
-    propertyImagesSchema,
+    propertyImagesSchema, // review step has no "next" — kept for symmetry
   ];
 
   async function validateStep(index: number): Promise<boolean> {
@@ -594,7 +630,17 @@ export function PropertyForm({
    * unconfirmed location explains itself and jumps back to the map
    * instead of failing silently.
    */
+  const submittingRef = React.useRef(false);
+
   function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    // A double click (slow network, impatient tap) must not run the
+    // create + placement dance twice — the second POST/AJAX pair raced
+    // the first one's toast and orphaned work.
+    if (submittingRef.current || pending) {
+      event.preventDefault();
+      return;
+    }
+
     const values = form.getValues();
     const latitude = values.latitude;
     const longitude = values.longitude;
@@ -616,7 +662,33 @@ export function PropertyForm({
       return;
     }
 
-    void form.handleSubmit(onSubmit)(event);
+    submittingRef.current = true;
+    void form
+      .handleSubmit(onSubmit, onSubmitInvalid)(event)
+      .finally(() => {
+        submittingRef.current = false;
+      });
+  }
+
+  /**
+   * A resolver failure used to be silent at the review step — no toast,
+   * no jump, the button looked dead. Name the first broken field and
+   * bring the uploader to its step instead.
+   */
+  function onSubmitInvalid() {
+    const errors = form.formState.errors;
+    const firstKey = Object.keys(errors)[0];
+    if (!firstKey) return;
+    const first = errors[firstKey as keyof typeof errors] as
+      | { message?: unknown }
+      | undefined;
+    toast.error(
+      typeof first?.message === "string"
+        ? first.message
+        : "بخشی از فرم کامل یا معتبر نیست؛ مراحل را بازبینی کنید.",
+    );
+    const stepFor = FIELD_STEP[firstKey];
+    if (typeof stepFor === "number") setStep(stepFor);
   }
 
   const filteredAmenities = amenities.filter((amenity) =>
