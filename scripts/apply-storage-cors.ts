@@ -89,13 +89,18 @@ async function viaB2Native(origins: string[]): Promise<void> {
   if (!auth.ok) {
     throw new Error(`b2_authorize_account failed: ${auth.status} ${(await auth.text()).slice(0, 200)}`);
   }
-  const session = (await auth.json()) as { apiUrl: string; authorizationToken: string };
+  const session = (await auth.json()) as {
+    apiUrl: string;
+    authorizationToken: string;
+    accountId: string;
+  };
+  console.log("[cors] authorize ok, response keys:", Object.keys(session).join(","));
 
   // Find the bucket id for the bucket name.
   const listRes = await fetch(`${session.apiUrl}/b2api/v3/b2_list_buckets`, {
     method: "POST",
     headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
-    body: JSON.stringify({ accountId: (session as { accountId?: string }).accountId }),
+    body: JSON.stringify({ accountId: session.accountId }),
   });
   const list = (await listRes.json()) as {
     buckets?: Array<{ bucketId: string; bucketName: string }>;
