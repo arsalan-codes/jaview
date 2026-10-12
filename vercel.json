@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
-  "buildCommand": "npx tsx scripts/apply-storage-cors.ts && npm run build"
+  "regions": ["fra1"]
 }
