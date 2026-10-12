@@ -9,6 +9,12 @@ import { isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { generateStorageKey, getStorage } from "@/lib/storage";
 import { isStorableKey } from "@/lib/file-url";
+import {
+  chunkKey,
+  chunkPrefix,
+  chunkUploadToken,
+  verifyChunkUploadToken,
+} from "@/lib/upload-chunks";
 
 /**
  * 3D model asset domain service.
@@ -303,6 +309,172 @@ export async function confirmModelUpload(
   });
 
   return toModelAssetDto(asset);
+}
+
+/* ------------------------------------------------------------------ */
+/* Chunked upload (server-relayed slices; no CORS dependency)         */
+/* ------------------------------------------------------------------ */
+
+/** 4MiB slices stay well under the ~4.5MB serverless request-body cap. */
+export const MODEL_CHUNK_PART_SIZE = 4 * 1024 * 1024;
+
+const MAX_MODEL_PARTS = Math.ceil(32 * 1024 * 1024 / MODEL_CHUNK_PART_SIZE);
+
+async function deleteChunkObjects(prefix: string, totalParts: number): Promise<void> {
+  const storage = getStorage();
+  for (let index = 0; index < totalParts; index += 1) {
+    try {
+      await storage.delete(chunkKey(prefix, index));
+    } catch {
+      // Best-effort cleanup; orphans are harmless temporary objects.
+    }
+  }
+}
+
+/**
+ * Step 1 of the chunked fallback: register an upload plan and hand out
+ * an HMAC token binding the slices to this session. Nothing is stored.
+ */
+export function initChunkedUpload(user: AuthUser, input: { name: string; size: number; type: string }) {
+  assertAcceptable({
+    name: input.name,
+    type: input.type,
+    size: input.size,
+  });
+
+  const uploadId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  return {
+    uploadId,
+    token: chunkUploadToken(uploadId, user.id),
+    partSize: MODEL_CHUNK_PART_SIZE,
+    totalParts: Math.max(1, Math.ceil(input.size / MODEL_CHUNK_PART_SIZE)),
+  };
+}
+
+/**
+ * Step 2: store one ≤4MiB slice as a temporary object. The raw body is
+ * the slice — no multipart parsing. Throws when the slice is empty or
+ * oversized, or the token does not bind this upload to this session.
+ */
+export async function storeModelChunk(
+  user: AuthUser,
+  input: { uploadId: string; token: string; index: number; bytes: Buffer },
+) {
+  if (!verifyChunkUploadToken(input.uploadId, user.id, input.token)) {
+    throw forbidden("توکن آپلود نامعتبر است.");
+  }
+  if (!Number.isInteger(input.index) || input.index < 0 || input.index >= MAX_MODEL_PARTS) {
+    throw validationError("شمارهٔ بخش نامعتبر است.");
+  }
+  if (input.bytes.length === 0 || input.bytes.length > MODEL_CHUNK_PART_SIZE + 1024) {
+    throw validationError("حجم بخش نامعتبر است.");
+  }
+
+  const key = chunkKey(chunkPrefix(input.uploadId), input.index);
+  await getStorage().put(key, input.bytes, "application/octet-stream");
+  return { index: input.index, size: input.bytes.length };
+}
+
+/**
+ * Step 3: assemble the slices, run the exact same server validation as
+ * every other path, store the assembled file and create the record.
+ * Rejected or incomplete uploads clean their chunks up.
+ */
+export async function completeChunkedUpload(
+  user: AuthUser,
+  input: { uploadId: string; token: string; name: string; size: number; totalParts: number },
+) {
+  if (!verifyChunkUploadToken(input.uploadId, user.id, input.token)) {
+    throw forbidden("توکن آپلود نامعتبر است.");
+  }
+  assertAcceptable({ name: input.name, type: "", size: input.size });
+
+  const totalParts = Math.floor(input.totalParts);
+  if (
+    !Number.isInteger(totalParts) ||
+    totalParts < 1 ||
+    totalParts > MAX_MODEL_PARTS ||
+    totalParts !== Math.ceil(input.size / MODEL_CHUNK_PART_SIZE)
+  ) {
+    throw validationError("تعداد بخش‌ها با حجم فایل هم‌خوان نیست.");
+  }
+
+  const prefix = chunkPrefix(input.uploadId);
+  const storage = getStorage();
+  const parts: Buffer[] = [];
+  for (let index = 0; index < totalParts; index += 1) {
+    const chunk = await storage.readBuffer(chunkKey(prefix, index));
+    if (!chunk) {
+      await deleteChunkObjects(prefix, totalParts);
+      throw validationError("بخشی از فایل دریافت نشد؛ دوباره تلاش کنید.");
+    }
+    parts.push(chunk);
+  }
+  const bytes = Buffer.concat(parts);
+
+  if (bytes.length !== input.size) {
+    await deleteChunkObjects(prefix, totalParts);
+    throw validationError("حجم فایل دریافتی با ثبت اولیه هم‌خوان نیست؛ دوباره تلاش کنید.");
+  }
+
+  const name = input.name || "model.glb";
+  const mimeType = name.toLowerCase().endsWith(".gltf") ? "model/gltf+json" : "model/gltf-binary";
+  const report = validateGltf(bytes, { maxSizeBytes: modelSizeLimitBytes() });
+  if (!report.valid) {
+    await deleteChunkObjects(prefix, totalParts);
+    logger.warn("Chunked model validation failed", {
+      userId: user.id,
+      name,
+      errors: report.errors,
+    });
+    throw validationError(
+      "فایل مدل از اعتبارسنجی سرور رد نشد.",
+      report.errors.map((message) => ({ path: "file", message })),
+    );
+  }
+
+  const stored = await storage.store(bytes, { originalName: name, contentType: mimeType });
+  await deleteChunkObjects(prefix, totalParts);
+
+  const asset = await prisma.modelAsset.create({
+    data: {
+      ownerId: user.id,
+      key: stored.key,
+      name,
+      size: bytes.length,
+      mimeType,
+      checksum: report.checksum,
+      status: "ready",
+      boundingBox: report.boundingBox
+        ? (JSON.parse(JSON.stringify(report.boundingBox)) as object)
+        : undefined,
+      triangleCount: report.triangles,
+      textureCount: report.textureCount,
+    },
+  });
+
+  logger.info("Model asset uploaded (chunked)", {
+    assetId: asset.id,
+    userId: user.id,
+    size: bytes.length,
+    parts: totalParts,
+    triangles: report.triangles,
+  });
+
+  return toModelAssetDto(asset);
+}
+
+/** Cancel an in-flight chunked upload: delete every stored slice. */
+export async function abortChunkedUpload(
+  user: AuthUser,
+  input: { uploadId: string; token: string; totalParts: number },
+) {
+  if (!verifyChunkUploadToken(input.uploadId, user.id, input.token)) {
+    throw forbidden("توکن آپلود نامعتبر است.");
+  }
+  const totalParts = Math.min(Math.max(1, Math.floor(input.totalParts) || 1), MAX_MODEL_PARTS);
+  await deleteChunkObjects(chunkPrefix(input.uploadId), totalParts);
+  return { aborted: true };
 }
 
 /* ------------------------------------------------------------------ */

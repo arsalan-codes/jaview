@@ -44,6 +44,12 @@ export interface StorageAdapter {
   /** Read an object back as bytes. Returns null when it is missing. */
   readBuffer(key: string): Promise<Buffer | null>;
   /**
+   * Write bytes at an exact server-chosen key (temporary chunk objects
+   * for the chunked upload path). Unlike `store`, the key is given, not
+   * generated.
+   */
+  put(key: string, buffer: Buffer, contentType: string): Promise<void>;
+  /**
    * A short-lived pre-authorized PUT URL for direct browser→bucket
    * uploads (bypasses the platform request-body limit). Only the S3
    * driver implements it; others return null and the caller falls
@@ -186,6 +192,18 @@ export class LocalStorageAdapter implements StorageAdapter {
       return null;
     }
   }
+
+  async put(key: string, buffer: Buffer, contentType: string): Promise<void> {
+    // Traversal guard: the resolved path must stay inside the upload dir.
+    const absolute = resolve(join(this.uploadDir, key));
+    if (!absolute.startsWith(resolve(this.uploadDir))) {
+      throw new Error(`refusing to write outside the upload dir: ${key}`);
+    }
+    mkdirSync(join(absolute, ".."), { recursive: true });
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(absolute, buffer, { mode: 0o644 });
+    void contentType;
+  }
 }
 
 /** Content-Type for a locally stored key, by extension. */
@@ -297,6 +315,17 @@ export class S3StorageAdapter implements StorageAdapter {
       if (value) chunks.push(Buffer.from(value));
     }
     return Buffer.concat(chunks);
+  }
+
+  async put(key: string, buffer: Buffer, contentType: string): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: contentType,
+      }),
+    );
   }
 
   async presignPut(

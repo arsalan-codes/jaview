@@ -58,6 +58,10 @@ export function ModelUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const fileRef = React.useRef<File | null>(null);
   const xhrRef = React.useRef<XMLHttpRequest | null>(null);
+  // Shared by the direct-PUT and chunked paths: cancel flips this and
+  // aborts the in-flight controller.
+  const abortedRef = React.useRef(false);
+  const chunkAbortRef = React.useRef<AbortController | null>(null);
 
   const [phase, setPhase] = React.useState<Phase>("idle");
   const [progress, setProgress] = React.useState(0);
@@ -68,11 +72,16 @@ export function ModelUpload({
   const validating = busy && progress >= 100;
 
   React.useEffect(() => {
-    return () => xhrRef.current?.abort();
+    return () => {
+      xhrRef.current?.abort();
+      chunkAbortRef.current?.abort();
+    };
   }, []);
 
   function reset() {
     xhrRef.current = null;
+    chunkAbortRef.current = null;
+    abortedRef.current = false;
     setPhase("idle");
     setProgress(0);
     setError(null);
@@ -162,6 +171,7 @@ export function ModelUpload({
     setError(null);
     setProgress(0);
     setPhase("uploading");
+    abortedRef.current = false;
     void runUpload(file);
   }
 
@@ -219,9 +229,11 @@ export function ModelUpload({
       xhrRef.current = null;
 
       if (!uploaded) {
-        if (!aborted) {
-          fail("آپلود فایل به انبار ناموفق بود؛ دوباره تلاش کنید.");
-        }
+        if (aborted) return;
+        // Presigned PUT failed (most commonly: the bucket does not yet
+        // allow browser PUTs). Fall back to the server-relayed chunked
+        // upload — same-origin slices, no bucket CORS involved.
+        await runChunkedUpload(file, abortedRef);
         return;
       }
 
@@ -260,6 +272,109 @@ export function ModelUpload({
     }
   }
 
+  /**
+   * Server-relayed fallback: send the file as ≤4MiB same-origin slices
+   * (a serverless request body cannot carry the whole GLB), then let
+   * the server assemble, validate and store the assembled file.
+   */
+  async function runChunkedUpload(file: File, aborted: { current: boolean }) {
+    try {
+      const initRes = await fetch("/api/models/chunks/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: file.name, size: file.size, type: file.type }),
+      });
+      const initPayload = (await initRes.json().catch(() => ({}))) as {
+        data?: { upload?: { uploadId: string; token: string; partSize: number; totalParts: number } };
+        error?: { message?: string };
+      };
+      const plan = initPayload.data?.upload;
+      if (!initRes.ok || !plan) {
+        fail(initPayload.error?.message ?? "آماده‌سازی آپلود ناموفق بود؛ دوباره تلاش کنید.");
+        return;
+      }
+
+      const controller = new AbortController();
+      chunkAbortRef.current = controller;
+      const signal = controller.signal;
+
+      let uploadedBytes = 0;
+      for (let index = 0; index < plan.totalParts; index += 1) {
+        if (aborted.current || signal.aborted) {
+          void fetch("/api/models/chunks/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uploadId: plan.uploadId,
+              token: plan.token,
+              name: file.name,
+              size: file.size,
+              totalParts: plan.totalParts,
+              mode: "abort",
+            }),
+          }).catch(() => undefined);
+          reset();
+          return;
+        }
+
+        const slice = file.slice(index * plan.partSize, (index + 1) * plan.partSize);
+        const partRes = await fetch(
+          `/api/models/chunks/part?uploadId=${encodeURIComponent(plan.uploadId)}&token=${encodeURIComponent(plan.token)}&index=${index}`,
+          { method: "PUT", body: slice, signal },
+        );
+        if (!partRes.ok) {
+          const partPayload = (await partRes.json().catch(() => ({}))) as { error?: { message?: string } };
+          fail(partPayload.error?.message ?? "ارسال بخش فایل ناموفق بود؛ دوباره تلاش کنید.");
+          return;
+        }
+        uploadedBytes += slice.size;
+        setProgress(Math.min(99, Math.round((uploadedBytes / file.size) * 100)));
+      }
+
+      // Assembly + server validation.
+      setProgress(100);
+      const completeRes = await fetch("/api/models/chunks/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          uploadId: plan.uploadId,
+          token: plan.token,
+          name: file.name,
+          size: file.size,
+          totalParts: plan.totalParts,
+        }),
+      });
+      const payload = (await completeRes.json().catch(() => ({}))) as {
+        data?: { model?: ModelAsset };
+        error?: { message?: string; details?: Array<{ message?: string }> };
+      };
+
+      const model = payload.data?.model;
+      if (completeRes.ok && model?.status === "ready") {
+        onChange(model);
+        setPhase("idle");
+        setProgress(0);
+        toast.success("فایل مدل با موفقیت بارگذاری و بررسی شد");
+        return;
+      }
+
+      const details = payload.error?.details
+        ?.map((item) => item.message)
+        .filter((message): message is string => Boolean(message));
+      fail(
+        details && details.length > 0
+          ? details.join("\n")
+          : (payload.error?.message ?? "اعتبارسنجی مدل ناموفق بود."),
+      );
+    } catch {
+      chunkAbortRef.current = null;
+      if (!aborted.current) {
+        fail("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
+      }
+    }
+  }
+
   function onPick(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Allow re-picking the same file after a failure.
@@ -268,7 +383,9 @@ export function ModelUpload({
   }
 
   function cancel() {
+    abortedRef.current = true;
     xhrRef.current?.abort();
+    chunkAbortRef.current?.abort();
   }
 
   async function remove() {
