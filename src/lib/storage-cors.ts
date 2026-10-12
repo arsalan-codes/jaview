@@ -70,6 +70,7 @@ interface B2Session {
   storageApi?: {
     apiUrl?: string;
     bucketId?: string;
+    bucketName?: string;
     capabilities?: string[];
   };
   apiInfo?: {
