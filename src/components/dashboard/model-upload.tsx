@@ -78,22 +78,18 @@ export function ModelUpload({
     setError(null);
   }
 
-  function startUpload(file: File) {
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith(".glb") && !lower.endsWith(".gltf")) {
-      toast.error("فقط فایل GLB یا glTF انتخاب کنید.");
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      toast.error("حجم فایل نباید بیشتر از ۳۰ مگابایت باشد.");
-      return;
-    }
-
-    fileRef.current = file;
-    setError(null);
+  function fail(message: string) {
+    setPhase("failed");
     setProgress(0);
-    setPhase("uploading");
+    setError(message);
+  }
 
+  /**
+   * Multipart fallback for drivers without presigning (local storage).
+   * On serverless platforms the request body cap (~4.5MB) makes this
+   * unusable for models — the direct flow below is the main path.
+   */
+  function startServerUpload(file: File) {
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
 
@@ -132,16 +128,12 @@ export function ModelUpload({
         details && details.length > 0
           ? details.join("\n")
           : (payload.error?.message ?? "بارگذاری مدل ناموفق بود.");
-      setPhase("failed");
-      setProgress(0);
-      setError(message);
+      fail(message);
     };
 
     xhr.onerror = () => {
       xhrRef.current = null;
-      setPhase("failed");
-      setProgress(0);
-      setError("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
+      fail("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
     };
 
     xhr.onabort = () => {
@@ -153,6 +145,119 @@ export function ModelUpload({
     formData.append("file", file);
     xhr.open("POST", "/api/models");
     xhr.send(formData);
+  }
+
+  function startUpload(file: File) {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".glb") && !lower.endsWith(".gltf")) {
+      toast.error("فقط فایل GLB یا glTF انتخاب کنید.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      toast.error("حجم فایل نباید بیشتر از ۳۰ مگابایت باشد.");
+      return;
+    }
+
+    fileRef.current = file;
+    setError(null);
+    setProgress(0);
+    setPhase("uploading");
+    void runUpload(file);
+  }
+
+  async function runUpload(file: File) {
+    let aborted = false;
+    try {
+      // Step 1 — ask the server how to upload.
+      const presignRes = await fetch("/api/models/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: file.name, size: file.size, type: file.type }),
+      });
+      const presignPayload = (await presignRes.json().catch(() => ({}))) as {
+        data?: {
+          upload?:
+            | { mode: "direct"; key: string; uploadUrl: string; contentType: string }
+            | { mode: "server" };
+        };
+        error?: { message?: string };
+      };
+
+      if (!presignRes.ok || !presignPayload.data?.upload) {
+        fail(
+          presignPayload.error?.message ??
+            "آماده‌سازی آپلود ناموفق بود؛ دوباره تلاش کنید.",
+        );
+        return;
+      }
+
+      const plan = presignPayload.data.upload;
+      if (plan.mode === "server") {
+        startServerUpload(file);
+        return;
+      }
+
+      // Step 2 — stream the bytes straight to the bucket (no request-body
+      // limit; progress comes from the PUT itself).
+      const xhr = new XMLHttpRequest();
+      xhrRef.current = xhr;
+      xhr.open("PUT", plan.uploadUrl);
+      xhr.setRequestHeader("Content-Type", plan.contentType);
+
+      const finished = new Promise<boolean>((resolve) => {
+        xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+        xhr.onerror = () => resolve(false);
+        xhr.onabort = () => {
+          xhrRef.current = null;
+          aborted = true;
+          reset();
+          resolve(false);
+        };
+      });
+      xhr.send(file);
+      const uploaded = await finished;
+      xhrRef.current = null;
+
+      if (!uploaded) {
+        if (!aborted) {
+          fail("آپلود فایل به انبار ناموفق بود؛ دوباره تلاش کنید.");
+        }
+        return;
+      }
+
+      // Step 3 — the server downloads the exact bytes and validates.
+      setProgress(100);
+      const confirmRes = await fetch("/api/models", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: plan.key, name: file.name, size: file.size }),
+      });
+      const payload = (await confirmRes.json().catch(() => ({}))) as {
+        data?: { model?: ModelAsset };
+        error?: { message?: string; details?: Array<{ message?: string }> };
+      };
+
+      const model = payload.data?.model;
+      if (confirmRes.ok && model?.status === "ready") {
+        onChange(model);
+        setPhase("idle");
+        setProgress(0);
+        toast.success("فایل مدل با موفقیت بارگذاری و بررسی شد");
+        return;
+      }
+
+      const details = payload.error?.details
+        ?.map((item) => item.message)
+        .filter((message): message is string => Boolean(message));
+      const message =
+        details && details.length > 0
+          ? details.join("\n")
+          : (payload.error?.message ?? "اعتبارسنجی مدل ناموفق بود.");
+      fail(message);
+    } catch {
+      xhrRef.current = null;
+      fail("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
+    }
   }
 
   function onPick(event: React.ChangeEvent<HTMLInputElement>) {

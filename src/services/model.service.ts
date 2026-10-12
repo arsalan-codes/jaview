@@ -7,7 +7,8 @@ import {
 import { logger } from "@/lib/logger";
 import { isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { getStorage } from "@/lib/storage";
+import { generateStorageKey, getStorage } from "@/lib/storage";
+import { isStorableKey } from "@/lib/file-url";
 
 /**
  * 3D model asset domain service.
@@ -37,23 +38,28 @@ const ALLOWED_MIME_TYPES = new Set([
   "",
 ]);
 
-function assertAcceptable(file: File): void {
-  const name = (file.name ?? "").toLowerCase();
+function assertAcceptable(input: { name?: unknown; type?: unknown; size?: unknown }): void {
+  const name = String(input.name ?? "").toLowerCase();
   const dot = name.lastIndexOf(".");
   const extension = dot >= 0 ? name.slice(dot) : "";
   if (!ALLOWED_EXTENSIONS.has(extension)) {
     throw validationError("فقط فایل‌های GLB یا glTF مجاز هستند.");
   }
 
-  const type = (file.type ?? "").toLowerCase();
+  const type = String(input.type ?? "").toLowerCase();
   if (type && !ALLOWED_MIME_TYPES.has(type)) {
     throw validationError(
       "نوع فایل مجاز نیست؛ خروجی GLB با تکسچرهای جاسازی‌شده بگیرید.",
     );
   }
 
+  const size = Number(input.size);
+  if (!Number.isFinite(size) || size <= 0) {
+    throw validationError("فایل خالی است.");
+  }
+
   const limit = modelSizeLimitBytes();
-  if (file.size > limit) {
+  if (size > limit) {
     throw new AppError(
       "PAYLOAD_TOO_LARGE",
       `حجم فایل از ${Math.round(limit / 1024 / 1024)} مگابایت بیشتر است.`,
@@ -177,6 +183,119 @@ export async function uploadModelAsset(user: AuthUser, file: File) {
   });
 
   logger.info("Model asset uploaded", {
+    assetId: asset.id,
+    userId: user.id,
+    size: bytes.length,
+    triangles: report.triangles,
+  });
+
+  return toModelAssetDto(asset);
+}
+
+/* ------------------------------------------------------------------ */
+/* Direct-to-bucket upload (models exceed platform body limits)       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Step 1 of the direct flow: hand out a short-lived pre-authorized PUT
+ * URL so the browser can stream the file straight to the bucket.
+ * Serverless platforms cap request bodies (~4.5MB on Vercel) while the
+ * GLB limit is 30MiB — so big models must not pass through the API.
+ * Drivers without presigning (local) answer `mode: "server"` and the
+ * client falls back to the multipart upload above.
+ */
+export async function presignModelUpload(
+  user: AuthUser,
+  input: { name: string; size: number; type: string },
+) {
+  assertAcceptable({
+    name: input.name,
+    type: input.type,
+    size: input.size,
+  });
+
+  const mimeType =
+    input.type ||
+    (input.name.toLowerCase().endsWith(".gltf")
+      ? "model/gltf+json"
+      : "model/gltf-binary");
+
+  const key = generateStorageKey(mimeType, input.name);
+  const uploadUrl = await getStorage().presignPut?.(key, mimeType);
+
+  if (!uploadUrl) {
+    return { mode: "server" as const };
+  }
+
+  logger.info("Model presigned upload issued", {
+    userId: user.id,
+    key,
+    size: input.size,
+  });
+  return { mode: "direct" as const, key, uploadUrl, contentType: mimeType };
+}
+
+/**
+ * Step 2 of the direct flow: the bytes are already in the bucket under
+ * `key` (placed via the pre-authorized PUT). Download them, run the
+ * exact same server validation as the multipart path, and only then
+ * create the record. A rejected confirm deletes the stored object —
+ * rejected uploads leave nothing behind.
+ */
+export async function confirmModelUpload(
+  user: AuthUser,
+  input: { key: string; name: string; size: number },
+) {
+  const key = input.key;
+  if (!isStorableKey(key)) {
+    throw validationError("کلید فایل نامعتبر است.");
+  }
+
+  const bytes = await getStorage().readBuffer(key);
+  if (!bytes) {
+    throw notFound("فایل در انبار پیدا نشد؛ دوباره آپلود کنید.");
+  }
+  if (bytes.length !== input.size) {
+    await getStorage().delete(key);
+    throw validationError("حجم فایل با ثبت اولیه هم‌خوان نیست؛ دوباره آپلود کنید.");
+  }
+
+  const report = validateGltf(bytes, { maxSizeBytes: modelSizeLimitBytes() });
+  if (!report.valid) {
+    await getStorage().delete(key);
+    logger.warn("Direct model validation failed", {
+      userId: user.id,
+      key,
+      errors: report.errors,
+    });
+    throw validationError(
+      "فایل مدل از اعتبارسنجی سرور رد نشد.",
+      report.errors.map((message) => ({ path: "file", message })),
+    );
+  }
+
+  const name = input.name || "model.glb";
+  const mimeType =
+    name.toLowerCase().endsWith(".gltf") ? "model/gltf+json" : "model/gltf-binary";
+
+  const asset = await prisma.modelAsset.create({
+    data: {
+      ownerId: user.id,
+      key,
+      name,
+      size: bytes.length,
+      mimeType,
+      checksum: report.checksum,
+      status: "ready",
+      boundingBox: report.boundingBox
+        ? (JSON.parse(JSON.stringify(report.boundingBox)) as object)
+        : undefined,
+      triangleCount: report.triangles,
+      textureCount: report.textureCount,
+    },
+  });
+
+  logger.info("Model asset confirmed (direct upload)", {
     assetId: asset.id,
     userId: user.id,
     size: bytes.length,

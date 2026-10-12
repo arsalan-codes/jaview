@@ -1,7 +1,8 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { logger } from "@/lib/logger";
 
@@ -40,6 +41,41 @@ export interface StorageAdapter {
   publicUrl(key: string): string;
   /** Read an object back for serving. Returns null when it is missing. */
   read(key: string): Promise<StoredObject | null>;
+  /** Read an object back as bytes. Returns null when it is missing. */
+  readBuffer(key: string): Promise<Buffer | null>;
+  /**
+   * A short-lived pre-authorized PUT URL for direct browser→bucket
+   * uploads (bypasses the platform request-body limit). Only the S3
+   * driver implements it; others return null and the caller falls
+   * back to a server-side upload.
+   */
+  presignPut?(
+    key: string,
+    contentType: string,
+  ): Promise<string | null>;
+  /**
+   * Admin repair: install the fixed CORS policy (GET/HEAD/PUT from our
+   * origins) so presigned browser uploads are possible. Only the S3
+   * driver implements it.
+   */
+  putCorsPolicy?(origins: string[]): Promise<void>;
+}
+
+/**
+ * The shared upload key grammar: `<year>/<timestamp>-<random><ext>` on
+ * S3-family drivers, `<year-month>/…` on the local driver. Both shapes
+ * satisfy `isStorableKey`, so the file proxy serves either one.
+ */
+export function generateStorageKey(
+  contentType: string,
+  originalName: string,
+): string {
+  const now = new Date();
+  const year = `${now.getFullYear()}`;
+  const stamp = process.env.STORAGE_DRIVER === "s3" || process.env.STORAGE_DRIVER === "r2"
+    ? year
+    : `${year}${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return `${stamp}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}${fileExtension(contentType, originalName)}`;
 }
 
 function fileExtension(contentType: string, originalName: string): string {
@@ -87,9 +123,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     buffer: Buffer,
     meta: { originalName: string; contentType: string },
   ): Promise<StoredFile> {
-    const now = new Date();
-    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const key = `${stamp}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}${fileExtension(meta.contentType, meta.originalName)}`;
+    const key = generateStorageKey(meta.contentType, meta.originalName);
 
     const absolute = join(this.uploadDir, key);
     mkdirSync(join(absolute, ".."), { recursive: true });
@@ -140,6 +174,18 @@ export class LocalStorageAdapter implements StorageAdapter {
       return null;
     }
   }
+
+  async readBuffer(key: string): Promise<Buffer | null> {
+    // Traversal guard: the resolved path must stay inside the upload dir.
+    const absolute = resolve(join(this.uploadDir, key));
+    if (!absolute.startsWith(resolve(this.uploadDir))) return null;
+    try {
+      const { readFile } = await import("node:fs/promises");
+      return await readFile(absolute);
+    } catch {
+      return null;
+    }
+  }
 }
 
 /** Content-Type for a locally stored key, by extension. */
@@ -182,7 +228,7 @@ export class S3StorageAdapter implements StorageAdapter {
     buffer: Buffer,
     meta: { originalName: string; contentType: string },
   ): Promise<StoredFile> {
-    const key = `${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}${fileExtension(meta.contentType, meta.originalName)}`;
+    const key = generateStorageKey(meta.contentType, meta.originalName);
 
     await this.client.send(
       new PutObjectCommand({
@@ -238,6 +284,63 @@ export class S3StorageAdapter implements StorageAdapter {
       }
       throw error;
     }
+  }
+
+  async readBuffer(key: string): Promise<Buffer | null> {
+    const object = await this.read(key);
+    if (!object) return null;
+    const chunks: Buffer[] = [];
+    const reader = object.stream.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks);
+  }
+
+  async presignPut(
+    key: string,
+    contentType: string,
+  ): Promise<string | null> {
+    try {
+      // 15 minutes is plenty for a 30 MiB PUT even on a slow connection.
+      return await getSignedUrl(
+        this.client,
+        new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: contentType }),
+        { expiresIn: 900 },
+      );
+    } catch (error) {
+      logger.warn("Presigned PUT generation failed", {
+        key,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
+  }
+
+  /**
+   * Install a fixed CORS policy so the browser can PUT presigned
+   * uploads straight to the bucket (and read models). Admin-repair
+   * utility — the policy is constant, never caller-controlled.
+   */
+  async putCorsPolicy(origins: string[]): Promise<void> {
+    await this.client.send(
+      new PutBucketCorsCommand({
+        Bucket: this.bucket,
+        CORSConfiguration: {
+          CORSRules: [
+            {
+              AllowedOrigins: origins,
+              AllowedMethods: ["GET", "HEAD", "PUT"],
+              AllowedHeaders: ["*"],
+              ExposeHeaders: ["ETag"],
+              MaxAgeSeconds: 3600,
+            },
+          ],
+        },
+      }),
+    );
   }
 }
 

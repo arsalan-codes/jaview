@@ -1,0 +1,401 @@
+[
+  {
+    "tag": "===== PICKER VIEWPORT =====",
+    "vp": {
+      "w": 360,
+      "h": 780
+    }
+  },
+  {
+    "tag": "picker page horizontal overflow",
+    "vp": {
+      "w": 360,
+      "h": 780
+    },
+    "overflow": {
+      "docScrollW": 360,
+      "innerW": 360,
+      "offenders": []
+    }
+  },
+  {
+    "tag": "province trigger box",
+    "provBox": {
+      "x": 33,
+      "y": 393,
+      "width": 294,
+      "height": 40
+    }
+  },
+  {
+    "tag": "province listbox @360x780",
+    "listbox": {
+      "contentRect": {
+        "x": 33,
+        "y": -737,
+        "w": 216,
+        "h": 1126
+      },
+      "contentStyles": {
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "overflowX": "hidden",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "contentScrollHeight": 1124,
+      "contentClientHeight": 1124,
+      "viewportRect": {
+        "x": 34,
+        "y": -736,
+        "w": 214,
+        "h": 1124
+      },
+      "viewportStyles": {
+        "maxHeight": "none",
+        "overflowY": "auto",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124,
+      "optionCount": 31,
+      "optionH": 36,
+      "scrollUpBtn": 0,
+      "scrollBtnsVisible": [],
+      "popperWrapper": {
+        "rect": {
+          "x": 33,
+          "y": -737,
+          "w": 216,
+          "h": 1126
+        },
+        "maxHeight": "none",
+        "minWidth": "max-content"
+      }
+    },
+    "window": {
+      "innerW": 360,
+      "innerH": 780,
+      "visualViewportH": 780,
+      "docClientW": 360,
+      "scrollbarW": 0
+    },
+    "fits": {
+      "bottomOverflowPx": -391,
+      "visibleBottomEdge": 389
+    }
+  },
+  {
+    "tag": "province option count",
+    "provCount": 31
+  },
+  {
+    "tag": "province popup wheel-scroll delta",
+    "before": {
+      "contentH": 1126,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124
+    },
+    "afterWheel": {
+      "contentH": 1126,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124
+    },
+    "wheelScrolled": false
+  },
+  {
+    "tag": "province popup touch-swipe delta",
+    "afterSwipe": {
+      "contentH": 1126,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124
+    },
+    "swipeScrolled": false
+  },
+  {
+    "tag": "province labels",
+    "provLabels": [
+      "آذربایجان شرقی (۱۹ شهر)",
+      "اصفهان (۲۶ شهر)",
+      "البرز (۷ شهر)",
+      "تهران (۱۹ شهر)",
+      "خراسان رضوی (۲۱ شهر)",
+      "فارس (۲۹ شهر)",
+      "گیلان (۱۷ شهر)",
+      "مازندران (۲۰ شهر)",
+      "آذربایجان غربی (۱۶ شهر)",
+      "اردبیل (۱۱ شهر)",
+      "ایلام (۱۰ شهر)",
+      "بوشهر (۱۱ شهر)",
+      "چهارمحال و بختیاری (۱۰ شهر)",
+      "خراسان جنوبی (۱۱ شهر)",
+      "خراسان شمالی (۸ شهر)",
+      "خوزستان (۲۶ شهر)",
+      "زنجان (۸ شهر)",
+      "سمنان (۸ شهر)",
+      "سیستان و بلوچستان (۱۷ شهر)",
+      "قزوین (۶ شهر)",
+      "قم (۱ شهر)",
+      "کردستان (۱۰ شهر)",
+      "کرمان (۲۱ شهر)",
+      "کرمانشاه (۱۴ شهر)",
+      "کهگیلویه و بویراحمد (۹ شهر)",
+      "گلستان (۱۴ شهر)",
+      "لرستان (۱۱ شهر)",
+      "مرکزی (۱۱ شهر)",
+      "هرمزگان (۱۴ شهر)",
+      "همدان (۱۰ شهر)",
+      "یزد (۱۰ شهر)"
+    ]
+  },
+  {
+    "tag": "province selected",
+    "selected": "یزد (۱۰ شهر)"
+  },
+  {
+    "tag": "city trigger disabled?",
+    "cityDisabled": false
+  },
+  {
+    "tag": "city listbox @360x780",
+    "listbox": {
+      "contentRect": {
+        "x": 33,
+        "y": 101,
+        "w": 128,
+        "h": 370
+      },
+      "contentStyles": {
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "overflowX": "hidden",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "contentScrollHeight": 368,
+      "contentClientHeight": 368,
+      "viewportRect": {
+        "x": 34,
+        "y": 102,
+        "w": 126,
+        "h": 368
+      },
+      "viewportStyles": {
+        "maxHeight": "none",
+        "overflowY": "auto",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "viewportScrollHeight": 368,
+      "viewportClientHeight": 368,
+      "optionCount": 10,
+      "optionH": 36,
+      "scrollUpBtn": 0,
+      "scrollBtnsVisible": [],
+      "popperWrapper": {
+        "rect": {
+          "x": 33,
+          "y": 101,
+          "w": 128,
+          "h": 370
+        },
+        "maxHeight": "none",
+        "minWidth": "max-content"
+      }
+    },
+    "window": {
+      "innerW": 360,
+      "innerH": 780,
+      "visualViewportH": 780,
+      "docClientW": 360,
+      "scrollbarW": 0
+    },
+    "fits": {
+      "bottomOverflowPx": -309,
+      "visibleBottomEdge": 471
+    }
+  },
+  {
+    "tag": "city option count",
+    "cityCount": 10
+  },
+  {
+    "tag": "city popup swipe ladder",
+    "lastOptionText": "یزد",
+    "lb0": {
+      "contentH": 370,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 368,
+      "viewportClientHeight": 368
+    },
+    "lb1": {
+      "contentH": 370,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 368,
+      "viewportClientHeight": 368
+    },
+    "lb2": {
+      "contentH": 370,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 368,
+      "viewportClientHeight": 368
+    },
+    "lb3": {
+      "contentH": 370,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 368,
+      "viewportClientHeight": 368
+    },
+    "scrolledAtAll": false
+  },
+  {
+    "tag": "last city option box after swipes",
+    "lastBox": {
+      "x": 38,
+      "y": 430,
+      "width": 118,
+      "height": 36
+    }
+  },
+  {
+    "tag": "city selected after swipe+tap",
+    "chosen": "یزد"
+  },
+  {
+    "tag": "city popup wheel delta",
+    "cw0": null,
+    "cw1": null,
+    "wheelScrolled": null
+  },
+  {
+    "tag": "===== PICKER VIEWPORT =====",
+    "vp": {
+      "w": 390,
+      "h": 844
+    }
+  },
+  {
+    "tag": "picker page horizontal overflow",
+    "vp": {
+      "w": 390,
+      "h": 844
+    },
+    "overflow": {
+      "docScrollW": 390,
+      "innerW": 390,
+      "offenders": []
+    }
+  },
+  {
+    "tag": "province trigger box",
+    "provBox": {
+      "x": 33,
+      "y": 393,
+      "width": 324,
+      "height": 40
+    }
+  },
+  {
+    "tag": "province listbox @390x844",
+    "listbox": {
+      "contentRect": {
+        "x": 33,
+        "y": 437,
+        "w": 216,
+        "h": 1126
+      },
+      "contentStyles": {
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "overflowX": "hidden",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "contentScrollHeight": 1124,
+      "contentClientHeight": 1124,
+      "viewportRect": {
+        "x": 34,
+        "y": 438,
+        "w": 214,
+        "h": 1124
+      },
+      "viewportStyles": {
+        "maxHeight": "none",
+        "overflowY": "auto",
+        "position": "relative",
+        "bottom": "0px"
+      },
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124,
+      "optionCount": 31,
+      "optionH": 36,
+      "scrollUpBtn": 0,
+      "scrollBtnsVisible": [],
+      "popperWrapper": {
+        "rect": {
+          "x": 33,
+          "y": 437,
+          "w": 216,
+          "h": 1126
+        },
+        "maxHeight": "none",
+        "minWidth": "max-content"
+      }
+    },
+    "window": {
+      "innerW": 390,
+      "innerH": 844,
+      "visualViewportH": 844,
+      "docClientW": 390,
+      "scrollbarW": 0
+    },
+    "fits": {
+      "bottomOverflowPx": 719,
+      "visibleBottomEdge": 844
+    }
+  },
+  {
+    "tag": "province option count",
+    "provCount": 31
+  },
+  {
+    "tag": "province popup wheel-scroll delta",
+    "before": {
+      "contentH": 1126,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124
+    },
+    "afterWheel": {
+      "contentH": 1126,
+      "viewportScrollTop": 0,
+      "viewportScrollHeight": 1124,
+      "viewportClientHeight": 1124
+    },
+    "wheelScrolled": false
+  },
+  {
+    "tag": "province popup touch-swipe delta",
+    "afterSwipe": null,
+    "swipeScrolled": null
+  },
+  {
+    "tag": "province labels",
+    "provLabels": []
+  },
+  {
+    "tag": "last province option NOT visible/reachable directly"
+  },
+  {
+    "tag": "province selected",
+    "selected": "استان"
+  },
+  {
+    "tag": "city trigger disabled?",
+    "cityDisabled": true
+  }
+]

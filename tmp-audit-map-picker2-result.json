@@ -1,0 +1,248 @@
+{
+  "steps": [
+    {
+      "viewport": "360x780",
+      "step": "triggers",
+      "nTriggers": 2
+    },
+    {
+      "viewport": "360x780",
+      "step": "province-popup",
+      "open": true,
+      "options": 31,
+      "itemH": 36,
+      "wrapperRect": {
+        "top": -737,
+        "bottom": 389,
+        "h": 1126,
+        "w": 216
+      },
+      "contentMaxHeight": "none",
+      "contentOverflow": "hidden",
+      "wrapperOverflow": "visible",
+      "vpClientH": 1124,
+      "vpScrollH": 1124,
+      "scrollableInternally": false,
+      "visibleOnScreen": {
+        "count": 11,
+        "first": {
+          "idx": 20,
+          "text": "قم (۱ شهر)"
+        },
+        "last": {
+          "idx": 30,
+          "text": "یزد (۱۰ شهر)"
+        }
+      },
+      "scrollBtns": {
+        "up": false,
+        "down": false
+      },
+      "winH": 780,
+      "winW": 360,
+      "bodyPointerEvents": "none"
+    },
+    {
+      "viewport": "360x780",
+      "step": "fars-box",
+      "farsBox": {
+        "x": 38,
+        "y": -552,
+        "width": 206,
+        "height": 36
+      }
+    },
+    {
+      "viewport": "360x780",
+      "step": "fars-click-FAILED",
+      "err": "TimeoutError: locator.click: Timeout 6000ms exceeded."
+    },
+    {
+      "viewport": "360x780",
+      "step": "province-after-click",
+      "provSel": "استان"
+    },
+    {
+      "viewport": "360x780",
+      "step": "province-after-keyboard",
+      "provSel2": "آذربایجان شرقی (۱۹ شهر)"
+    },
+    {
+      "viewport": "390x844",
+      "step": "triggers",
+      "nTriggers": 2
+    },
+    {
+      "viewport": "390x844",
+      "step": "province-popup",
+      "open": true,
+      "options": 31,
+      "itemH": 36,
+      "wrapperRect": {
+        "top": 437,
+        "bottom": 1563,
+        "h": 1126,
+        "w": 216
+      },
+      "contentMaxHeight": "none",
+      "contentOverflow": "hidden",
+      "wrapperOverflow": "visible",
+      "vpClientH": 1124,
+      "vpScrollH": 1124,
+      "scrollableInternally": false,
+      "visibleOnScreen": {
+        "count": 12,
+        "first": {
+          "idx": 0,
+          "text": "آذربایجان شرقی (۱۹ شهر"
+        },
+        "last": {
+          "idx": 11,
+          "text": "بوشهر (۱۱ شهر)"
+        }
+      },
+      "scrollBtns": {
+        "up": false,
+        "down": false
+      },
+      "winH": 844,
+      "winW": 390,
+      "bodyPointerEvents": "none"
+    },
+    {
+      "viewport": "390x844",
+      "step": "fars-box",
+      "farsBox": {
+        "x": 38,
+        "y": 622,
+        "width": 206,
+        "height": 36
+      }
+    },
+    {
+      "viewport": "390x844",
+      "step": "province-after-click",
+      "provSel": "فارس (۲۹ شهر)"
+    },
+    {
+      "viewport": "768x1024",
+      "step": "triggers",
+      "nTriggers": 2
+    },
+    {
+      "viewport": "768x1024",
+      "step": "province-popup",
+      "open": true,
+      "options": 31,
+      "itemH": 36,
+      "wrapperRect": {
+        "top": 421,
+        "bottom": 1547,
+        "h": 1126,
+        "w": 216
+      },
+      "contentMaxHeight": "none",
+      "contentOverflow": "hidden",
+      "wrapperOverflow": "visible",
+      "vpClientH": 1124,
+      "vpScrollH": 1124,
+      "scrollableInternally": false,
+      "visibleOnScreen": {
+        "count": 17,
+        "first": {
+          "idx": 0,
+          "text": "آذربایجان شرقی (۱۹ شهر"
+        },
+        "last": {
+          "idx": 16,
+          "text": "زنجان (۸ شهر)"
+        }
+      },
+      "scrollBtns": {
+        "up": false,
+        "down": false
+      },
+      "winH": 1024,
+      "winW": 768,
+      "bodyPointerEvents": "none"
+    },
+    {
+      "viewport": "768x1024",
+      "step": "fars-box",
+      "farsBox": {
+        "x": 477,
+        "y": 606,
+        "width": 206,
+        "height": 36
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "step": "province-after-click",
+      "provSel": "فارس (۲۹ شهر)"
+    },
+    {
+      "viewport": "1440x900",
+      "step": "triggers",
+      "nTriggers": 2
+    },
+    {
+      "viewport": "1440x900",
+      "step": "province-popup",
+      "open": true,
+      "options": 31,
+      "itemH": 36,
+      "wrapperRect": {
+        "top": 421,
+        "bottom": 1547,
+        "h": 1126,
+        "w": 216
+      },
+      "contentMaxHeight": "none",
+      "contentOverflow": "hidden",
+      "wrapperOverflow": "visible",
+      "vpClientH": 1124,
+      "vpScrollH": 1124,
+      "scrollableInternally": false,
+      "visibleOnScreen": {
+        "count": 14,
+        "first": {
+          "idx": 0,
+          "text": "آذربایجان شرقی (۱۹ شهر"
+        },
+        "last": {
+          "idx": 13,
+          "text": "خراسان جنوبی (۱۱ شهر)"
+        }
+      },
+      "scrollBtns": {
+        "up": false,
+        "down": false
+      },
+      "winH": 900,
+      "winW": 1440,
+      "bodyPointerEvents": "none"
+    },
+    {
+      "viewport": "1440x900",
+      "step": "fars-box",
+      "farsBox": {
+        "x": 813,
+        "y": 606,
+        "width": 206,
+        "height": 36
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "step": "province-after-click",
+      "provSel": "فارس (۲۹ شهر)"
+    }
+  ],
+  "errors": [
+    "360x780: TimeoutError: locator.textContent: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form button[aria-haspopup=\\'listbox\\']').nth(1)\u001b[22m\n",
+    "390x844: TimeoutError: locator.textContent: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form button[aria-haspopup=\\'listbox\\']').nth(1)\u001b[22m\n",
+    "768x1024: TimeoutError: locator.textContent: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form button[aria-haspopup=\\'listbox\\']').nth(1)\u001b[22m\n",
+    "1440x900: TimeoutError: locator.textContent: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form button[aria-haspopup=\\'listbox\\']').nth(1)\u001b[22m\n"
+  ]
+}
