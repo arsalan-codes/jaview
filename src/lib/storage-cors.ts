@@ -67,6 +67,11 @@ async function viaS3(origins: string[]): Promise<void> {
 }
 
 interface B2Session {
+  storageApi?: {
+    apiUrl?: string;
+    bucketId?: string;
+    capabilities?: string[];
+  };
   apiInfo?: {
     clusterApiUrl?: string;
     storageApiUrls?: Array<{ storageApiUrl: string; region: string }>;
@@ -91,34 +96,45 @@ async function viaB2Native(origins: string[]): Promise<void> {
     throw new Error(`b2_authorize_account failed: ${auth.status} ${(await auth.text()).slice(0, 200)}`);
   }
   const session = (await auth.json()) as B2Session;
-  // v3 moved the API base into apiInfo; older responses had a flat apiUrl.
+  // v3 nests the API base under storageApi/apiInfo; older responses had a flat apiUrl.
   const apiUrl =
+    session.storageApi?.apiUrl ??
     session.apiInfo?.storageApiUrls?.[0]?.storageApiUrl ??
     session.apiInfo?.clusterApiUrl ??
     session.apiUrl;
   if (!apiUrl) {
-    throw new Error(`no storage api url in authorize response: ${JSON.stringify(session.apiInfo).slice(0, 200)}`);
+    throw new Error(`no storage api url in authorize response: ${JSON.stringify(session).slice(0, 300)}`);
   }
+  const capabilities = session.storageApi?.capabilities ?? [];
+  console.log(`[storage-cors] b2 authorize ok (capabilities: ${capabilities.join(",") || "n/a"})`);
 
-  const listRes = await fetch(`${apiUrl}/b2api/v3/b2_list_buckets`, {
-    method: "POST",
-    headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
-    body: JSON.stringify({ accountId: session.accountId }),
-  });
-  if (!listRes.ok) {
-    throw new Error(`b2_list_buckets failed: ${listRes.status} ${(await listRes.text()).slice(0, 200)}`);
-  }
-  const list = (await listRes.json()) as { buckets?: Array<{ bucketId: string; bucketName: string }> };
-  const bucket = (list.buckets ?? []).find((b) => b.bucketName === STORAGE_BUCKET);
-  if (!bucket) {
-    throw new Error(`bucket "${STORAGE_BUCKET}" not found among ${(list.buckets ?? []).length} buckets`);
+  // A bucket-scoped key names its bucket right in the authorize response;
+  // otherwise resolve the name via b2_list_buckets.
+  let bucketId = session.storageApi?.bucketId;
+  let bucketName = session.storageApi?.bucketName ?? STORAGE_BUCKET;
+  if (!bucketId) {
+    const listRes = await fetch(`${apiUrl}/b2api/v3/b2_list_buckets`, {
+      method: "POST",
+      headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: session.accountId }),
+    });
+    if (!listRes.ok) {
+      throw new Error(`b2_list_buckets failed: ${listRes.status} ${(await listRes.text()).slice(0, 200)}`);
+    }
+    const list = (await listRes.json()) as { buckets?: Array<{ bucketId: string; bucketName: string }> };
+    const bucket = (list.buckets ?? []).find((b) => b.bucketName === STORAGE_BUCKET);
+    if (!bucket) {
+      throw new Error(`bucket "${STORAGE_BUCKET}" not found among ${(list.buckets ?? []).length} buckets`);
+    }
+    bucketId = bucket.bucketId;
+    bucketName = bucket.bucketName;
   }
 
   const update = await fetch(`${apiUrl}/b2api/v3/b2_update_bucket`, {
     method: "POST",
     headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
     body: JSON.stringify({
-      bucketId: bucket.bucketId,
+      bucketId,
       corsRules: [
         {
           corsRuleName: "malekanoBrowserUpload",
@@ -141,7 +157,7 @@ async function viaB2Native(origins: string[]): Promise<void> {
   if (!update.ok) {
     throw new Error(`b2_update_bucket failed: ${update.status} ${(await update.text()).slice(0, 200)}`);
   }
-  console.log(`[storage-cors] B2 native corsRules applied to "${bucket.bucketName}" for origins:`, origins);
+  console.log(`[storage-cors] B2 native corsRules applied to "${bucketName}" for origins:`, origins);
 }
 
 /**
