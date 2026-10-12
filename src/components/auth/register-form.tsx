@@ -3,7 +3,7 @@
 import { Eye, EyeOff, UserPlus } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerSchema } from "@/validations/auth";
+import { Select } from "@/components/ui/select";
+import { ACCOUNT_TYPES } from "@/config/catalog";
 
 /**
  * Registration form (spec §34).
@@ -24,7 +26,7 @@ export function RegisterForm() {
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", phone: "", password: "" },
+    defaultValues: { name: "", email: "", phone: "", password: "", role: "USER" },
   });
 
   async function onSubmit(values: z.infer<typeof registerSchema>) {
@@ -103,6 +105,31 @@ export function RegisterForm() {
         {form.formState.errors.phone ? (
           <p className="text-xs text-danger">
             {form.formState.errors.phone.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="space-y-2">
+        <Label>نوع حساب کاربری</Label>
+        <Controller
+          control={form.control}
+          name="role"
+          render={({ field }) => (
+            <Select
+              value={field.value ?? "USER"}
+              onValueChange={field.onChange}
+              options={ACCOUNT_TYPES}
+              placeholder="نقش خود را انتخاب کنید"
+            />
+          )}
+        />
+        <p className="text-[11px] leading-4 text-muted">
+          مشاور املاک، سرمایه‌گذار، خریدار/فروشنده، معمار، مهندس عمران یا
+          نقشه‌بردار — قابل تغییر در پنل کاربری است.
+        </p>
+        {form.formState.errors.role ? (
+          <p className="text-xs text-danger">
+            {form.formState.errors.role.message}
           </p>
         ) : null}
       </div>

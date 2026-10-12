@@ -6,6 +6,7 @@ import {
   setUserStatus,
 } from "@/services/admin.service";
 import { z } from "zod";
+import { ROLE_VALUES } from "@/config/catalog";
 
 export const POST = apiHandler(
   async (
@@ -18,7 +19,7 @@ export const POST = apiHandler(
       request,
       z.object({
         action: z.enum(["role", "status"]),
-        role: z.enum(["ADMIN", "AGENT", "USER"]).optional(),
+        role: z.enum(ROLE_VALUES).optional(),
         status: z.enum(["ACTIVE", "PENDING", "DISABLED"]).optional(),
       }),
     );

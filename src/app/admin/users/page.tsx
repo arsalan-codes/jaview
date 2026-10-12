@@ -7,6 +7,7 @@ import { listUsersAdmin } from "@/services/admin.service";
 import { Card } from "@/components/ui/card";
 import { Pagination } from "@/components/search/pagination";
 import { z } from "zod";
+import { ROLE_VALUES } from "@/config/catalog";
 
 export const metadata: Metadata = {
   title: "مدیریت کاربران",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 const searchParamsSchema = z.object({
   search: z.string().max(120).optional(),
-  role: z.enum(["ADMIN", "AGENT", "USER"]).optional(),
+  role: z.enum(ROLE_VALUES).optional(),
   status: z.enum(["ACTIVE", "PENDING", "DISABLED"]).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });

@@ -39,9 +39,32 @@ export const PROPERTY_STATUSES: Option<PropertyStatus>[] = [
 ];
 
 export const ROLES: Option<Role>[] = [
-  { value: "ADMIN", label: "مدیر" },
-  { value: "AGENT", label: "مشاور" },
-  { value: "USER", label: "کاربر" },
+  { value: "ADMIN", label: "مدیر سیستم" },
+  { value: "AGENT", label: "مشاور املاک" },
+  { value: "INVESTOR", label: "سرمایه‌گذار" },
+  { value: "USER", label: "خریدار / فروشنده" },
+  { value: "ARCHITECT", label: "معمار" },
+  { value: "CIVIL_ENGINEER", label: "مهندس عمران" },
+  { value: "SURVEYOR", label: "نقشه‌بردار" },
+];
+
+/**
+ * Roles a visitor may self-select at registration — system admin is
+ * never self-assignable (it is granted by an existing admin or through
+ * the ADMIN_EMAILS bootstrap list).
+ */
+export const ACCOUNT_TYPES = ROLES.filter(
+  (role) => role.value !== "ADMIN",
+) as Option<Exclude<Role, "ADMIN">>[];
+
+export const ACCOUNT_TYPE_VALUES = ACCOUNT_TYPES.map(
+  (option) => option.value,
+) as [Role, ...Role[]];
+
+/** All roles, including system admin (admin-management UIs). */
+export const ROLE_VALUES = ROLES.map((option) => option.value) as [
+  Role,
+  ...Role[],
 ];
 
 /** Activity-log action codes with Persian labels (audit trail). */

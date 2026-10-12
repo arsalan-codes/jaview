@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACCOUNT_TYPE_VALUES } from "@/config/catalog";
 
 /**
  * Shared validation schemas (client + server use the same definitions).
@@ -21,6 +22,12 @@ export const registerSchema = z.object({
     .string()
     .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد.")
     .max(72, "رمز عبور حداکثر ۷۲ کاراکتر است."),
+  /**
+   * Self-declared account type (مشاور املاک، سرمایه‌گذار، خریدار/فروشنده،
+   * معمار، مهندس عمران، نقشه‌بردار). ADMIN is never self-assignable —
+   * system admins are granted by an existing admin or ADMIN_EMAILS.
+   */
+  role: z.enum(ACCOUNT_TYPE_VALUES).optional(),
 });
 
 export const loginSchema = z.object({

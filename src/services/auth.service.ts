@@ -1,4 +1,5 @@
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import type { Role } from "@/generated/prisma/enums";
 import { conflict, notFound, unauthenticated } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -38,29 +39,43 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
     }
   }
 
+  // The system owner boots into ADMIN via the ADMIN_EMAILS env list —
+  // this is the only self-service path to that role; everyone else gets
+  // the user-level account type they picked at registration.
+  const role = adminEmails().includes(input.email) ? "ADMIN" : (input.role ?? "USER");
+
   const user = await prisma.user.create({
     data: {
       name: input.name,
       email: input.email,
       phone: input.phone || null,
       passwordHash: await hashPassword(input.password),
-      role: "USER",
+      role,
       status: "ACTIVE",
     },
   });
 
   await prisma.activityLog.create({
     data: {
-      action: "REGISTER",
+      action: role === "ADMIN" ? "ADMIN_BOOTSTRAP" : "REGISTER",
       actorId: user.id,
       targetType: "USER",
       targetId: user.id,
+      metadata: { role },
     },
   });
 
-  logger.info("New user registered", { userId: user.id });
+  logger.info("New user registered", { userId: user.id, role });
 
   return toAuthUser(user);
+}
+
+/** Comma-separated owner addresses that bootstrap into ADMIN. */
+function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 export async function login(input: LoginInput): Promise<AuthUser> {
@@ -80,6 +95,26 @@ export async function login(input: LoginInput): Promise<AuthUser> {
   const valid = await verifyPassword(input.password, user.passwordHash);
   if (!valid) {
     throw unauthenticated("ایمیل یا رمز عبور نادرست است.");
+  }
+
+  // Accounts pre-dating the ADMIN_EMAILS bootstrap: the listed owner
+  // is promoted on their next successful login (audited).
+  if (user.role !== "ADMIN" && adminEmails().includes(user.email)) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { role: "ADMIN" },
+    });
+    await prisma.activityLog.create({
+      data: {
+        action: "ADMIN_BOOTSTRAP",
+        actorId: user.id,
+        targetType: "USER",
+        targetId: user.id,
+        metadata: { from: user.role, to: "ADMIN", via: "ADMIN_EMAILS" },
+      },
+    });
+    logger.warn("System admin promoted via ADMIN_EMAILS", { userId: user.id });
+    return toAuthUser({ ...user, role: "ADMIN" });
   }
 
   return toAuthUser(user);
@@ -219,7 +254,7 @@ export function toAuthUser(user: {
   name: string;
   email: string;
   phone: string | null;
-  role: "ADMIN" | "AGENT" | "USER";
+  role: Role;
   status: "ACTIVE" | "PENDING" | "DISABLED";
   avatarUrl: string | null;
   agentProfile?: { id: string } | null;

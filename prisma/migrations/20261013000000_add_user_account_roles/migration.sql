@@ -1,0 +1,6 @@
+-- Additional user account types selectable at registration.
+ALTER TYPE "Role" ADD VALUE 'INVESTOR';
+ALTER TYPE "Role" ADD VALUE 'ARCHITECT';
+ALTER TYPE "Role" ADD VALUE 'CIVIL_ENGINEER';
+ALTER TYPE "Role" ADD VALUE 'SURVEYOR';
+ALTER TYPE "ActivityAction" ADD VALUE 'ADMIN_BOOTSTRAP';

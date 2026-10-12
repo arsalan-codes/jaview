@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import type { Role } from "@/generated/prisma/enums";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -25,7 +26,7 @@ type AdminUser = {
   name: string;
   email: string;
   phone: string | null;
-  role: "ADMIN" | "AGENT" | "USER";
+  role: Role;
   status: "ACTIVE" | "PENDING" | "DISABLED";
   avatarUrl: string | null;
   createdAt: Date | string;

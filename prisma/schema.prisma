@@ -29,6 +29,10 @@ enum Role {
   ADMIN
   AGENT
   USER
+  INVESTOR
+  ARCHITECT
+  CIVIL_ENGINEER
+  SURVEYOR
 }
 
 enum UserStatus {
@@ -87,6 +91,7 @@ enum ActivityAction {
   DISABLE_USER
   ENABLE_USER
   DELETE_USER
+  ADMIN_BOOTSTRAP
   UPDATE_SETTINGS
 }
 

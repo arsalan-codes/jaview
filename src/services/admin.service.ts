@@ -1,8 +1,9 @@
-import { forbidden, validationError } from "@/lib/errors";
+import { forbidden, notFound, validationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { toPropertyCard } from "@/lib/dto";
 import { AuthUser } from "@/lib/rbac";
+import type { Role } from "@/generated/prisma/enums";
 
 /**
  * Admin domain service — every operation here requires ADMIN role,
@@ -85,7 +86,7 @@ export async function listUsersAdmin(
 export async function changeUserRole(
   user: AuthUser,
   targetId: string,
-  role: "ADMIN" | "AGENT" | "USER",
+  role: Role,
 ) {
   requireAdmin(user);
   if (targetId === user.id) {
@@ -95,6 +96,16 @@ export async function changeUserRole(
   const target = await prisma.user.findUniqueOrThrow({
     where: { id: targetId },
   });
+
+  // The system must never be left without an active admin.
+  if (target.role === "ADMIN" && role !== "ADMIN") {
+    const activeAdmins = await prisma.user.count({
+      where: { role: "ADMIN", status: "ACTIVE" },
+    });
+    if (activeAdmins <= 1) {
+      throw validationError("آخرین مدیر سیستم را نمی‌توانید عزل کنید.");
+    }
+  }
 
   const updated = await prisma.user.update({
     where: { id: targetId },
@@ -152,7 +163,10 @@ export async function deleteUser(user: AuthUser, targetId: string) {
     throw validationError("خودتان را نمی‌توانید حذف کنید.");
   }
 
-  await prisma.user.delete({ where: { id: targetId } });
+  const target = await prisma.user.findUnique({ where: { id: targetId } });
+  if (!target) throw notFound("کاربر پیدا نشد.");
+
+  await prisma.user.delete({ where: { id: target.id } });
 
   await prisma.activityLog.create({
     data: {
