@@ -410,10 +410,8 @@ export default async function PropertyDetailPage({
         </div>
       </section>
 
-      {/* Spacer so the fixed contact bar never covers the last content on mobile */}
-      <div className="h-20 lg:hidden" aria-hidden="true" />
-
       {/* Mobile sticky contact bar (spec §60) */}
+
       <MobileContactBar property={property} />
     </div>
   );
@@ -430,7 +428,7 @@ function MobileContactBar({
     : null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-soft bg-surface/95 p-3 shadow-pop backdrop-blur lg:hidden">
+    <div className="sticky bottom-0 z-40 -mx-4 border-t border-border-soft bg-surface/95 p-3 shadow-pop backdrop-blur sm:-mx-6 lg:hidden">
       <div className="mx-auto flex max-w-7xl items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold text-primary">

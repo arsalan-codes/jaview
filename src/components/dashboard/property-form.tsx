@@ -631,6 +631,7 @@ export function PropertyForm({
    * instead of failing silently.
    */
   const submittingRef = React.useRef(false);
+  const submitGestureRef = React.useRef(false);
 
   function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
     // A double click (slow network, impatient tap) must not run the
@@ -1381,7 +1382,7 @@ export function PropertyForm({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="iconSm"
+                        size="icon"
                         onClick={() => moveImage(index, -1)}
                         disabled={index === 0}
                         aria-label="انتقال به چپ"
@@ -1391,7 +1392,7 @@ export function PropertyForm({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="iconSm"
+                        size="icon"
                         onClick={() => moveImage(index, 1)}
                         disabled={index === images.length - 1}
                         aria-label="انتقال به راست"
@@ -1402,7 +1403,7 @@ export function PropertyForm({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="iconSm"
+                          size="icon"
                           onClick={() => setPrimary(index)}
                           aria-label="تنظیم به‌عنوان تصویر اصلی"
                         >
@@ -1412,7 +1413,7 @@ export function PropertyForm({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="iconSm"
+                        size="icon"
                         onClick={() => removeImage(index)}
                         className="text-danger hover:bg-danger-container"
                         aria-label="حذف تصویر"
@@ -1661,7 +1662,28 @@ export function PropertyForm({
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Button>
         ) : (
-          <Button type="submit" disabled={pending}>
+          /* Root-cause fix for the accidental-submit bug: this button is
+             NOT type="submit", so the form has no submit control at all —
+             nothing can fire implicit submission (Enter-in-input or the
+             mid-gesture toolbar swap at step 6→7). Real submission only
+             happens via requestSubmit from a gesture that began on this
+             button (pointerdown) or from keyboard activation. */
+          <Button
+            type="button"
+            disabled={pending}
+            onPointerDownCapture={() => {
+              submitGestureRef.current = true;
+            }}
+            onClick={(event) => {
+              if (event.detail !== 0 && !submitGestureRef.current) {
+                // A click whose pointer started elsewhere (the swapped
+                // toolbar slot) must not submit — treat it as nothing.
+                return;
+              }
+              submitGestureRef.current = false;
+              event.currentTarget.form?.requestSubmit();
+            }}
+          >
             {pending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : (

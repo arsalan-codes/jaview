@@ -557,7 +557,8 @@ export function Map3DExplorer({
         />
       </div>
 
-      {/* Quick places (custom buildings) */}
+      {/* Quick places (custom buildings) — hidden while a card/panel is open
+          so the focused content owns the bottom edge. */}
       {quickPlaces.length > 0 ? (
         <div dir="ltr" className="absolute inset-x-0 bottom-8 z-10 flex items-center gap-2 overflow-x-auto px-3 no-scrollbar lg:bottom-4 lg:justify-center">
           <span className="glass-dark flex h-8 shrink-0 items-center rounded-full px-3 text-[10px] font-bold text-white/70">

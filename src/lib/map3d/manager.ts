@@ -163,7 +163,7 @@ export class MapManager {
         compact: true,
         customAttribution: this.provider.attribution,
       }),
-      "bottom-right",
+      "top-left",
     );
     this.mapRef = map;
     this.cameraController = new CameraController(map, {

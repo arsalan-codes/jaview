@@ -484,6 +484,15 @@ body {
 }
 
 /* Marker pins (divIcon) — no default background */
+/* MapLibre attribution: keep it compact in the free top corner of the
+   map (bottom corners are occupied by the tray rows) and clickable. */
+.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 35;
+}
+
 .amlak-pin {
   background: transparent !important;
   border: none !important;

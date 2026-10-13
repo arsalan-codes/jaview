@@ -125,7 +125,7 @@ function Segmented<T extends string>({
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "rounded-md border px-3 py-1.5 text-xs font-bold transition-colors",
+            "flex min-h-11 items-center rounded-md border px-4 text-sm font-bold transition-colors",
             value === option.value
               ? "border-accent-600 bg-accent-600 text-white"
               : "border-border-soft bg-surface text-muted hover:border-accent-600/50 hover:text-foreground",
@@ -288,7 +288,7 @@ function PlacementPreview({
           aria-pressed={is3d}
           title={is3d ? "نمای دوبعدی" : "نمای سه‌بعدی"}
           className={cn(
-            "flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-bold shadow-card backdrop-blur transition-colors",
+            "flex items-center gap-1.5 rounded-md border px-3.5 py-2.5 text-sm font-bold shadow-card backdrop-blur transition-colors",
             is3d
               ? "border-accent-600 bg-accent-600 text-white"
               : "border-border-soft bg-surface/95 text-foreground hover:bg-surface",
@@ -301,7 +301,7 @@ function PlacementPreview({
           type="button"
           onClick={toggleFullscreen}
           title={isFullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه"}
-          className="flex items-center gap-1.5 rounded-md border border-border-soft bg-surface/95 px-2.5 py-1.5 text-xs font-bold text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
+          className="flex items-center gap-1.5 rounded-md border border-border-soft bg-surface/95 px-3.5 py-2.5 text-sm font-bold text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
         >
           {isFullscreen ? (
             <Minimize2 className="size-3.5" aria-hidden="true" />
@@ -525,7 +525,7 @@ export function PlacementEditor({
                 className="absolute inset-0 flex items-center justify-center transition-transform duration-150"
                 style={{ transform: `rotate(${value.headingDegrees}deg)` }}
               >
-                <ArrowUp className="size-7 text-accent-600" />
+                <ArrowUp className="size-11 text-accent-600" />
               </div>
             </div>
 

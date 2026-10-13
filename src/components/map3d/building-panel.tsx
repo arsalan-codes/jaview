@@ -301,7 +301,9 @@ export function PropertyMiniCard({
     <aside
       className={cn(
         "z-30 overflow-hidden border border-white/10 bg-[#0a1626]/95 text-white shadow-2xl backdrop-blur-xl",
-        "fixed inset-x-0 bottom-0 rounded-t-2xl",
+        // Mobile: dock above the controls/trays strip (toolbar ~bottom-36)
+        // so the card never covers them; desktop stays the right panel.
+        "fixed inset-x-0 bottom-40 rounded-t-2xl",
         "lg:absolute lg:inset-x-auto lg:bottom-20 lg:right-4 lg:w-[320px] lg:rounded-2xl",
       )}
       aria-label={`ملک: ${title}`}
