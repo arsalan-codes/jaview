@@ -16,7 +16,7 @@ function getSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export const SESSION_COOKIE = "malekano_session";
+export const SESSION_COOKIE = "jaview_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 export async function signSessionToken(

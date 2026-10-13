@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "malekano-theme";
+const STORAGE_KEY = "jaview-theme";
 
 /**
  * Light / dark theme toggle (M3-inspired theming).

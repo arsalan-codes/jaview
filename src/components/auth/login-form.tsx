@@ -42,7 +42,7 @@ export function LoginForm() {
         return;
       }
 
-      toast.success("به ملکانو خوش آمدید");
+      toast.success("به جاویو خوش آمدید");
       router.push("/dashboard");
       router.refresh();
     } catch {

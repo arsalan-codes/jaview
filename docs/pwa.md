@@ -1,4 +1,4 @@
-# راهنمای PWA — ملکانو
+# راهنمای PWA — جاویو
 
 ## اجزا
 - `src/app/manifest.ts` — id `"/"`, start/scope `"/"`, display `standalone`, dir `rtl`, lang `fa`، رنگ‌های تم، آیکون‌ها 192/512 (any) + `icon-512-maskable.png` (purpose=`maskable`، محتوا در ناحیهٔ امن ۸۰٪).
@@ -16,10 +16,10 @@
 | پاسخ با `Cache-Control: no-store|no-cache|private` | عبور | نیت سرور محترم شمرده می‌شود |
 
 ## خروج و نشت داده
-`logout()` (src/lib/auth-client.ts) علاوه بر فراخوانی API، کش‌های `malekano-runtime-*` را حذف می‌کند تا صفحهٔ شخصی حساب قبلی آفلاین برنگردد. فقط کش‌های prefix `malekano-` این برنامه دستکاری می‌شوند.
+`logout()` (src/lib/auth-client.ts) علاوه بر فراخوانی API، کش‌های `jaview-runtime-*` را حذف می‌کند تا صفحهٔ شخصی حساب قبلی آفلاین برنگردد. فقط کش‌های prefix `jaview-` این برنامه دستکاری می‌شوند.
 
 ## چرخهٔ به‌روزرسانی
-`VERSION` در sw.js نسخه‌بندی کش‌هاست؛ در activate فقط کش‌های `malekano-*` قدیمی حذف می‌شوند. `skipWaiting` + `clients.claim` فعال‌اند؛ HTML همیشه network-first است پس نسخهٔ جدید سریع تحویل می‌شود. **آزمون مورد انتظار هر انتشار:** نصب، آفلاین (صفحهٔ عمومی + فالبک)، خروج آفلاین، رفرش، و تب دوم با نسخهٔ جدید.
+`VERSION` در sw.js نسخه‌بندی کش‌هاست؛ در activate فقط کش‌های `jaview-*` قدیمی حذف می‌شوند. `skipWaiting` + `clients.claim` فعال‌اند؛ HTML همیشه network-first است پس نسخهٔ جدید سریع تحویل می‌شود. **آزمون مورد انتظار هر انتشار:** نصب، آفلاین (صفحهٔ عمومی + فالبک)، خروج آفلاین، رفرش، و تب دوم با نسخهٔ جدید.
 
 ## آزمون واقعی اجراشده
 - رجیستر SW در بیلد production ✓ (Playwright: `serviceWorker.getRegistration()` فعال).

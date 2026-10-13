@@ -138,7 +138,7 @@ async function viaB2Native(origins: string[]): Promise<void> {
       bucketId,
       corsRules: [
         {
-          corsRuleName: "malekanoBrowserUpload",
+          corsRuleName: "javiewBrowserUpload",
           allowedOrigins: origins,
           allowedOperations: [
             "b2_upload_file",

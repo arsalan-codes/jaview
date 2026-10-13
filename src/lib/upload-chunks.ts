@@ -12,7 +12,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * abort must present back. Server-side state stays at zero.
  */
 export function chunkUploadToken(uploadId: string, ownerId: string): string {
-  const secret = process.env.AUTH_SECRET ?? "malekano-dev-secret";
+  const secret = process.env.AUTH_SECRET ?? "jaview-dev-secret";
   return createHmac("sha256", secret).update(`model-chunks:${uploadId}:${ownerId}`).digest("hex");
 }
 

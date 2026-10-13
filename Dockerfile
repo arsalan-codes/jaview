@@ -1,5 +1,5 @@
 # ============================================================================
-# Malekano — Production Dockerfile (multi-stage, Turbopack standalone output)
+# Jaview — Production Dockerfile (multi-stage, Turbopack standalone output)
 # ============================================================================
 
 FROM node:22-alpine AS deps

@@ -1,4 +1,4 @@
-/* Malekano service worker — offline fallback + static caching.
+/* Jaview service worker — offline fallback + static caching.
  *
  * Policy (docs/pwa.md):
  *  - hashed build assets (/\_next/static, /uploads, media extensions):
@@ -9,12 +9,12 @@
  *    response with Cache-Control no-store/no-cache/private — the server
  *    marks personalized HTML and the worker must respect that (a logged-
  *    out device must not resurface someone's dashboard offline).
- *  - caches live under the `malekano-` prefix only; foreign same-origin
+ *  - caches live under the `jaview-` prefix only; foreign same-origin
  *    caches are left untouched.
  */
 const VERSION = "v3";
-const STATIC_CACHE = `malekano-static-${VERSION}`;
-const RUNTIME_CACHE = `malekano-runtime-${VERSION}`;
+const STATIC_CACHE = `jaview-static-${VERSION}`;
+const RUNTIME_CACHE = `jaview-runtime-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const RUNTIME_LIMIT = 60;
 
@@ -63,7 +63,11 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("malekano-") && key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+            .filter((key) =>
+            (key.startsWith("jaview-") || key.startsWith("malekano-")) &&
+            key !== STATIC_CACHE &&
+            key !== RUNTIME_CACHE,
+          )
             .map((key) => caches.delete(key)),
         ),
       )

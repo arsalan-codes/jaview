@@ -6,7 +6,7 @@ import { TrustChips } from "@/components/marketing/trust-chips";
 
 /**
  * Closing CTA — photograph under a deep navy wash with an accent glow,
- * mirroring the reference site's gradient closer but in the Malekano
+ * mirroring the reference site's gradient closer but in the Jaview
  * identity. The photo is texture only; every line of copy sits on the
  * scrim so contrast never drops.
  */

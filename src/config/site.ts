@@ -3,25 +3,25 @@
  */
 
 export const site = {
-  name: "ملکانو",
-  nameEn: "Malekano",
+  name: "جاویو",
+  nameEn: "Jaview",
   tagline: "سامانهٔ تخصصی خرید، فروش و اجارهٔ ملک",
   description:
-    "ملکانو، سامانهٔ خرید، فروش و اجارهٔ املاک؛ آگهی‌های بازبینی‌شده با جست‌وجوی دقیق، نقشهٔ تعاملی و پشتیبانی تا پایان معامله.",
+    "جاویو، سامانهٔ خرید، فروش و اجارهٔ املاک؛ آگهی‌های بازبینی‌شده با جست‌وجوی دقیق، نقشهٔ تعاملی و پشتیبانی تا پایان معامله.",
   heroTitle: "ملک مناسب خود را با اطمینان پیدا کنید",
   /** Trailing fragment of `heroTitle` rendered in the accent color. */
   heroTitleAccent: "پیدا کنید",
   heroSubtitle:
     "با نقشهٔ تعاملی، فیلترهای پیشرفته و آگهی‌های بازبینی‌شدهٔ مشاوران معتبر، ملک مورد نظر خود را دقیق‌تر جست‌وجو کنید.",
-  email: "info@malekano.ir",
+  email: "info@jaview.ir",
   phone: "09355194710",
   /** E.164 form for tel:/WhatsApp links (Iran mobile: 09… → +989…). */
   phoneIntl: "+989355194710",
   address: "آذربایجان غربی، سلماس",
   social: {
-    instagram: "https://instagram.com/malekano",
-    telegram: "https://t.me/malekano",
-    twitter: "https://x.com/malekano",
+    instagram: "https://instagram.com/jaview",
+    telegram: "https://t.me/jaview",
+    twitter: "https://x.com/jaview",
     whatsapp: "https://wa.me/989355194710",
   },
 } as const;

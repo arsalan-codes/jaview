@@ -23,7 +23,7 @@ export function StatsSection({ stats }: { stats: PublicStats }) {
       <SectionHeading
         align="center"
         eyebrow="آمار و اعتماد"
-        title="ملکانو در یک نگاه"
+        title="جاویو در یک نگاه"
         subtitle="آمار زندهٔ سامانه؛ با انتشار هر آگهی تازه به‌روزرسانی می‌شود."
       />
 

@@ -69,7 +69,7 @@ export type PropertyModelData = {
   } | null;
 };
 
-const STREET_PROVIDER = "malekano-map";
+const STREET_PROVIDER = "jaview-map";
 const SATELLITE_PROVIDER = "satellite-imagery";
 const MODEL_LAYER_ID = "property-model";
 

@@ -10,7 +10,7 @@ import { toPersianDigits } from "@/lib/format";
 export const metadata: Metadata = pageMetadata({
   path: "/contact",
   title: "تماس با ما",
-  description: "اطلاعات تماس با تیم پشتیبانی ملکانو؛ تلفن، ایمیل و نشانی دفتر.",
+  description: "اطلاعات تماس با تیم پشتیبانی جاویو؛ تلفن، ایمیل و نشانی دفتر.",
 });
 
 export default function ContactPage() {

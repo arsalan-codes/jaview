@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   path: "/privacy",
   title: "حریم خصوصی",
-  description: "سیاست حریم خصوصی ملکانو.",
+  description: "سیاست حریم خصوصی جاویو.",
 });
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       </h2>
       <p>
         هنگام ثبت‌نام، نام، ایمیل و شماره موبایل شما در پایگاه
-        دادهٔ ملکانو ذخیره می‌شود. این اطلاعات فقط برای ارائهٔ
+        دادهٔ جاویو ذخیره می‌شود. این اطلاعات فقط برای ارائهٔ
         خدمات و ارتباط با شما استفاده می‌شود و جز در موارد
         ذکرشده در همین سند یا الزام قانونی، با اشخاص ثالث به
         اشتراک گذاشته نمی‌شود.

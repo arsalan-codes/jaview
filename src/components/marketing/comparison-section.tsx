@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { cn } from "@/lib/utils";
 
 /**
- * Comparison band — "Malekano in front of the alternatives".
+ * Comparison band — "Jaview in front of the alternatives".
  *
  * The alternatives are *methods* (a paper desk, a messenger app), never a
  * named competitor, so every cell below is a claim about our own product
@@ -116,8 +116,8 @@ export function ComparisonSection() {
         <SectionHeading
           align="center"
           eyebrow="مقایسه شفاف"
-          title="چرا ملکانو، نه فقط یک فهرست آگهی؟"
-          subtitle="جست‌وجوی حضوری در دفاتر و پیمایش کانال‌های پیام‌رسان زمان‌بر است و احتمال خطا دارد. جدول زیر ملکانو را با این دو روش مقایسه می‌کند."
+          title="چرا جاویو، نه فقط یک فهرست آگهی؟"
+          subtitle="جست‌وجوی حضوری در دفاتر و پیمایش کانال‌های پیام‌رسان زمان‌بر است و احتمال خطا دارد. جدول زیر جاویو را با این دو روش مقایسه می‌کند."
         />
 
         {/* Mobile (<sm): the same rows as compact cards — no horizontal
@@ -133,7 +133,7 @@ export function ComparisonSection() {
                 {row.feature}
               </p>
               <div className="mt-2.5 grid grid-cols-3 gap-2">
-                <StatusChip label="ملکانو" mark={row.us} strong />
+                <StatusChip label="جاویو" mark={row.us} strong />
                 <StatusChip label="مراجعهٔ حضوری به دفاتر" mark={row.desk} />
                 <StatusChip label="پیام‌رسان‌ها" mark={row.chat} />
               </div>
@@ -150,7 +150,7 @@ export function ComparisonSection() {
         <div dir="ltr" className="mt-10 hidden overflow-x-auto rounded-card border border-border-soft bg-surface shadow-card sm:block">
           <table dir="rtl" className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">
-              مقایسهٔ ملکانو با مراجعهٔ حضوری به دفاتر و پیام‌رسان‌ها
+              مقایسهٔ جاویو با مراجعهٔ حضوری به دفاتر و پیام‌رسان‌ها
             </caption>
             <thead>
               <tr className="border-b border-border-soft">
@@ -164,7 +164,7 @@ export function ComparisonSection() {
                   scope="col"
                   className="bg-secondary-container/40 px-3 py-4 text-center text-xs font-black text-secondary sm:px-4 sm:text-sm"
                 >
-                  ملکانو
+                  جاویو
                 </th>
                 <th
                   scope="col"

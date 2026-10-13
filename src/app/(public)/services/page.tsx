@@ -8,9 +8,9 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = pageMetadata({
   path: "/services",
-  title: "خدمات تخصصی ملکانو",
+  title: "خدمات تخصصی جاویو",
   description:
-    "چهار خدمت تخصصی ملکانو — معماری و نقشه‌کشی، نقشه‌برداری UTM، عکاسی هوایی و طراحی سه‌بعدی — برای مالکان، سازندگان و مشاوران.",
+    "چهار خدمت تخصصی جاویو — معماری و نقشه‌کشی، نقشه‌برداری UTM، عکاسی هوایی و طراحی سه‌بعدی — برای مالکان، سازندگان و مشاوران.",
 });
 
 /**
@@ -27,12 +27,12 @@ export default function ServicesIndexPage() {
           className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
         />
         <div className="relative z-10 mx-auto max-w-4xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-          <span className="eyebrow">خدمات تخصصی ملکانو</span>
+          <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
             از برداشت زمین تا معرفی پروژه
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-            چهار خدمت تخصصی ملکانو برای مالکان، سازندگان و مشاوران؛ با یک
+            چهار خدمت تخصصی جاویو برای مالکان، سازندگان و مشاوران؛ با یک
             تیم فنی، از نقشهٔ اولیه تا مدل سه‌بعدی و بازاریابی پروژه.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -252,11 +252,11 @@ describe("GeoJSON validation", () => {
 /* ---------------------------------------------------------------- provider */
 
 describe("map provider registry", () => {
-  it("defaults to the Malekano house style with OSM attribution", () => {
+  it("defaults to the Jaview house style with OSM attribution", () => {
     const provider = getMapProvider();
     expect(provider.id).toBe(DEFAULT_MAP_PROVIDER_ID);
-    expect(provider.id).toBe("malekano-map");
-    expect(provider.styleUrl).toBe("/styles/malekano.json");
+    expect(provider.id).toBe("jaview-map");
+    expect(provider.styleUrl).toBe("/styles/jaview.json");
     expect(provider.attribution).toContain("openstreetmap.org/copyright");
     expect(OSM_ATTRIBUTION).toContain("OpenFreeMap");
   });
@@ -330,10 +330,10 @@ describe("capabilities and model URL policy", () => {
     const original = process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS;
     try {
       process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS =
-        "bucket.r2.cloudflarestorage.com, cdn.malekano.ir ,,  ";
+        "bucket.r2.cloudflarestorage.com, cdn.jaview.ir ,,  ";
       expect(defaultAllowedModelHosts()).toEqual([
         "bucket.r2.cloudflarestorage.com",
-        "cdn.malekano.ir",
+        "cdn.jaview.ir",
       ]);
       process.env.NEXT_PUBLIC_ALLOWED_MODEL_HOSTS = "";
       expect(defaultAllowedModelHosts()).toEqual([]);

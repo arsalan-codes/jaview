@@ -265,7 +265,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="شهرها و مناطق"
             title="مناطق محبوب"
-            subtitle="شهرهای پرطرفدار ملکانو."
+            subtitle="شهرهای پرطرفدار جاویو."
             actionHref="/properties"
             actionLabel="مشاهده همه"
           />

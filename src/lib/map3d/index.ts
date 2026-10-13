@@ -33,7 +33,7 @@ export {
 } from "./types";
 export {
   DEFAULT_MAP_PROVIDER_ID,
-  MALEKANO_MAP,
+  JAVIEW_MAP,
   OSM_ATTRIBUTION,
   SATELLITE_IMAGERY,
   getMapProvider,

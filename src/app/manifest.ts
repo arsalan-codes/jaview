@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
     name: site.name,
-    short_name: "ملکانو",
+    short_name: "جاویو",
     description: site.description,
     start_url: "/",
     scope: "/",

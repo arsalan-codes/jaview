@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   authors: [{ name: site.name }],
-  generator: "Malekano",
+  generator: "Jaview",
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ملکانو",
+    title: "جاویو",
   },
 };
 
@@ -72,7 +72,7 @@ export default function RootLayout({
         {/* Apply the stored theme before first paint (no FOUC). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("malekano-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("jaview-theme");if(!t){t=localStorage.getItem("malekano-theme");if(t){try{localStorage.setItem("jaview-theme",t);localStorage.removeItem("malekano-theme")}catch(e){}}}if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
           }}
         />
         <QueryProvider>

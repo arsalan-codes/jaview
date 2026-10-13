@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   Design tokens — ملکانو
+   Design tokens — جاویو
    Material 3-inspired semantic architecture.
 
    Two families of color tokens:

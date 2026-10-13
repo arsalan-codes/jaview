@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   path: "/rules",
   title: "قوانین و مقررات",
-  description: "قوانین و مقررات استفاده از سامانهٔ ملکانو.",
+  description: "قوانین و مقررات استفاده از سامانهٔ جاویو.",
 });
 
 export default function RulesPage() {
@@ -49,7 +49,7 @@ export default function RulesPage() {
         ۵. تغییر قوانین
       </h2>
       <p>
-        ملکانو می‌تواند این قوانین را در آینده تغییر دهد؛ نسخهٔ
+        جاویو می‌تواند این قوانین را در آینده تغییر دهد؛ نسخهٔ
         به‌روز همواره در همین صفحه منتشر می‌شود.
       </p>
     </ContentPage>

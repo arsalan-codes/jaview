@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/credits",
   title: "منابع و ارجاعات",
   description:
-    "پدیدآورنده، عنوان و لایسنس تصاویر و فونت‌های استفاده‌شده در ملکانو.",
+    "پدیدآورنده، عنوان و لایسنس تصاویر و فونت‌های استفاده‌شده در جاویو.",
 });
 
 type Credit = {

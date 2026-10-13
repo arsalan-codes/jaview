@@ -1,4 +1,4 @@
-# ملکانو — راهنمای دیپلوی (Vercel + Neon)
+# جاویو — راهنمای دیپلوی (Vercel + Neon)
 
 معماری پروداکشن: **Vercel** (اپلیکیشن) + **Neon** (دیتابیس Postgres
 serverless) + **Cloudflare R2 یا AWS S3** (فایل‌های آپلودی — تصاویر و
@@ -145,17 +145,17 @@ Rules، یا R2 → Settings → CORS Policy): اجازهٔ `GET, HEAD, PUT` ا�
 ## ۵. دامنه
 
 Project → Settings → Domains → دامنهٔ خود را اضافه کنید و رکوردهای
-DNS را طبق راهنمای Vercel تنظیم کنید (برای `malekano.ir` یک رکورد
+DNS را طبق راهنمای Vercel تنظیم کنید (برای `jaview.ir` یک رکورد
 `A` یا `CNAME`). گواهی TLS خودکار صادر می‌شود.
 
 ## ۶. چک‌لیست بعد از دیپلوی
 
 - [ ] صفحهٔ اصلی و جزئیات آگهی باز می‌شود
-- [ ] ورود/ثبت‌نام کار می‌کند (کوکی `malekano_session`)
+- [ ] ورود/ثبت‌نام کار می‌کند (کوکی `jaview_session`)
 - [ ] آپلود تصویر → فایل در R2 ذخیره و نمایش داده می‌شود
 - [ ] آپلود مدل GLB → بررسی سمت سرور → نمایش سه‌بعدی روی نقشه
 - [ ] نقشه ۳بعدی و fallback ۲بعدی (مرورگر بدون WebGL)
-- [ ] PWA: manifest و service worker (`malekano-static-v2`)
+- [ ] PWA: manifest و service worker (`jaview-static-v2`)
 - [ ] اتریبیویشن OpenStreetMap/Esri روی نقشه‌ها دیده می‌شود
 
 ## دیپلوی Docker (جایگزین)

@@ -57,7 +57,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
         />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
-          <span className="eyebrow">خدمات تخصصی ملکانو</span>
+          <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
             {service.title}
           </h1>
@@ -87,7 +87,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div>
-            <SectionHeading eyebrow="چرا ملکانو؟" title={service.whyTitle} />
+            <SectionHeading eyebrow="چرا جاویو؟" title={service.whyTitle} />
             <p className="mt-5 text-sm leading-8 text-muted sm:text-base">
               {service.whyBody}
             </p>

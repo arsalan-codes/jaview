@@ -11,7 +11,7 @@ import { X, Share, Download } from "lucide-react";
  *   «Add to Home Screen» hint instead.
  * A dismissal is remembered; an installed app never sees the banner.
  */
-const DISMISS_KEY = "malekano-install-dismissed";
+const DISMISS_KEY = "jaview-install-dismissed";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -84,14 +84,14 @@ export function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-label="نصب اپلیکیشن ملکانو"
+      aria-label="نصب اپلیکیشن جاویو"
       className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-card border border-border-soft bg-surface p-3 shadow-pop"
     >
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-600 text-white">
         <Download className="size-5" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-foreground">نصب ملکانو</p>
+        <p className="text-sm font-bold text-foreground">نصب جاویو</p>
         <p className="truncate text-[11px] text-muted">
           {isIos()
             ? "از منوی Share گزینهٔ «Add to Home Screen» را بزنید"

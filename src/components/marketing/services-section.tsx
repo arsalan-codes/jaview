@@ -18,7 +18,7 @@ export function ServicesSection() {
           align="center"
           eyebrow="خدمات تخصصی"
           title="فراتر از آگهی، در کنار پروژهٔ شما"
-          subtitle="چهار خدمت تخصصی ملکانو برای مالکان، سازندگان و مشاوران؛ از برداشت زمین تا معرفی پروژه."
+          subtitle="چهار خدمت تخصصی جاویو برای مالکان، سازندگان و مشاوران؛ از برداشت زمین تا معرفی پروژه."
         />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

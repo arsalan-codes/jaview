@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
   title: "درباره ما",
   description:
-    "ملکانو سامانهٔ تخصصی خرید، فروش و اجارهٔ املاک است؛ با هدف بازاری ساده، شفاف و قابل‌اعتماد.",
+    "جاویو سامانهٔ تخصصی خرید، فروش و اجارهٔ املاک است؛ با هدف بازاری ساده، شفاف و قابل‌اعتماد.",
 });
 
 export default function AboutPage() {

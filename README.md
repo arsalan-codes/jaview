@@ -1,4 +1,4 @@
-# ملکانو — Malekano
+# جاویو — Jaview
 
 پلتفرم فارسی (RTL) خرید، فروش و اجاره ملک — ملک، ویلا، آپارتمان، زمین، دفتر و مغازه، با مشاوران تأییدشده، نقشه، آگهی‌های واقعی از پایگاه‌داده PostgreSQL و پنل مدیریت.
 
@@ -136,7 +136,7 @@ DATABASE_URL="<neon-pooled-url>" DIRECT_URL="<neon-direct-url>" npx prisma migra
 ```bash
 AUTH_SECRET="<random-32-chars>" docker compose up -d --build
 # یا:
-docker build -t malekano . && docker run -p 3000:3000 --env-file .env malekano
+docker build -t jaview . && docker run -p 3000:3000 --env-file .env jaview
 ```
 
 `output: "standalone"` فقط هنگام بیلد Docker (با `DOCKER_BUILD=1`) فعال

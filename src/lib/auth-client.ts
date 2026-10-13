@@ -1,9 +1,9 @@
 "use client";
 
 /** Prefix of every cache this app creates — purge is namespace-scoped. */
-const CACHE_PREFIX = "malekano-";
+const CACHE_PREFIX = "jaview-";
 /** Runtime/page caches drop on logout; the static precache survives. */
-const RUNTIME_PREFIX = "malekano-runtime-";
+const RUNTIME_PREFIX = "jaview-runtime-";
 
 /**
  * Client-side logout: posts to /api/auth/logout, purges personalized

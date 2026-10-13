@@ -34,7 +34,7 @@ export const OSM_ATTRIBUTION =
   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>';
 
 /**
- * The Malekano house style — a hand-written vector style over the
+ * The Jaview house style — a hand-written vector style over the
  * OpenFreeMap planet tiles (OpenMapTiles schema) in the brand palette:
  * soft blue-gray ground, light water, accent-tinted motorways and navy
  * place labels with Persian names first. Hosted under `public/styles/`
@@ -42,10 +42,10 @@ export const OSM_ATTRIBUTION =
  * must remain visible (MapLibre renders it via AttributionControl).
  * Registered first so it is also the default provider.
  */
-export const MALEKANO_MAP: MapProvider = {
-  id: "malekano-map",
-  name: "نقشه ملکانو",
-  styleUrl: "/styles/malekano.json",
+export const JAVIEW_MAP: MapProvider = {
+  id: "jaview-map",
+  name: "نقشه جاویو",
+  styleUrl: "/styles/jaview.json",
   attribution: OSM_ATTRIBUTION,
   terrain: null,
 };
@@ -60,7 +60,7 @@ export const MALEKANO_MAP: MapProvider = {
  * 3D building extrusions, roads and place labels instead of
  * going flat — the renderer detects the vector `building`
  * layer and adds its own extrusion on top, exactly as it does
- * for the Malekano style. The Esri credit travels with the raster
+ * for the Jaview style. The Esri credit travels with the raster
  * source itself (MapLibre renders it next to the OSM credit below).
  */
 export const SATELLITE_IMAGERY: MapProvider = {
@@ -71,11 +71,11 @@ export const SATELLITE_IMAGERY: MapProvider = {
   terrain: null,
 };
 
-export const DEFAULT_MAP_PROVIDER_ID = MALEKANO_MAP.id;
+export const DEFAULT_MAP_PROVIDER_ID = JAVIEW_MAP.id;
 
 const registry = new Map<string, MapProvider>();
 
-for (const provider of [MALEKANO_MAP, SATELLITE_IMAGERY]) {
+for (const provider of [JAVIEW_MAP, SATELLITE_IMAGERY]) {
   registry.set(provider.id, provider);
 }
 

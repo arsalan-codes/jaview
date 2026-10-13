@@ -27,7 +27,7 @@ export const PIN_PROPERTY_OUTLINE = "#075985";
 
 /** Caps + storage key for user pins. */
 export const MAX_PINS = 50;
-export const PINS_STORAGE_KEY = "malekano-map3d-pins";
+export const PINS_STORAGE_KEY = "jaview-map3d-pins";
 
 /** Progressive 3D: extrusion layer fades in from z15 and is solid at z16. */
 export const BUILDINGS_MIN_ZOOM = 15;

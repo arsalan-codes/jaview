@@ -37,7 +37,7 @@ describe("toServingUrl", () => {
   it("rewrites the B2 friendly URL to the proxy", () => {
     expect(
       toServingUrl(
-        "https://f003.backblazeb2.com/file/malekano-uploads/2026/1760000000000-ab12cd34ef.webp",
+        "https://f003.backblazeb2.com/file/jaview-uploads/2026/1760000000000-ab12cd34ef.webp",
       ),
     ).toBe(`${FILE_PROXY_PREFIX}2026/1760000000000-ab12cd34ef.webp`);
   });
@@ -45,12 +45,12 @@ describe("toServingUrl", () => {
   it("rewrites S3 virtual-hosted and path-style URLs", () => {
     expect(
       toServingUrl(
-        "https://malekano-uploads.s3.eu-central-003.amazonaws.com/2026/1760000000000-ab12cd34ef.webp",
+        "https://jaview-uploads.s3.eu-central-003.amazonaws.com/2026/1760000000000-ab12cd34ef.webp",
       ),
     ).toBe(`${FILE_PROXY_PREFIX}2026/1760000000000-ab12cd34ef.webp`);
     expect(
       toServingUrl(
-        "https://s3.eu-central-003.backblazeb2.com/malekano-uploads/2026/1760000000000-ab12cd34ef.glb",
+        "https://s3.eu-central-003.backblazeb2.com/jaview-uploads/2026/1760000000000-ab12cd34ef.glb",
       ),
     ).toBe(`${FILE_PROXY_PREFIX}2026/1760000000000-ab12cd34ef.glb`);
   });
@@ -65,8 +65,8 @@ describe("toServingUrl", () => {
   it("keeps bucket URLs with non-upload key shapes as-is", () => {
     expect(
       toServingUrl(
-        "https://f003.backblazeb2.com/file/malekano-uploads/docs/readme.md",
+        "https://f003.backblazeb2.com/file/jaview-uploads/docs/readme.md",
       ),
-    ).toBe("https://f003.backblazeb2.com/file/malekano-uploads/docs/readme.md");
+    ).toBe("https://f003.backblazeb2.com/file/jaview-uploads/docs/readme.md");
   });
 });

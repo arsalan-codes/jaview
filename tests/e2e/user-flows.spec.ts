@@ -100,7 +100,7 @@ test.describe("change password", () => {
 
     // Snapshot the cookie while it is still backed by a DB session.
     const cookie = (await context.cookies()).find(
-      (c) => c.name === "malekano_session",
+      (c) => c.name === "jaview_session",
     );
     expect(cookie, "session cookie after login").toBeTruthy();
 
