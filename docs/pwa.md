@@ -5,6 +5,7 @@
 - `public/sw.js` — Service Worker دستی، فقط در production ثبت می‌شود (`src/components/providers/service-worker-registrar.tsx`).
 - `src/app/offline/` — fallback آفلاین (precache + auto-reload روی رخداد `online`).
 - `src/components/providers/install-prompt.tsx` — بنر نصب: رویداد `beforeinstallprompt` (Chromium/Android) یا راهنمای Share→«Add to Home Screen» برای iOS؛ ردشدن در localStorage ذخیره می‌شود؛ در حالت standalone نمایش داده نمی‌شود.
+- `src/components/pwa/splash-gate.tsx` + `public/pwa-start.html` — صفحهٔ ورودی PWA: در هر cold-start حالت standalone، لوگوموشن کالیگرافی جاویو (کپی بایت‌به‌بایت فایل کاربر + پل `postMessage` پایان) تمام‌صفحه پخش می‌شود و بعد محو می‌گردد. فقط standalone (یا iOS `navigator.standalone`)؛ هر ناوبری درون‌برنامه‌ای تکرارش نمی‌کند (نگهبان `sessionStorage`)؛ با `prefers-reduced-motion` کلاً رد می‌شود؛ `?splash=1` پیش‌نمایش اجباری در هر محیطی می‌دهد (فلگ سشن را نمی‌نویسد). تم به‌صورت زنده از اپ به هنر پل می‌شود (`jaview:theme-change`)؛ پایان انیمیشن یا تایمر سخت ۸.۷ ثانیه‌ای اورلی را برمی‌دارد؛ اسکرول هنگام پخش قفل است. `/pwa-start.html` در precache سواورکر است تا آفلاین هم پخش شود؛ `background_color` مانیفست به `#101F2A` (پس‌زمینهٔ هنر) تغییر کرد تا اسپلش بومی کروم بی‌درز به موشن برسد.
 
 ## سیاست کش (جدول معیار)
 | منبع | سیاست | علت |

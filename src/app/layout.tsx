@@ -14,6 +14,7 @@ import { Toaster } from "sonner";
 import { site } from "@/config/site";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ServiceWorkerRegistrar } from "@/components/providers/service-worker-registrar";
+import { SplashGate } from "@/components/pwa/splash-gate";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -78,6 +79,7 @@ export default function RootLayout({
         <QueryProvider>
           {children}
           <ServiceWorkerRegistrar />
+          <SplashGate />
           <Toaster
             position="bottom-center"
             richColors
