@@ -96,7 +96,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
                 className={cn(
                   "group relative flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                   active
-                    ? "bg-secondary-container text-secondary"
+                    ? "bg-secondary-container text-on-secondary-container"
                     : "text-foreground/80 hover:bg-primary-container hover:text-foreground",
                 )}
               >
@@ -146,7 +146,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
                 className={cn(
                   "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                   active
-                    ? "bg-secondary-container text-secondary"
+                    ? "bg-secondary-container text-on-secondary-container"
                     : "text-foreground/80 hover:bg-primary-container hover:text-foreground",
                 )}
               >

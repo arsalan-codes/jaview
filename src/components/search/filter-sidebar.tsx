@@ -305,7 +305,7 @@ export function FilterSidebar({
               className={`flex min-h-11 items-center rounded-md px-3 text-start text-sm transition-colors ${
                 optionLabelOf(PRICE_OPTIONS, `${filters.minPrice}-${filters.maxPrice}`) ===
                 option.label
-                  ? "bg-secondary-container text-secondary"
+                  ? "bg-secondary-container text-on-secondary-container font-bold"
                   : "text-muted hover:bg-primary-container"
               }`}
             >

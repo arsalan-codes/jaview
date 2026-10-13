@@ -21,8 +21,58 @@ type GalleryProps = {
 export function PropertyGallery({ images, title }: GalleryProps) {
   const [index, setIndex] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
+  const lightboxRef = React.useRef<HTMLDivElement>(null);
+  const lightboxTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const wasOpenRef = React.useRef(false);
 
   const current = images[index] ?? null;
+
+  // Focus management: on open, focus the dialog; Tab cycles inside it;
+  // Escape closes and focus returns to the opener. Body scroll locks
+  // while open (WCAG 2.4.3 / modal dialog expectations).
+  React.useEffect(() => {
+    if (!lightboxOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        lightboxTriggerRef.current?.focus();
+        document.body.style.overflow = "";
+      }
+      return;
+    }
+    wasOpenRef.current = true;
+    document.body.style.overflow = "hidden";
+    const dialog = lightboxRef.current;
+    dialog?.focus();
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setLightboxOpen(false);
+      if (event.key === "ArrowLeft") {
+        setIndex((prev) => Math.min(images.length - 1, prev + 1));
+      }
+      if (event.key === "ArrowRight") {
+        setIndex((prev) => Math.max(0, prev - 1));
+      }
+      if (event.key === "Tab" && dialog) {
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            "button, [href], [tabindex]:not([tabindex='-1'])",
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, images.length]);
 
   // Swipe navigation on touch devices.
   const touchStartX = React.useRef<number | null>(null);
@@ -41,21 +91,6 @@ export function PropertyGallery({ images, title }: GalleryProps) {
     }
     touchStartX.current = null;
   }
-
-  React.useEffect(() => {
-    if (!lightboxOpen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setLightboxOpen(false);
-      if (event.key === "ArrowLeft") {
-        setIndex((prev) => Math.min(images.length - 1, prev + 1));
-      }
-      if (event.key === "ArrowRight") {
-        setIndex((prev) => Math.max(0, prev - 1));
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen, images.length]);
 
   if (!current) {
     return (
@@ -84,15 +119,16 @@ export function PropertyGallery({ images, title }: GalleryProps) {
         <div className="absolute bottom-2 start-2 rounded-md bg-black/55 px-2 py-0.5 text-[11px] text-white">
           {index + 1} / {images.length}
         </div>
-        <Button
-          variant="secondary"
-          size="iconSm"
-          className="absolute left-2 top-2 bg-surface/90"
+        <button
+          ref={lightboxTriggerRef}
+          type="button"
+          className="absolute left-2 top-2 inline-flex size-11 items-center justify-center rounded-lg bg-surface/90 text-foreground shadow-card transition-colors hover:bg-surface"
           onClick={() => setLightboxOpen(true)}
           aria-label="باز کردن در نمایش بزرگ"
+          aria-haspopup="dialog"
         >
           <ZoomIn className="size-4" aria-hidden="true" />
-        </Button>
+        </button>
       </div>
 
       {/* Thumbnails */}
@@ -134,7 +170,9 @@ export function PropertyGallery({ images, title }: GalleryProps) {
       {/* Lightbox */}
       {lightboxOpen ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4"
+          ref={lightboxRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 outline-none"
           role="dialog"
           aria-modal="true"
           aria-label={`نمایش بزرگ تصویر — ${title}`}
@@ -181,7 +219,6 @@ export function PropertyGallery({ images, title }: GalleryProps) {
               fill
               sizes="90vw"
               className="object-contain"
-              unoptimized
             />
           </div>
         </div>

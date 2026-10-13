@@ -166,7 +166,7 @@ export function RegisterForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <UserPlus className="size-4" aria-hidden="true" />
         {pending ? "در حال ثبت‌نام..." : "ثبت‌نام"}
       </Button>

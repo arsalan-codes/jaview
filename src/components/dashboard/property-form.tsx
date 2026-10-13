@@ -715,6 +715,9 @@ export function PropertyForm({
       noValidate
     >
       {/* Progress (spec §15) */}
+      <div className="mb-1 text-center text-xs font-bold text-muted sm:hidden" aria-live="polite">
+        مرحله {toPersianDigits(step + 1)} از {toPersianDigits(STEPS.length)} — {STEPS[step]?.title}
+      </div>
       <ol className="flex items-center gap-1" aria-label="مراحل ثبت آگهی">
         {STEPS.map((stepItem, index) => (
           <li key={stepItem.title} className="flex flex-1 items-center gap-1">
@@ -722,12 +725,12 @@ export function PropertyForm({
               type="button"
               onClick={() => index < step && setStep(index)}
               disabled={index > step}
-              className="flex w-full flex-col items-center gap-1"
+              className="flex min-h-11 w-full flex-col items-center justify-center gap-1 py-1"
               aria-current={index === step ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors",
+                  "flex size-9 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors",
                   index < step
                     ? "border-success bg-success text-white"
                     : index === step

@@ -103,7 +103,7 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <LogIn className="size-4" aria-hidden="true" />
         {pending ? "در حال ورود..." : "ورود"}
       </Button>

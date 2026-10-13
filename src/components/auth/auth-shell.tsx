@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import { site } from "@/config/site";
 import Image from "next/image";
 
@@ -15,8 +14,11 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-[calc(100vh-16rem)] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md p-6 shadow-card sm:p-8">
+    <main className="flex min-h-[calc(100vh-16rem)] items-center justify-center px-4 py-12">
+      <section
+        aria-labelledby="auth-title"
+        className="w-full max-w-md rounded-card border border-border-soft bg-surface p-6 shadow-card sm:p-8"
+      >
         <div className="mb-6 text-center">
           <Image
             src="/logo.png"
@@ -26,14 +28,14 @@ export function AuthShell({
             className="mx-auto mb-4 h-10 w-auto"
             draggable={false}
           />
-          <h1 className="text-xl font-extrabold text-foreground">{title}</h1>
+          <h1 id="auth-title" className="text-xl font-extrabold text-foreground">{title}</h1>
           {subtitle ? (
             <p className="mt-1 text-sm text-muted">{subtitle}</p>
           ) : null}
           <p className="mt-2 text-xs text-muted/70">{site.name}</p>
         </div>
         {children}
-      </Card>
-    </div>
+      </section>
+    </main>
   );
 }

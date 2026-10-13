@@ -23,6 +23,13 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 w-full border-b border-transparent bg-primary-700/95 text-white shadow-header backdrop-blur-md">
+      {/* Skip link — skips the header for keyboard users (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-1/2 focus-visible:top-2 focus-visible:z-[70] focus-visible:-translate-x-1/2 focus-visible:rounded-lg focus-visible:bg-accent-600 focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-bold focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        پرش به محتوای اصلی
+      </a>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo — the full lockup (navy wordmark + teal emblem)
             sits on a white chip so it reads on the navy bar */}

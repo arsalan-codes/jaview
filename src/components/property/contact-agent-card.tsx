@@ -140,7 +140,7 @@ export function ContactAgentCard({
       ) : null}
 
       <Badge variant="secondary" className="mt-3">
-        <Link href={`/agents/${agent.id}`} className="text-secondary">
+        <Link href={`/agents/${agent.id}`} className="text-on-secondary-container font-bold">
           مشاهده پروفایل مشاور
         </Link>
       </Badge>

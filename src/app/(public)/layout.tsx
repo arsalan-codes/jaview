@@ -18,7 +18,7 @@ export default async function PublicLayout({
       <SiteHeader user={user} />
       {/* The header is fixed, so reserve its 4rem height here; every
           section — including the light homepage hero — starts below it. */}
-      <main className="flex-1 pt-16">{children}</main>
+      <main id="main" className="flex-1 pt-16" tabIndex={-1}>{children}</main>
       <SiteFooter />
       <InstallPrompt />
     </div>

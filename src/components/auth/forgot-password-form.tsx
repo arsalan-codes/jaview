@@ -99,7 +99,7 @@ export function ForgotPasswordForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "در حال ارسال..." : "ارسال لینک بازیابی"}
       </Button>
     </form>

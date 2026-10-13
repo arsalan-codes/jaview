@@ -92,11 +92,14 @@ export default async function PropertiesPage({
               action={{ href: "/properties", label: "مشاهده همه آگهی‌ها" }}
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {result.items.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
-            </div>
+            <>
+              <h2 className="sr-only">فهرست نتایج جست‌وجو</h2>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {result.items.map((property) => (
+                  <PropertyCard key={property.id} property={property} />
+                ))}
+              </div>
+            </>
           )}
 
           <Pagination

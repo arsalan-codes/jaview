@@ -196,11 +196,11 @@ export default async function PropertyDetailPage({
         aria-label="مسیر ناوبری"
         className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted"
       >
-        <Link href="/" className="hover:text-secondary">
+        <Link href="/" className="inline-block py-1.5 hover:text-secondary">
           صفحه اصلی
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href="/properties" className="hover:text-secondary">
+        <Link href="/properties" className="inline-block py-1.5 hover:text-secondary">
           آگهی‌ها
         </Link>
         {property.city ? (
@@ -215,7 +215,7 @@ export default async function PropertyDetailPage({
           </>
         ) : null}
         <span aria-hidden="true">/</span>
-        <span className="text-foreground">{property.title}</span>
+        <span className="text-foreground" aria-current="page">{property.title}</span>
       </nav>
 
       <script

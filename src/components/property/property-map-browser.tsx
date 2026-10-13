@@ -39,12 +39,11 @@ function pinIcon(active = false) {
   return L.divIcon({
     className: "amlak-pin",
     html: `<span style="
-      display:block;width:20px;height:20px;border-radius:9999px;
+      display:block;width:24px;height:24px;border-radius:9999px;
       background:${active ? "#f59e0b" : "#2563eb"};
       border:3px solid white;box-shadow:0 1px 6px rgba(0,0,0,.4);
       transform:translate(-50%,-50%);"></span>`,
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
+    iconSize: [24, 24], iconAnchor: [12, 24],
   });
 }
 
@@ -142,7 +141,7 @@ export function PropertyMapBrowser({
   }, [validMarkers]);
 
   return (
-    <div className={cn("relative overflow-hidden rounded-card border border-border-soft shadow-card", className)}>
+    <div className={cn("relative isolate overflow-hidden rounded-card border border-border-soft shadow-card", className)}>
       <div ref={containerRef} className="h-[420px] w-full" />
       <div className="absolute left-3 top-3 z-10 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-card backdrop-blur">
         <button

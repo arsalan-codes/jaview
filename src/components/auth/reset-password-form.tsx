@@ -87,7 +87,7 @@ export function ResetPasswordForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <KeyRound className="size-4" aria-hidden="true" />
         {pending ? "در حال ذخیره..." : "ذخیره رمز جدید"}
       </Button>
