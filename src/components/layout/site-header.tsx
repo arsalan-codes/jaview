@@ -44,6 +44,7 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
               alt={site.name}
               width={1782}
               height={630}
+              priority
               className="h-8 w-auto"
               draggable={false}
             />
