@@ -39,12 +39,26 @@ export const metadata: Metadata = {
     title: site.name,
     description: site.description,
   },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "ملکانو",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#12314f",
   width: "device-width",
   initialScale: 1,
+  // Let users zoom (accessibility) but respect iOS dynamic areas.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

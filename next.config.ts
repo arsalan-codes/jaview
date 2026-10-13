@@ -68,6 +68,16 @@ const config: NextConfig = {
           },
         ],
       },
+      {
+        // Locally-served uploads use content-stamped filenames.
+        source: "/uploads/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
     ];
   },
 };

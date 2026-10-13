@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/lib/auth";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { InstallPrompt } from "@/components/providers/install-prompt";
 
 /**
  * Public site shell — header + footer around all public pages.
@@ -19,6 +20,7 @@ export default async function PublicLayout({
           section — including the light homepage hero — starts below it. */}
       <main className="flex-1 pt-16">{children}</main>
       <SiteFooter />
+      <InstallPrompt />
     </div>
   );
 }
