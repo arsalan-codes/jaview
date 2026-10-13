@@ -29,7 +29,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
         <Button
           variant="ghost"
           size="iconSm"
-          className="size-10 text-white hover:bg-white/10 lg:hidden"
+          className="size-11 rounded-full text-white hover:bg-white/10 lg:hidden"
           aria-label="باز کردن منو"
         >
           {open ? (

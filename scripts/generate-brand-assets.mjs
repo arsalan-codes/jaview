@@ -1,91 +1,110 @@
-/* Generate the Jaview placeholder brand marks with the project's real
-   fonts (Vazirmatn body / Estedad display), at exact target sizes, via
-   headless Chromium so shaping matches what the site renders. Replace
-   with the calligraphic artwork as soon as the file lands in the repo. */
-import { chromium } from "@playwright/test";
+/* Generate the full Jaview brand asset set from the calligraphic
+   artwork at ~/Desktop/Refined Persian Real Estate Wordmark.png:
+   - logo.png            dark strokes on transparent (light surfaces)
+   - logo-white.png      white strokes on transparent (dark surfaces)
+   - emblem.png          the و-house glyph, white on navy rounded square
+   - icon-192/512        emblem raster set
+   - icon-512-maskable   emblem at 80% of canvas (safe zone)
+   - apple-touch-icon    180px opaque
+   - ../src/app/icon.png 64px favicon
+   Strokes keep their antialiased alpha; color is replaced per variant. */
 import sharp from "sharp";
 import { resolve } from "node:path";
 
-const FONTS = resolve("node_modules/@fontsource");
+const SRC = "/home/arsalan/Desktop/Refined Persian Real Estate Wordmark.png";
+const OUT = resolve(process.cwd(), "public");
+
 const NAVY = "#12314F";
 const WHITE = "#FFFFFF";
 
-const CSS = `
-  @font-face {
-    font-family: "Estedad";
-    font-weight: 900;
-    src: url("file://${FONTS}/estedad/files/estedad-arabic-900-normal.woff2") format("woff2");
-    font-display: swap;
+/** Recolor every opaque pixel to `hex` while keeping alpha edges. */
+async function recolorSharp(input, hex) {
+  const c = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px = Buffer.alloc(data.length);
+  for (let i = 0; i < data.length; i += info.channels) {
+    const a = data[i + 3];
+    if (a > 0) { px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; }
+    px[i + 3] = a;
   }
-`;
+  return sharp(px, { raw: { width: info.width, height: info.height, channels: 4 } });
+}
 
-function pageFor(width, height, color, text) {
-  return `
-  <html dir="rtl" lang="fa"><head><meta charset="utf-8"><style>${CSS}
-    * { margin: 0; padding: 0; }
-    body { width: ${width}px; height: ${height}px; display: grid; place-items: center; background: transparent; }
-    .wordmark {
-      font-family: "Estedad";
-      font-weight: 900;
-      font-size: ${Math.floor(height * 0.72)}px;
-      line-height: 1;
-      letter-spacing: 0.01em;
-      color: ${color};
-      padding-bottom: ${Math.floor(height * 0.06)}px;
+/** Bounding box of opaque pixels (for trimming the artwork). */
+async function contentBox(input) {
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let minX = info.width, maxX = 0, minY = info.height, maxY = 0;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * info.channels + 3] > 16) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
     }
-  </style></head><body><span class="wordmark">${text}</span></body></html>`;
+  }
+  const pad = 24;
+  return {
+    left: Math.max(0, minX - pad),
+    top: Math.max(0, minY - pad),
+    width: Math.min(info.width, maxX - minX + pad * 2),
+    height: Math.min(info.height, maxY - minY + pad * 2),
+  };
 }
 
-const browser = await chromium.launch();
-
-async function shot(width, height, color, text, outFile) {
-  const page = await browser.newPage({
-    viewport: { width, height },
-    deviceScaleFactor: 2,
-  });
-  await page.setContent(pageFor(width, height, color, text), { waitUntil: "networkidle" });
-  await page.waitForTimeout(600);
-  await page.screenshot({ omitBackground: true, path: outFile });
-  await page.close();
-  // Normalize back to the logical size (dsf upsamples the PNG).
-  const target = await sharp(outFile).resize(width, height).png().toBuffer();
-  await sharp(target).toFile(outFile);
-}
-
-const out = resolve("public");
-// Wordmark (dark on transparent) — header pill + light surfaces.
-await shot(2103, 748, NAVY, "جاویو", `${out}/logo.png`);
-// White wordmark for dark surfaces (kept in repo for latency-sensitive headers later if needed).
-await shot(2103, 748, WHITE, "جاویو", `${out}/logo-white.png`);
-// Emblem: navy rounded square with a single white «ج» glyph.
+// The و-house glyph occupies the right ~28% of the wordmark.
+const box = await contentBox(SRC);
+const metaSrc = await sharp(SRC).metadata();
+function info_widthFor(_src, cutX) { return Math.min(metaSrc.width - cutX, box.width - (cutX - box.left)); }
+// The و-house glyph starts right after the widest empty column gap in
+// the right half of the artwork — cut there, not at a blind ratio.
+const { data: profData, info: profInfo } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+let bestStart = Math.floor(profInfo.width * 0.6), bestSize = 0;
 {
-  const target = 566;
-  await shot(566, 566, WHITE, "ج", "/tmp/opencode/glyph.png");
-  await sharp({
-    create: { width: target, height: target, channels: 4, background: { r: 18, g: 49, b: 79, alpha: 1 } },
-  })
-    .composite([{ input: "/tmp/opencode/glyph.png", gravity: "center" }])
-    .png()
-    .toFile(`${out}/emblem.png`);
+  let runStart = null;
+  const from = Math.floor(profInfo.width * 0.55), to = Math.floor(profInfo.width * 0.78);
+  for (let x = from; x <= to; x++) {
+    let n = 0;
+    for (let y = 0; y < profInfo.height; y++) {
+      if (profData[(y * profInfo.width + x) * profInfo.channels + 3] > 90) n++;
+    }
+    const empty = n < 30;
+    if (empty && runStart === null) runStart = x;
+    if (!empty && runStart !== null) {
+      if (x - runStart > bestSize) { bestSize = x - runStart; bestStart = Math.floor((runStart + x) / 2); }
+      runStart = null;
+    }
+  }
 }
-await browser.close();
-
-// Raster set for PWA/icons from the emblem.
-const emblem = await sharp(`${out}/emblem.png`).png().toBuffer();
-await sharp(emblem).resize(192, 192).png().toFile(`${out}/icon-192.png`);
-await sharp(emblem).resize(512, 512).png().toFile(`${out}/icon-512.png`);
-// Maskable: emblem at 80% on navy (safe zone).
-const inner = Math.round(512 * 0.8);
-await sharp({ create: { width: 512, height: 512, channels: 4, background: NAVY } })
-  .composite([{ input: await sharp(emblem).resize(inner, inner).png().toBuffer(), gravity: "center" }])
+const markLeft = bestStart;
+const markSrc = await sharp(SRC)
+  .extract({ left: markLeft, top: box.top, width: info_widthFor(SRC, markLeft), height: box.height })
   .png()
-  .toFile(`${out}/icon-512-maskable.png`);
-// Apple touch: opaque 180.
-await sharp({ create: { width: 180, height: 180, channels: 4, background: NAVY } })
-  .composite([{ input: await sharp(emblem).resize(132, 132).png().toBuffer(), gravity: "center" }])
-  .png()
-  .toFile(`${out}/apple-touch-icon.png`);
-// App icon (Next.js convention): 64×64.
-await sharp(emblem).resize(64, 64).png().toFile("src/app/icon.png");
+  .toBuffer();
 
-console.log("brand assets generated");
+const wordDark = await sharp(SRC).extract(box).png().toBuffer();
+const wordWhite = await (await recolorSharp(SRC, WHITE)).extract(box).png().toBuffer();
+const markDark = markSrc;
+const markWhite = await (await recolorSharp(markSrc, WHITE)).png().toBuffer();
+
+// 512px square navy tile with the mark at ~64% (maskable-safe at 80%).
+async function emblemTile(size, innerRatio, bg) {
+  const inner = Math.round(size * innerRatio);
+  const mark = await sharp(markWhite).resize(inner, inner, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: bg },
+  })
+    .composite([{ input: mark, gravity: "center" }])
+    .png()
+    .toBuffer();
+}
+
+await sharp(wordDark).toFile(`${OUT}/logo.png`);
+await sharp(wordWhite).toFile(`${OUT}/logo-white.png`);
+await sharp(await emblemTile(566, 0.72, NAVY)).toFile(`${OUT}/emblem.png`);
+await sharp(await emblemTile(192, 0.72, NAVY)).toFile(`${OUT}/icon-192.png`);
+await sharp(await emblemTile(512, 0.72, NAVY)).toFile(`${OUT}/icon-512.png`);
+await sharp(await emblemTile(512, 0.80, NAVY)).toFile(`${OUT}/icon-512-maskable.png`);
+await sharp(await emblemTile(180, 0.78, NAVY)).png().toFile(`${OUT}/apple-touch-icon.png`);
+await sharp(await emblemTile(64, 0.80, NAVY)).png().toFile("src/app/icon.png");
+
+console.log("brand assets generated from the original artwork");

@@ -22,28 +22,28 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 w-full border-b border-transparent bg-primary-700/95 text-white shadow-header backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-40 w-full px-3 pt-2 text-white sm:px-4">
       {/* Skip link — skips the header for keyboard users (WCAG 2.4.1). */}
       <a
         href="#main"
-        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-1/2 focus-visible:top-2 focus-visible:z-[70] focus-visible:-translate-x-1/2 focus-visible:rounded-lg focus-visible:bg-accent-600 focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-bold focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-1/2 focus-visible:top-3 focus-visible:z-[70] focus-visible:-translate-x-1/2 focus-visible:rounded-full focus-visible:bg-accent-600 focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-bold focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         پرش به محتوای اصلی
       </a>
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-1.5 rounded-full bg-primary-700/95 ps-2 pe-2 shadow-lg ring-1 ring-white/10 backdrop-blur-md sm:gap-2 sm:ps-3">
         {/* Logo — the full lockup (navy wordmark + teal emblem)
             sits on a white chip so it reads on the navy bar */}
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-lg"
+          className="flex shrink-0 items-center rounded-full"
           aria-label={`${site.name} — صفحه اصلی`}
         >
-          <span className="rounded-lg bg-white px-2 py-1 shadow-sm">
+          <span className="rounded-full bg-white px-3 py-1.5 shadow-sm">
             <Image
               src="/logo.png"
               alt={site.name}
-              width={2103}
-              height={748}
+              width={1782}
+              height={630}
               className="h-8 w-auto"
               draggable={false}
             />
@@ -52,7 +52,7 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
 
         {/* Main navigation */}
         <nav
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex"
           aria-label="منوی اصلی"
         >
           {mainNav.map((item) => {
@@ -66,9 +66,9 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
+                  "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white",
                   active
-                    ? "bg-white/10 text-white"
+                    ? "bg-white/15 text-white"
                     : "text-white/85",
                 )}
               >
@@ -79,7 +79,7 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
         </nav>
 
         <div className="ms-auto flex items-center gap-1">
-          <ThemeToggle className="flex size-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/10 hover:text-white" />
+          <ThemeToggle className="flex size-11 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white" />
           <NotificationBell user={user} />
           <HeaderActions user={user} />
           {/* Mobile hamburger — sits where «ثبت آگهی» used to, at the

@@ -71,7 +71,7 @@ export function NotificationBell({ user }: { user: AuthUser | null }) {
         <Button
           variant="ghost"
           size="iconSm"
-          className="relative text-white/85 hover:bg-white/10 hover:text-white"
+          className="relative size-11 rounded-full text-white/85 hover:bg-white/10 hover:text-white"
           aria-label={`نوتیفیکیشن‌ها — ${unreadCount} نخوانده`}
         >
           <Bell className="size-4" aria-hidden="true" />
