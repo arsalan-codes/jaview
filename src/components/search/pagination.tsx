@@ -36,7 +36,7 @@ export function Pagination({
         aria-label="صفحه قبل"
         aria-disabled={page <= 1}
         className={cn(
-          "flex size-9 items-center justify-center rounded-lg border border-border-soft bg-surface text-foreground transition-colors",
+          "flex size-11 items-center justify-center rounded-lg border border-border-soft bg-surface text-foreground transition-colors",
           page <= 1 && "pointer-events-none opacity-40",
         )}
       >
@@ -59,7 +59,7 @@ export function Pagination({
             aria-label={`صفحه ${toPersianDigits(item)}`}
             aria-current={item === page ? "page" : undefined}
             className={cn(
-              "flex size-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
+              "flex size-11 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
               item === page
                 ? "border-accent-600 bg-accent-600 text-white"
                 : "border-border-soft bg-surface text-foreground hover:bg-primary-container",
@@ -75,7 +75,7 @@ export function Pagination({
         aria-label="صفحه بعد"
         aria-disabled={page >= totalPages}
         className={cn(
-          "flex size-9 items-center justify-center rounded-lg border border-border-soft bg-surface text-foreground transition-colors",
+          "flex size-11 items-center justify-center rounded-lg border border-border-soft bg-surface text-foreground transition-colors",
           page >= totalPages && "pointer-events-none opacity-40",
         )}
       >

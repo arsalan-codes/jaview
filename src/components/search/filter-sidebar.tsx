@@ -190,7 +190,7 @@ export function FilterSidebar({
           {TRANSACTION_TYPES.map((type) => (
             <label
               key={type.value}
-              className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 text-base text-foreground"
             >
               <Checkbox
                 checked={filters.transaction === type.value}
@@ -217,7 +217,7 @@ export function FilterSidebar({
           {PROPERTY_TYPES.map((type) => (
             <label
               key={type.value}
-              className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 text-base text-foreground"
             >
               <Checkbox
                 checked={filters.type === type.value}
@@ -302,7 +302,7 @@ export function FilterSidebar({
                   maxPrice: max === "0" ? "" : max,
                 });
               }}
-              className={`rounded-md px-2 py-1 text-start text-xs transition-colors ${
+              className={`flex min-h-11 items-center rounded-md px-3 text-start text-sm transition-colors ${
                 optionLabelOf(PRICE_OPTIONS, `${filters.minPrice}-${filters.maxPrice}`) ===
                 option.label
                   ? "bg-secondary-container text-secondary"
@@ -385,7 +385,7 @@ export function FilterSidebar({
           {AMENITY_FILTERS.map((item) => (
             <label
               key={item.key}
-              className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 text-base text-foreground"
             >
               <Checkbox
                 checked={Boolean(filters.amenities[item.key])}

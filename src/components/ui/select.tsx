@@ -32,7 +32,7 @@ function Select({
     >
       <SelectPrimitive.Trigger
         className={cn(
-          "relative flex h-10 w-full items-center justify-center rounded-input border border-outline-variant bg-surface px-3 pl-9 text-center text-sm text-foreground hover:border-outline focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+          "relative flex h-10 w-full items-center justify-center rounded-input border border-outline-variant bg-surface px-3 pl-9 text-center text-base text-foreground hover:border-outline focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         aria-label={placeholder}
@@ -44,19 +44,21 @@ function Select({
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
-          className="relative z-50 min-w-[8rem] overflow-hidden rounded-md border border-border-soft bg-surface shadow-pop"
+          className={cn(
+            "relative z-50 max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-md border border-border-soft bg-surface shadow-pop",
+          )}
           position="popper"
           sideOffset={4}
         >
           <SelectPrimitive.ScrollUpButton className="flex items-center justify-center py-1">
             <ChevronUp className="size-4" aria-hidden="true" />
           </SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport className="p-1">
+          <SelectPrimitive.Viewport className="max-h-[var(--radix-select-content-available-height)] overflow-y-auto p-1">
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="relative flex h-9 w-full cursor-pointer items-center justify-center rounded-md px-2 pl-8 text-center text-sm outline-none focus:bg-primary-container focus:text-on-primary-container data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                className="relative flex h-11 w-full cursor-pointer items-center justify-center rounded-md px-2 pl-8 text-center text-base outline-none focus:bg-primary-container focus:text-on-primary-container data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <span className="absolute left-2 flex size-4 items-center justify-center">

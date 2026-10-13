@@ -410,6 +410,9 @@ export default async function PropertyDetailPage({
         </div>
       </section>
 
+      {/* Spacer so the fixed contact bar never covers the last content on mobile */}
+      <div className="h-20 lg:hidden" aria-hidden="true" />
+
       {/* Mobile sticky contact bar (spec §60) */}
       <MobileContactBar property={property} />
     </div>

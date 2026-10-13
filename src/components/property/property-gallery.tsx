@@ -142,14 +142,14 @@ export function PropertyGallery({ images, title }: GalleryProps) {
         >
           <button
             type="button"
-            className="absolute left-4 top-4 rounded-lg bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute left-3 top-3 flex size-11 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20"
             aria-label="بستن"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
           <button
             type="button"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute right-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20"
             aria-label="تصویر قبلی"
             onClick={(event) => {
               event.stopPropagation();
@@ -160,7 +160,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
           </button>
           <button
             type="button"
-            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-lg bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute left-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20"
             aria-label="تصویر بعدی"
             onClick={(event) => {
               event.stopPropagation();
@@ -172,7 +172,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
             <ChevronRight className="size-5 rotate-180" aria-hidden="true" />
           </button>
           <div
-            className="relative max-h-[85vh] max-w-5xl"
+            className="relative h-[85vh] w-[90vw] max-w-5xl"
             onClick={(event) => event.stopPropagation()}
           >
             <Image

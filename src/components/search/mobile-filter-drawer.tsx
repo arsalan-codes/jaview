@@ -14,6 +14,7 @@ export function MobileFilterDrawer({ paramsKey }: { paramsKey: string }) {
   return (
     <Sheet
       side="right"
+      title="فیلترها"
       open={open}
       onOpenChange={setOpen}
       trigger={
