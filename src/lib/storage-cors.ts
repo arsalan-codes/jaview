@@ -75,6 +75,12 @@ interface B2Session {
   };
   apiInfo?: {
     clusterApiUrl?: string;
+    storageApi?: {
+      apiUrl?: string;
+      bucketId?: string;
+      bucketName?: string;
+      capabilities?: string[];
+    };
     storageApiUrls?: Array<{ storageApiUrl: string; region: string }>;
   };
   apiUrl?: string;
@@ -97,22 +103,24 @@ async function viaB2Native(origins: string[]): Promise<void> {
     throw new Error(`b2_authorize_account failed: ${auth.status} ${(await auth.text()).slice(0, 200)}`);
   }
   const session = (await auth.json()) as B2Session;
-  // v3 nests the API base under storageApi/apiInfo; older responses had a flat apiUrl.
+  // v3 nests the storage session under apiInfo.storageApi (older drafts had a
+  // top-level storageApi or a flat apiUrl — keep all three for safety).
+  const s3 = session.apiInfo?.storageApi ?? session.storageApi;
   const apiUrl =
-    session.storageApi?.apiUrl ??
+    s3?.apiUrl ??
     session.apiInfo?.storageApiUrls?.[0]?.storageApiUrl ??
     session.apiInfo?.clusterApiUrl ??
     session.apiUrl;
   if (!apiUrl) {
     throw new Error(`no storage api url in authorize response: ${JSON.stringify(session).slice(0, 300)}`);
   }
-  const capabilities = session.storageApi?.capabilities ?? [];
+  const capabilities = s3?.capabilities ?? [];
   console.log(`[storage-cors] b2 authorize ok (capabilities: ${capabilities.join(",") || "n/a"})`);
 
   // A bucket-scoped key names its bucket right in the authorize response;
   // otherwise resolve the name via b2_list_buckets.
-  let bucketId = session.storageApi?.bucketId;
-  let bucketName = session.storageApi?.bucketName ?? STORAGE_BUCKET;
+  let bucketId = s3?.bucketId;
+  let bucketName = s3?.bucketName ?? STORAGE_BUCKET;
   if (!bucketId) {
     const listRes = await fetch(`${apiUrl}/b2api/v3/b2_list_buckets`, {
       method: "POST",
@@ -135,6 +143,7 @@ async function viaB2Native(origins: string[]): Promise<void> {
     method: "POST",
     headers: { Authorization: session.authorizationToken, "Content-Type": "application/json" },
     body: JSON.stringify({
+      accountId: session.accountId,
       bucketId,
       corsRules: [
         {
