@@ -42,8 +42,8 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
             <Image
               src="/logo.png"
               alt={site.name}
-              width={1782}
-              height={630}
+              width={3513}
+              height={1115}
               priority
               className="h-8 w-auto"
               draggable={false}

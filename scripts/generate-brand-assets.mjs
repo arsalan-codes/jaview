@@ -1,21 +1,40 @@
-/* Generate the full Jaview brand asset set from the calligraphic
-   artwork at ~/Desktop/Refined Persian Real Estate Wordmark.png:
-   - logo.png            dark strokes on transparent (light surfaces)
+/* Generate the full Jaview brand asset set from the original calligraphic
+   artwork — the exact clean wordmark the client supplied, extracted once
+   into scripts/brand/wordmark-clean.svg (repo source of truth):
+   - logo.png            ink strokes on transparent (light surfaces)
    - logo-white.png      white strokes on transparent (dark surfaces)
-   - emblem.png          the و-house glyph, white on navy rounded square
+   - emblem.png          the جا-house glyph, white on navy rounded square
    - icon-192/512        emblem raster set
    - icon-512-maskable   emblem at 80% of canvas (safe zone)
    - apple-touch-icon    180px opaque
    - ../src/app/icon.png 64px favicon
    Strokes keep their antialiased alpha; color is replaced per variant. */
 import sharp from "sharp";
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = "/home/arsalan/Desktop/Refined Persian Real Estate Wordmark.png";
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(HERE, "brand/wordmark-clean.svg");
 const OUT = resolve(process.cwd(), "public");
 
 const NAVY = "#12314F";
 const WHITE = "#FFFFFF";
+// The artwork's own ink (light-surface currentColor in the motion piece).
+const INK = "#222622";
+// Raster at 2× the 1800×630 viewBox so downscaled sizes stay crisp.
+const RASTER = { width: 3600, height: 1260 };
+
+const ART = readFileSync(SRC, "utf8");
+
+/** Rasterize the wordmark at RASTER size with a single flat fill. */
+async function wordmarkPng(fill) {
+  const svg = ART.replace(
+    "<svg ",
+    `<svg width="${RASTER.width}" height="${RASTER.height}" fill="${fill}" `,
+  );
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
 
 /** Recolor every opaque pixel to `hex` while keeping alpha edges. */
 async function recolorSharp(input, hex) {
@@ -51,13 +70,16 @@ async function contentBox(input) {
   };
 }
 
-// The و-house glyph occupies the right ~28% of the wordmark.
-const box = await contentBox(SRC);
-const metaSrc = await sharp(SRC).metadata();
+const wordDark = await wordmarkPng(INK);
+const wordWhite = await wordmarkPng(WHITE);
+const metaSrc = await sharp(wordDark).metadata();
+
+// The جا-house glyph occupies the right side of the wordmark. It starts
+// right after the widest empty column gap in the right half of the
+// artwork — cut there, not at a blind ratio.
+const box = await contentBox(wordDark);
 function info_widthFor(_src, cutX) { return Math.min(metaSrc.width - cutX, box.width - (cutX - box.left)); }
-// The و-house glyph starts right after the widest empty column gap in
-// the right half of the artwork — cut there, not at a blind ratio.
-const { data: profData, info: profInfo } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const { data: profData, info: profInfo } = await sharp(wordDark).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 let bestStart = Math.floor(profInfo.width * 0.6), bestSize = 0;
 {
   let runStart = null;
@@ -76,15 +98,14 @@ let bestStart = Math.floor(profInfo.width * 0.6), bestSize = 0;
   }
 }
 const markLeft = bestStart;
-const markSrc = await sharp(SRC)
-  .extract({ left: markLeft, top: box.top, width: info_widthFor(SRC, markLeft), height: box.height })
+const markSrc = await sharp(wordDark)
+  .extract({ left: markLeft, top: box.top, width: info_widthFor(wordDark, markLeft), height: box.height })
   .png()
   .toBuffer();
-
-const wordDark = await sharp(SRC).extract(box).png().toBuffer();
-const wordWhite = await (await recolorSharp(SRC, WHITE)).extract(box).png().toBuffer();
-const markDark = markSrc;
 const markWhite = await (await recolorSharp(markSrc, WHITE)).png().toBuffer();
+
+const logoMeta = await sharp(await sharp(wordDark).extract(box).png().toBuffer()).metadata();
+console.log(`logo.png: ${logoMeta.width}x${logoMeta.height}`);
 
 // 512px square navy tile with the mark at ~64% (maskable-safe at 80%).
 async function emblemTile(size, innerRatio, bg) {
@@ -98,8 +119,8 @@ async function emblemTile(size, innerRatio, bg) {
     .toBuffer();
 }
 
-await sharp(wordDark).toFile(`${OUT}/logo.png`);
-await sharp(wordWhite).toFile(`${OUT}/logo-white.png`);
+await sharp(wordDark).extract(box).toFile(`${OUT}/logo.png`);
+await sharp(wordWhite).extract(box).toFile(`${OUT}/logo-white.png`);
 await sharp(await emblemTile(566, 0.72, NAVY)).toFile(`${OUT}/emblem.png`);
 await sharp(await emblemTile(192, 0.72, NAVY)).toFile(`${OUT}/icon-192.png`);
 await sharp(await emblemTile(512, 0.72, NAVY)).toFile(`${OUT}/icon-512.png`);
@@ -107,4 +128,4 @@ await sharp(await emblemTile(512, 0.80, NAVY)).toFile(`${OUT}/icon-512-maskable.
 await sharp(await emblemTile(180, 0.78, NAVY)).png().toFile(`${OUT}/apple-touch-icon.png`);
 await sharp(await emblemTile(64, 0.80, NAVY)).png().toFile("src/app/icon.png");
 
-console.log("brand assets generated from the original artwork");
+console.log("brand assets generated from the original calligraphy (wordmark-clean.svg)");

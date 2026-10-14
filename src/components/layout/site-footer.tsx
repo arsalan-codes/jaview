@@ -49,8 +49,8 @@ export function SiteFooter() {
               <Image
                 src="/logo.png"
                 alt={site.name}
-                width={1782}
-                height={630}
+                width={3513}
+                height={1115}
                 className="h-7 w-auto"
                 draggable={false}
               />

@@ -23,8 +23,8 @@ export function AuthShell({
           <Image
             src="/logo.png"
             alt={site.name}
-            width={1782}
-            height={630}
+            width={3513}
+            height={1115}
             className="mx-auto mb-4 h-10 w-auto"
             draggable={false}
           />
