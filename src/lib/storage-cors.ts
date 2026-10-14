@@ -15,8 +15,8 @@ export function storageCorsOrigins(): string[] {
   return [
     ...new Set(
       [
-        process.env.NEXT_PUBLIC_APP_URL ?? "https://malekano.vercel.app",
-        "https://malekano.vercel.app",
+        process.env.NEXT_PUBLIC_APP_URL ?? "https://jaview.vercel.app",
+        "https://jaview.vercel.app",
         "http://localhost:3000",
       ]
         .map((origin) => origin.replace(/\/$/, ""))

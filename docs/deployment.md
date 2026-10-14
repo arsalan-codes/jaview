@@ -144,9 +144,16 @@ Rules، یا R2 → Settings → CORS Policy): اجازهٔ `GET, HEAD, PUT` ا�
 
 ## ۵. دامنه
 
-Project → Settings → Domains → دامنهٔ خود را اضافه کنید و رکوردهای
-DNS را طبق راهنمای Vercel تنظیم کنید (برای `jaview.ir` یک رکورد
-`A` یا `CNAME`). گواهی TLS خودکار صادر می‌شود.
+دامنهٔ تولید **`https://jaview.vercel.app`** است (پروژهٔ Vercel از
+`malekano` به `jaview` تغییر نام یافته؛ آدرس قدیمی دیگر میزبان سایت
+نیست). متغیر `NEXT_PUBLIC_APP_URL` در تنظیمات پروژهٔ Vercel باید
+`https://jaview.vercel.app` باشد — چون مقدار `NEXT_PUBLIC_*` هنگام
+بیلد در باندل کلاینت inline می‌شود، تغییرش نیازمند **Redeploy** است.
+برای دامنهٔ اختصاصی (`jaview.ir`) از Project → Settings → Domains
+رکورد `A`/`CNAME` را طبق راهنمای Vercel تنظیم کنید؛ گواهی TLS خودکار
+صادر می‌شود. پس از هر تغییر دامنه، قاعدهٔ CORS باکت آپلود را دوباره
+اعمال کنید (`npx tsx --env-file=.env scripts/apply-storage-cors.ts`)
+تا اوریجین جدید مجاز شود.
 
 ## ۶. چک‌لیست بعد از دیپلوی
 
