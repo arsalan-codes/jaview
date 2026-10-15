@@ -157,9 +157,9 @@
       so header / hero closer / footer read as one continuous identity. */
   --band: #12314f;
   /* Eyebrow accent — blue tint that reads on both light and dark bands */
-  --eyebrow-fg: #2563eb;
-  --eyebrow-bg: rgb(37 99 235 / 0.1);
-  --eyebrow-bd: rgb(37 99 235 / 0.25);
+  --eyebrow-fg: #1d4ed8;
+  --eyebrow-bg: rgb(29 78 216 / 0.08);
+  --eyebrow-bd: rgb(29 78 216 / 0.22);
 
   /* Primary CTA gradient (accent blue — keeps the navy identity) */
   --cta-grad: linear-gradient(to left, #3b82f6, #2563eb);
@@ -477,6 +477,14 @@ body {
 
 .amlak-map .leaflet-control-attribution a {
   color: rgb(147 197 253 / 0.9) !important;
+}
+
+/* Popup chrome: Leaflet hardcodes a white wrapper — use the theme surface so
+   the popup card flips with the site theme (text colors come from popupHtml). */
+.amlak-map .leaflet-popup-content-wrapper,
+.amlak-map .leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--foreground);
 }
 
 /* Mobile: pinch zoom is natural; hide the +/− buttons */

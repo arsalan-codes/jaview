@@ -34,7 +34,7 @@ export function AuthShell({
               alt={site.name}
               width={3513}
               height={1115}
-              className="h-10 w-auto"
+              className="h-10 w-auto dark:invert"
               draggable={false}
             />
           </Link>
@@ -42,7 +42,7 @@ export function AuthShell({
           {subtitle ? (
             <p className="mt-1 text-sm text-muted">{subtitle}</p>
           ) : null}
-          <p className="mt-2 text-xs text-muted/70">{site.name}</p>
+          <p className="mt-2 text-xs text-muted">{site.name}</p>
         </div>
         {children}
       </section>

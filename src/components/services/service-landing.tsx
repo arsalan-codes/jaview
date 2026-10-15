@@ -67,7 +67,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`tel:${site.phoneIntl}`}
-              className="bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
+              className="bg-accent-600 text-white shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
             >
               <Phone className="size-4" aria-hidden="true" />
               درخواست مشاوره
@@ -136,7 +136,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
                   key={item.title}
                   className="flex flex-col gap-3 rounded-card border border-border-soft bg-surface p-5 shadow-card"
                 >
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary-container text-secondary">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary-container text-on-secondary-container">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="font-display text-sm font-black text-foreground">
@@ -286,7 +286,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`tel:${site.phoneIntl}`}
-              className="bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
+              className="bg-accent-600 text-white shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
             >
               <Phone className="size-4" aria-hidden="true" />
               {toPersianDigits(site.phone)}

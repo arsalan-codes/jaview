@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 /** Accent palette for the KPI cards (navy identity family). */
 const KPI_ACCENTS = [
   { chip: "bg-accent-600/10 text-accent-600", ring: "hover:border-accent-600/30" },
-  { chip: "bg-primary-700/10 text-primary-700", ring: "hover:border-primary-700/30" },
+  { chip: "bg-primary-container text-primary", ring: "hover:border-primary/30" },
   { chip: "bg-success/10 text-success", ring: "hover:border-success/30" },
   { chip: "bg-warning/10 text-warning", ring: "hover:border-warning/30" },
 ] as const;
@@ -179,7 +179,7 @@ export default async function DashboardPage() {
             href={action.href}
             className="group flex items-center gap-3 rounded-card border border-border-soft bg-surface p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-pop"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-container text-secondary transition-colors group-hover:bg-secondary group-hover:text-white">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-container text-secondary transition-colors group-hover:bg-secondary group-hover:text-on-secondary">
               <action.icon className="size-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
@@ -275,7 +275,7 @@ export default async function DashboardPage() {
 
       {/* Tip */}
       <p className="flex items-center gap-1.5 text-xs text-muted">
-        <Sparkles className="size-3.5 text-accent-600" aria-hidden="true" />
+        <Sparkles className="size-3.5 text-secondary" aria-hidden="true" />
         آگهی‌هایی با تصویر سه‌بعدی، بازدید تا ۲ برابر بیشتری دارند.
       </p>
     </div>

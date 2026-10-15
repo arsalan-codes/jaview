@@ -17,7 +17,7 @@ const CTA_BASE =
 const CTA_OUTLINE =
   "border border-border-soft bg-surface text-foreground hover:bg-surface-container-low";
 
-const CTA_SOLID = "bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg";
+const CTA_SOLID = "bg-accent-600 text-white shadow-md hover:bg-accent-700 hover:shadow-lg";
 
 const PLANS = [
   {

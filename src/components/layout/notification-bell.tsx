@@ -77,7 +77,7 @@ export function NotificationBell({ user }: { user: AuthUser | null }) {
           <Bell className="size-4" aria-hidden="true" />
           {unreadCount > 0 ? (
             <span
-              className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white"
+              className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-on-primary"
               aria-hidden="true"
             >
               {unreadCount > 9 ? "۹+" : toPersianDigits(unreadCount)}
@@ -111,7 +111,7 @@ export function NotificationBell({ user }: { user: AuthUser | null }) {
                     {notification.body}
                   </span>
                 ) : null}
-                <span className="text-[10px] text-muted/70">
+                <span className="text-[10px] text-muted">
                   {formatRelativeTime(notification.createdAt)}
                 </span>
               </span>

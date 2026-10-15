@@ -156,7 +156,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
                   className={cn(
                     "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
                     active
-                      ? "bg-secondary-container text-secondary"
+                      ? "bg-secondary-container text-on-secondary-container"
                       : "text-foreground hover:bg-primary-container",
                   )}
                 >

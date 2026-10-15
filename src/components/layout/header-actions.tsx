@@ -232,7 +232,7 @@ function MobileAccountSheet({ user }: { user: AuthUser }) {
                 setOpen(false);
                 void logout();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-danger transition-colors hover:bg-danger-container"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium text-danger transition-colors hover:bg-danger-container hover:text-on-danger-container"
             >
               <LogOut className="size-4.5" aria-hidden="true" />
               خروج از حساب

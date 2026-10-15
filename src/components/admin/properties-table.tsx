@@ -130,7 +130,7 @@ export function AdminPropertiesTable({
                 size="sm"
                 disabled={pendingId === property.id}
                 onClick={() => void moderate(property.id, "APPROVE")}
-                className="bg-success hover:bg-success/90"
+                className="bg-success-container text-on-success-container hover:bg-success-container/80"
               >
                 {pendingId === property.id ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

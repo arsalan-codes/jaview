@@ -162,7 +162,7 @@ export function ComparisonSection() {
                 </th>
                 <th
                   scope="col"
-                  className="bg-secondary-container/40 px-3 py-4 text-center text-xs font-black text-secondary sm:px-4 sm:text-sm"
+                  className="bg-secondary-container/40 px-3 py-4 text-center text-xs font-black text-on-secondary-container sm:px-4 sm:text-sm"
                 >
                   جاویو
                 </th>

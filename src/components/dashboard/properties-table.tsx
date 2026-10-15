@@ -90,7 +90,7 @@ export function PropertiesTable({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="جست‌وجو در عنوان، شهر یا محله…"
           aria-label="جست‌وجو در آگهی‌ها"
-          className="w-full rounded-card border border-border-soft bg-surface py-2.5 pe-4 ps-10 text-sm text-foreground shadow-card placeholder:text-muted focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-600/20"
+          className="w-full rounded-card border border-border-soft bg-surface py-2.5 pe-4 ps-10 text-sm text-foreground shadow-card placeholder:text-muted focus-visible:border-secondary focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-1"
         />
       </div>
 

@@ -20,29 +20,36 @@ import { toPersianDigits } from "@/lib/format";
 /**
  * Recharts wrappers with Persian-digit tooltips.
  *
- * Chart chrome (grid, ticks, tooltip) follows the active
- * theme — the palette itself is brand-fixed and readable on
- * both light and dark surfaces.
+ * Chart chrome (grid, ticks, tooltip) and the series palette
+ * follow the active theme.
  */
 
 const PALETTE = [
   "#2563eb",
   "#12314f",
-  "#16a34a",
-  "#d97706",
+  "#15803d",
+  "#b45309",
   "#dc2626",
   "#7c3aed",
   "#0891b2",
   "#db2777",
 ];
 
+/**
+ * Dark surfaces: the deep-navy slot (primary-800) is invisible
+ * on --surface dark, so swap it for primary-300.
+ */
+const PALETTE_DARK = PALETTE.map((hex, index) =>
+  index === 1 ? "#7ba3c9" : hex,
+);
+
 /** Light / dark chrome colors for chart furniture. */
 const CHART_CHROME = {
   light: {
-    grid: "#e5e9f0",
+    grid: "#e8edf3",
     tick: "#64748b",
     tooltipBg: "#ffffff",
-    tooltipBorder: "#e5e9f0",
+    tooltipBorder: "#e8edf3",
     tooltipText: "#0f2a47",
     cursor: "rgba(37, 99, 235, 0.06)",
   },
@@ -73,6 +80,12 @@ function useChartTheme(): boolean {
 function useChartChrome() {
   const dark = useChartTheme();
   return dark ? CHART_CHROME.dark : CHART_CHROME.light;
+}
+
+/** Series colors for the active theme (see PALETTE_DARK). */
+function useChartPalette() {
+  const dark = useChartTheme();
+  return dark ? PALETTE_DARK : PALETTE;
 }
 
 type ChartChrome = (typeof CHART_CHROME)[keyof typeof CHART_CHROME];
@@ -165,6 +178,7 @@ export function ColumnChart({
   height?: number;
 }) {
   const chrome = useChartChrome();
+  const palette = useChartPalette();
   return (
     <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
@@ -195,7 +209,7 @@ export function ColumnChart({
             {data.map((_, index) => (
               <Cell
                 key={index}
-                fill={PALETTE[index % PALETTE.length]}
+                fill={palette[index % palette.length]}
               />
             ))}
           </Bar>
@@ -217,6 +231,7 @@ export function DonutChart({
   height?: number;
 }) {
   const chrome = useChartChrome();
+  const palette = useChartPalette();
   return (
     <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
@@ -233,7 +248,7 @@ export function DonutChart({
             {data.map((_, index) => (
               <Cell
                 key={index}
-                fill={PALETTE[index % PALETTE.length]}
+                fill={palette[index % palette.length]}
               />
             ))}
           </Pie>
@@ -255,7 +270,7 @@ export function DonutChart({
             <span
               className="size-2.5 rounded-full"
               style={{
-                backgroundColor: PALETTE[index % PALETTE.length],
+                backgroundColor: palette[index % palette.length],
               }}
               aria-hidden="true"
             />

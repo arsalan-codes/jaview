@@ -246,7 +246,7 @@ export default async function PropertyDetailPage({
                   {labelOf(PROPERTY_TYPES, property.propertyType)}
                 </Badge>
                 {property.featured ? (
-                  <Badge className="bg-warning text-white">ویژه</Badge>
+                  <Badge className="bg-warning-container text-on-warning-container">ویژه</Badge>
                 ) : null}
               </div>
               <h1 className="mt-2 font-display text-xl font-black leading-snug text-foreground sm:text-2xl">

@@ -24,6 +24,7 @@ function Switch({
       <SwitchPrimitive.Thumb
         className={cn(
           "pointer-events-none block size-4 rounded-full bg-surface shadow-sm transition-transform",
+          "data-[state=unchecked]:ring-1 data-[state=unchecked]:ring-outline",
           "data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0",
           "rtl:data-[state=checked]:-translate-x-4 rtl:data-[state=unchecked]:translate-x-0",
         )}

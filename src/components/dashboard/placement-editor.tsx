@@ -527,7 +527,7 @@ export function PlacementEditor({
                 className="absolute inset-0 flex items-center justify-center transition-transform duration-150"
                 style={{ transform: `rotate(${value.headingDegrees}deg)` }}
               >
-                <ArrowUp className="size-11 text-accent-600" />
+                <ArrowUp className="size-11 text-secondary" />
               </div>
             </div>
 
@@ -682,7 +682,7 @@ export function PlacementEditor({
       {/* ---------------------------------------------------------- */}
       <div className="rounded-lg border border-border-soft bg-primary-container p-3">
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-          <Compass className="size-3.5 text-accent-600" aria-hidden="true" />
+          <Compass className="size-3.5 text-secondary" aria-hidden="true" />
           موقعیت مؤثر مدل
         </div>
         {effective ? (

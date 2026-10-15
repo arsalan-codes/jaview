@@ -116,7 +116,7 @@ export function MapView({
   return (
     <div
       ref={containerRef}
-      className={cn("h-64 w-full rounded-card overflow-hidden", className)}
+      className={cn("amlak-map h-64 w-full rounded-card overflow-hidden", className)}
       role="application"
       aria-label={`نقشه موقعیت ملک: ${title}`}
     />

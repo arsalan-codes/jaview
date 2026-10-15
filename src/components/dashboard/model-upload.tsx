@@ -418,7 +418,7 @@ export function ModelUpload({
           busy && "pointer-events-none opacity-70",
         )}
       >
-        <Box className="size-7 text-accent-600" aria-hidden="true" />
+        <Box className="size-7 text-secondary" aria-hidden="true" />
         <span className="text-sm font-bold text-foreground">
           {busy ? "در حال بارگذاری…" : "انتخاب فایل مدل سه‌بعدی"}
         </span>
@@ -440,7 +440,7 @@ export function ModelUpload({
                 </span>
               ) : (
                 <Loader2
-                  className="size-3.5 animate-spin text-accent-600"
+                  className="size-3.5 animate-spin text-secondary"
                   aria-hidden="true"
                 />
               )}
@@ -461,7 +461,7 @@ export function ModelUpload({
             <div
               className={cn(
                 "h-full rounded-full transition-[width] duration-150",
-                validating ? "bg-success" : "bg-accent-600",
+                validating ? "bg-success" : "bg-secondary",
               )}
               style={{ width: `${progress}%` }}
             />

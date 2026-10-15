@@ -110,7 +110,7 @@ export function BuildingPanel({
   return (
     <aside
       className={cn(
-        "z-30 flex flex-col overflow-hidden border border-white/10 bg-[#0a1626]/95 text-white shadow-2xl backdrop-blur-xl",
+        "z-30 flex flex-col overflow-hidden border border-white/10 bg-primary-950/95 text-white shadow-2xl backdrop-blur-xl",
         "fixed inset-x-0 bottom-0 max-h-[64dvh] rounded-t-2xl",
         "lg:absolute lg:inset-x-auto lg:bottom-20 lg:right-4 lg:top-24 lg:max-h-none lg:w-[340px] lg:rounded-2xl",
       )}
@@ -160,7 +160,7 @@ export function BuildingPanel({
           <p className="text-lg font-extrabold text-sky-300">
             {formatMeters(info.height)}
           </p>
-          <p className="mt-0.5 text-[10px] text-white/45">
+          <p className="mt-0.5 text-[10px] text-white/55">
             {BASIS_LABELS[info.heightBasis]}
           </p>
         </div>
@@ -190,7 +190,7 @@ export function BuildingPanel({
                   key={key}
                   className="flex items-start justify-between gap-3 text-[11px]"
                 >
-                  <span className="shrink-0 font-mono text-white/40" dir="ltr">
+                  <span className="shrink-0 font-mono text-white/55" dir="ltr">
                     {key}
                   </span>
                   <span className="truncate text-left text-white/80">
@@ -232,7 +232,7 @@ export function BuildingPanel({
           {isPinned ? "نشان‌شده به عنوان ملک" : "نشان‌کردن به عنوان ملک"}
         </button>
         {isPinned ? (
-          <p className="mt-1.5 text-center text-[10px] leading-5 text-white/45">
+          <p className="mt-1.5 text-center text-[10px] leading-5 text-white/55">
             این ساختمان در نقشه به‌صورت حجم سه‌بعدی کهربایی نمایش داده می‌شود.
           </p>
         ) : null}
@@ -258,9 +258,9 @@ export function BuildingPanel({
               rows={2}
               maxLength={500}
               placeholder="مثلاً: قیمت پیشنهادی، تماس با مالک، وضعیت بازدید…"
-              className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs leading-6 text-white outline-none transition-colors placeholder:text-white/35 focus:border-sky-400/50"
+              className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs leading-6 text-white outline-none transition-colors placeholder:text-white/50 focus:border-sky-400/50"
             />
-            <p className="mt-1 text-[10px] leading-5 text-white/40">
+            <p className="mt-1 text-[10px] leading-5 text-white/55">
               {syncEnabled ? (
                 "یادداشت در حساب شما ذخیره و بین دستگاه‌ها همگام می‌شود."
               ) : (
@@ -300,7 +300,7 @@ export function PropertyMiniCard({
   return (
     <aside
       className={cn(
-        "z-30 overflow-hidden border border-white/10 bg-[#0a1626]/95 text-white shadow-2xl backdrop-blur-xl",
+        "z-30 overflow-hidden border border-white/10 bg-primary-950/95 text-white shadow-2xl backdrop-blur-xl",
         // Mobile: dock above the controls/trays strip (toolbar ~bottom-36)
         // so the card never covers them; desktop stays the right panel.
         "fixed inset-x-0 bottom-40 rounded-t-2xl",

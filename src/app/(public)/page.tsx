@@ -123,11 +123,11 @@ export default async function HomePage() {
         {/* soft decorative washes */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-accent-200/40 blur-3xl"
+          className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-secondary-container/60 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-24 end-0 h-80 w-80 rounded-full bg-primary-100/70 blur-3xl"
+          className="pointer-events-none absolute top-24 end-0 h-80 w-80 rounded-full bg-primary-container/70 blur-3xl"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">

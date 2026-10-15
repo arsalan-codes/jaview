@@ -136,7 +136,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[11px] text-white/50 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[11px] text-white/60 sm:flex-row">
           <p>
             © {formatJalaliYear()} {site.name}. تمامی حقوق محفوظ است.
           </p>

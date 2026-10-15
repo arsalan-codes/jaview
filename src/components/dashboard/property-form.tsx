@@ -734,7 +734,7 @@ export function PropertyForm({
                 className={cn(
                   "flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors sm:size-9",
                   index < step
-                    ? "border-success bg-success text-white"
+                    ? "border-success-container bg-success-container text-on-success-container"
                     : index === step
                       ? "border-accent-600 bg-accent-600 text-white"
                       : "border-border-soft bg-surface text-muted",

@@ -172,7 +172,7 @@ export function optionLabelOf(
 export function transactionBadgeClass(value: TransactionType | string): string {
   switch (value) {
     case "SALE":
-      return "bg-success text-white";
+      return "bg-success-container text-on-success-container";
     case "RENT":
       return "bg-accent-600 text-white";
     case "MORTGAGE":
@@ -200,13 +200,13 @@ export function statusClass(value: PropertyStatus | string): string {
     case "PUBLISHED":
       return "bg-success-container text-success";
     case "REJECTED":
-      return "bg-danger-container text-danger";
+      return "bg-danger-container text-on-danger-container";
     case "ARCHIVED":
       return "bg-primary-container text-muted";
     case "SOLD":
-      return "bg-secondary-container text-secondary";
+      return "bg-secondary-container text-on-secondary-container";
     case "RENTED":
-      return "bg-secondary-container text-secondary";
+      return "bg-secondary-container text-on-secondary-container";
     default:
       return "bg-primary-container text-primary";
   }

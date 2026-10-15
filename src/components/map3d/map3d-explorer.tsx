@@ -463,7 +463,7 @@ export function Map3DExplorer({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden bg-[#0b1626]",
+        "relative w-full overflow-hidden bg-primary-950",
         height,
       )}
       dir="rtl"
@@ -578,7 +578,7 @@ export function Map3DExplorer({
               <MapPin className="size-3 text-teal-300" aria-hidden="true" />
               {place.name}
               {place.height ? (
-                <span className="text-[9px] font-normal text-white/50">
+                <span className="text-[9px] font-normal text-white/70">
                   {place.height.toLocaleString("fa-IR")} متر
                 </span>
               ) : null}
@@ -616,7 +616,7 @@ export function Map3DExplorer({
                 {pin.name}
                 {pin.note ? (
                   <StickyNote
-                    className="size-3 text-white/50"
+                    className="size-3 text-white/70"
                     aria-hidden="true"
                   />
                 ) : null}
@@ -636,7 +636,7 @@ export function Map3DExplorer({
 
       {/* Loading overlay */}
       {!ready && !error ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0b1626]/70 backdrop-blur-sm">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-primary-950/70 backdrop-blur-sm">
           <div className="text-center">
             <Loader2
               className="mx-auto size-8 animate-spin text-sky-300"

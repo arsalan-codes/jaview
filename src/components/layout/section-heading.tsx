@@ -50,7 +50,7 @@ export function SectionHeading({
         {actionHref ? (
           <Link
             href={actionHref}
-            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-secondary transition-colors hover:text-secondary/80"
+            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-secondary transition-colors hover:underline"
           >
             {actionLabel}
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function SectionHeading({
       {actionHref ? (
         <Link
           href={actionHref}
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-secondary transition-colors hover:text-secondary/80"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-secondary transition-colors hover:underline"
         >
           {actionLabel}
           <ArrowLeft className="size-4" aria-hidden="true" />

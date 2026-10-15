@@ -221,7 +221,7 @@ export function PropertyCard({
             {/* Jalali date instead of relative time: the listing pages are
                 cached, so a relative timestamp frozen at build would read
                 wrong («۱۲ ساعت پیش» forever). */}
-            <p className="text-[10px] text-muted/80">
+            <p className="text-[10px] text-muted">
               {formatJalaliDate(property.createdAt)}
             </p>
           </div>

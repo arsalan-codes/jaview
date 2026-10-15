@@ -116,7 +116,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
           sizes="(min-width: 1024px) 66vw, 100vw"
           className="object-cover"
         />
-        <div className="absolute bottom-2 start-2 rounded-md bg-black/55 px-2 py-0.5 text-[11px] text-white">
+        <div className="absolute bottom-2 start-2 rounded-md bg-black/65 px-2 py-0.5 text-[11px] text-white">
           {index + 1} / {images.length}
         </div>
         <button

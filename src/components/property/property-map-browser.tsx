@@ -40,7 +40,7 @@ function pinIcon(active = false) {
     className: "amlak-pin",
     html: `<span style="
       display:block;width:24px;height:24px;border-radius:9999px;
-      background:${active ? "#f59e0b" : "var(--color-accent-600)"};
+      background:${active ? "#d97706" : "var(--color-accent-600)"};
       border:3px solid white;box-shadow:0 1px 6px rgba(0,0,0,.4);
       transform:translate(-50%,-50%);"></span>`,
     iconSize: [24, 24], iconAnchor: [12, 24],
@@ -52,13 +52,13 @@ function popupHtml(marker: MapMarker): string {
   return `
     <div dir="rtl" style="min-width:200px;font-family:Vazirmatn,sans-serif">
       ${marker.image ? `<img src="${marker.image}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px" />` : ""}
-      <a href="/properties/${marker.slug}" style="font-weight:800;font-size:13px;color:var(--color-accent-700);text-decoration:none;line-height:1.7">
+      <a href="/properties/${marker.slug}" style="font-weight:800;font-size:13px;color:var(--secondary);text-decoration:none;line-height:1.7">
         ${marker.title}
       </a>
-      <div style="margin-top:6px;font-size:12px;color:#475569;line-height:1.9">
+      <div style="margin-top:6px;font-size:12px;color:var(--muted);line-height:1.9">
         <div>💰 ${price} تومان</div>
         <div>📐 ${toPersianDigits(marker.area)} متر · 🛏 ${toPersianDigits(marker.bedrooms)} اتاق · 🛁 ${toPersianDigits(marker.bathrooms)} سرویس</div>
-        <div style="color:#94a3b8">${[marker.district, marker.city].filter(Boolean).join("، ")}</div>
+        <div style="color:var(--muted)">${[marker.district, marker.city].filter(Boolean).join("، ")}</div>
       </div>
     </div>`;
 }
