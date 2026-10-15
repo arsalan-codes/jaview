@@ -40,10 +40,10 @@ function Dialog({
           )}
           {children}
           <DialogPrimitive.Close
-            className="absolute left-4 top-4 rounded-md p-1 text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
+            className="absolute end-4 top-4 flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
             aria-label="بستن"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

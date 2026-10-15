@@ -16,7 +16,7 @@ function Checkbox({
         "hover:border-secondary",
         "focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2",
         "data-[state=checked]:border-secondary data-[state=checked]:bg-secondary",
-        "data-[state=checked]:text-white",
+        "data-[state=checked]:text-on-secondary",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}

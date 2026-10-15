@@ -15,7 +15,7 @@ function Switch({
         "peer inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent transition-colors",
         "bg-outline-variant hover:bg-outline",
         "focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2",
-        "data-[state=checked]:bg-secondary data-[state=checked]:hover:bg-accent-700",
+        "data-[state=checked]:bg-secondary data-[state=checked]:hover:bg-secondary/90",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
