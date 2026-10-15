@@ -65,7 +65,7 @@ function ControlButton({
       className={cn(
         "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
         "text-white/85 hover:bg-white/15 hover:text-white",
-        active && "bg-sky-600 text-white hover:bg-sky-500",
+        active && "bg-accent-600 text-white hover:bg-accent-700",
         disabled && "cursor-not-allowed opacity-40 hover:bg-transparent",
       )}
     >

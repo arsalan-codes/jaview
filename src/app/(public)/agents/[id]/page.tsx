@@ -98,14 +98,14 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
 
             <div className="mt-4 flex flex-wrap gap-2">
               {phoneHref ? (
-                <Button asChild size="sm" className="bg-primary-700">
+                <Button asChild variant="primary">
                   <a href={phoneHref} dir="ltr">
                     <Phone className="size-4" aria-hidden="true" />
                     {agent.phone}
                   </a>
                 </Button>
               ) : null}
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline">
                 <a href={`/dashboard/messages?agent=${agent.userId}`}>
                   <MessageCircle className="size-4" aria-hidden="true" />
                   ارسال پیام

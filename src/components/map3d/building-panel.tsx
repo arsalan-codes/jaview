@@ -206,7 +206,7 @@ export function BuildingPanel({
           <button
             type="button"
             onClick={onFly}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-sky-600 text-xs font-bold text-white transition-colors hover:bg-sky-500"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-accent-600 text-xs font-bold text-white transition-colors hover:bg-accent-700"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             پرواز به ساختمان

@@ -108,7 +108,7 @@ export default async function AgentsPage() {
         <div className="mt-4">
           <Link
             href="/dashboard/properties/new"
-            className="inline-flex h-11 items-center rounded-lg bg-accent-600 px-6 text-sm font-medium text-white transition-colors hover:bg-accent-700"
+            className="inline-flex h-11 items-center rounded-full bg-accent-600 px-6 text-sm font-medium text-white shadow-md transition-colors hover:bg-accent-700"
           >
             شروع ثبت آگهی
           </Link>

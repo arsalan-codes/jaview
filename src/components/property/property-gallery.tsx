@@ -122,7 +122,7 @@ export function PropertyGallery({ images, title }: GalleryProps) {
         <button
           ref={lightboxTriggerRef}
           type="button"
-          className="absolute left-2 top-2 inline-flex size-11 items-center justify-center rounded-lg bg-surface/90 text-foreground shadow-card transition-colors hover:bg-surface"
+          className="absolute end-2 top-2 inline-flex size-11 items-center justify-center rounded-lg bg-surface/90 text-foreground shadow-card transition-colors hover:bg-surface"
           onClick={() => setLightboxOpen(true)}
           aria-label="باز کردن در نمایش بزرگ"
           aria-haspopup="dialog"
@@ -136,15 +136,14 @@ export function PropertyGallery({ images, title }: GalleryProps) {
         <div
           dir="ltr"
           className="flex gap-2 overflow-x-auto no-scrollbar pb-1"
-          role="tablist"
+          role="group"
           aria-label="تصاویر ملک"
         >
           {images.map((image, thumbIndex) => (
             <button
               key={image.url}
               type="button"
-              role="tab"
-              aria-selected={thumbIndex === index}
+              aria-pressed={thumbIndex === index}
               aria-label={`تصویر ${thumbIndex + 1}`}
               onClick={() => setIndex(thumbIndex)}
               className={cn(

@@ -15,7 +15,12 @@ import {
   formatNumber,
   formatPrice,
 } from "@/lib/format";
-import { labelOf, PROPERTY_TYPES, TRANSACTION_TYPES } from "@/config/catalog";
+import {
+  labelOf,
+  PROPERTY_TYPES,
+  TRANSACTION_TYPES,
+  transactionBadgeClass,
+} from "@/config/catalog";
 import { getBaseUrl } from "@/config/site";
 import { getPropertyDetail, trackPropertyView } from "@/services/property.service";
 import { getSimilarProperties } from "@/services/property.service";
@@ -234,15 +239,7 @@ export default async function PropertyDetailPage({
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  className={
-                    property.transactionType === "SALE"
-                      ? "bg-success text-white"
-                      : property.transactionType === "RENT"
-                        ? "bg-accent-600 text-white"
-                        : "bg-primary-600 text-white"
-                  }
-                >
+                <Badge className={transactionBadgeClass(property.transactionType)}>
                   {labelOf(TRANSACTION_TYPES, property.transactionType)}
                 </Badge>
                 <Badge variant="secondary">
@@ -292,7 +289,7 @@ export default async function PropertyDetailPage({
           </div>
 
           {/* Specs grid (spec §10) */}
-          <div className="mt-4 rounded-card border border-border-soft bg-surface shadow-card">
+          <div className="mt-4 rounded-card border border-border-soft bg-border-soft shadow-card overflow-hidden">
             <dl className="grid grid-cols-2 gap-px overflow-hidden sm:grid-cols-3">
               {specItems.map((item) => (
                 <div
@@ -442,7 +439,7 @@ function MobileContactBar({
         <a
           href={`/dashboard/messages${agent ? `?agent=${agent.id}` : ""}`}
           className={cn(
-            "flex h-11 items-center gap-2 rounded-lg border border-accent-600 px-4 text-sm font-medium text-secondary",
+            "flex h-11 items-center gap-2 rounded-full border border-accent-600 px-4 text-sm font-medium text-secondary",
           )}
         >
           پیام
@@ -450,12 +447,12 @@ function MobileContactBar({
         {phoneHref ? (
           <a
             href={phoneHref}
-            className="flex h-11 items-center gap-2 rounded-lg bg-primary-700 px-4 text-sm font-medium text-white"
+            className="flex h-11 items-center gap-2 rounded-full bg-primary-700 px-4 text-sm font-medium text-white"
           >
             تماس
           </a>
         ) : (
-          <span className="flex h-11 items-center gap-2 rounded-lg bg-border-soft px-4 text-sm font-medium text-muted">
+          <span className="flex h-11 items-center gap-2 rounded-full bg-border-soft px-4 text-sm font-medium text-muted">
             تماس
           </span>
         )}

@@ -444,7 +444,7 @@ export function Map3DExplorer({
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href="/map"
-              className="inline-flex h-10 items-center rounded-full bg-sky-600 px-5 text-sm font-bold text-white transition-colors hover:bg-sky-500"
+              className="inline-flex h-10 items-center rounded-full bg-accent-600 px-5 text-sm font-bold text-white transition-colors hover:bg-accent-700"
             >
               نقشه دوبعدی شهر
             </Link>
@@ -570,7 +570,7 @@ export function Map3DExplorer({
               type="button"
               onClick={() => handleQuickPlace(place)}
               className={cn(
-                "glass-dark flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-white/90",
+                "glass-dark flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold text-white/90",
                 "transition-colors hover:bg-sky-600/80",
               )}
               aria-label={`نمایش ساختمان ${place.name} روی نقشه`}
@@ -597,7 +597,7 @@ export function Map3DExplorer({
           {pins.map((pin) => (
             <span
               key={pin.id}
-              className="glass-dark flex h-8 shrink-0 items-center rounded-full pe-1 ps-3 text-[11px] font-bold text-white/90"
+              className="glass-dark flex h-10 shrink-0 items-center rounded-full pe-1 ps-3 text-[11px] font-bold text-white/90"
             >
               <button
                 type="button"
@@ -625,7 +625,7 @@ export function Map3DExplorer({
                 type="button"
                 onClick={() => managerRef.current?.unpin(pin.id)}
                 aria-label={`حذف نشان ${pin.name}`}
-                className="ms-1 flex size-6 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
+                className="ms-1 flex size-8 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
               >
                 <X className="size-3" aria-hidden="true" />
               </button>
@@ -677,7 +677,7 @@ export function Map3DExplorer({
                     setSlow(false);
                     setRetryKey((key) => key + 1);
                   }}
-                  className="mt-2 inline-flex h-8 items-center rounded-full bg-sky-600 px-4 text-[11px] font-bold text-white transition-colors hover:bg-sky-500"
+                  className="mt-2 inline-flex h-10 items-center rounded-full bg-accent-600 px-4 text-[11px] font-bold text-white transition-colors hover:bg-accent-700"
                 >
                   تلاش دوباره
                 </button>
@@ -687,9 +687,9 @@ export function Map3DExplorer({
               type="button"
               onClick={() => setError(null)}
               aria-label="بستن پیام خطا"
-              className="text-white/60 transition-colors hover:text-white"
+              className="flex size-8 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
             >
-              ✕
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>

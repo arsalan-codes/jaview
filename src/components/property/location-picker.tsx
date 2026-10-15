@@ -199,7 +199,7 @@ export function LocationPicker({
         <button
           type="button"
           onClick={flyToPoint}
-          className="absolute right-2 top-2 flex items-center gap-1.5 rounded-md border border-border-soft bg-surface/95 px-2.5 py-1.5 text-xs font-bold text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
+          className="absolute start-2 top-2 flex items-center gap-1.5 rounded-md border border-border-soft bg-surface/95 px-2.5 py-1.5 text-xs font-bold text-foreground shadow-card backdrop-blur transition-colors hover:bg-surface"
         >
           <Crosshair className="size-3.5 text-accent-600" aria-hidden="true" />
           بازگشت به ملک

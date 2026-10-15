@@ -92,7 +92,7 @@ function FavoriteButton({
     <Button
       type="button"
       variant="ghost"
-      size="iconSm"
+      size="icon"
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -101,7 +101,7 @@ function FavoriteButton({
       aria-label={favorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
       aria-pressed={favorite}
       className={cn(
-        "absolute left-2 top-2 z-10 rounded-full bg-surface/90 shadow-sm backdrop-blur",
+        "absolute end-2 top-2 z-10 rounded-full bg-surface/90 shadow-sm backdrop-blur",
         favorite ? "text-danger" : "text-muted",
       )}
     >
@@ -123,7 +123,7 @@ export function PropertyCard({
   showFavorite?: boolean;
 }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border-soft bg-surface shadow-card transition-shadow hover:shadow-pop hover:-translate-y-0.5">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border-soft bg-surface shadow-card transition-[box-shadow,transform] duration-[var(--motion-duration-fast)] hover:shadow-pop hover:-translate-y-0.5">
       <Link
         href={`/properties/${property.slug}`}
         className="flex h-full flex-col"
