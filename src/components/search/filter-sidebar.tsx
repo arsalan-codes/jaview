@@ -17,6 +17,7 @@ import {
   SORT_OPTIONS,
   TRANSACTION_TYPES,
 } from "@/config/catalog";
+import { toPersianDigits } from "@/lib/format";
 
 /**
  * Filter sidebar (spec §8, §25).
@@ -78,7 +79,7 @@ function readFromParams(searchParams: URLSearchParams): FilterState {
 export function FilterSidebar({
   resultCount,
 }: {
-  resultCount: number;
+  resultCount?: number | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -367,7 +368,7 @@ export function FilterSidebar({
             onValueChange={(value) => update({ parking: value })}
             options={["0", "1", "2", "3"].map((value) => ({
               value,
-              label: `${value === "0" ? "بدون" : value} پارکینگ`,
+              label: `${value === "0" ? "بدون" : toPersianDigits(value)} پارکینگ`,
             }))}
             placeholder="تعداد پارکینگ: همه"
           />
@@ -434,9 +435,11 @@ export function FilterSidebar({
         </div>
       </fieldset>
 
-      <div className="text-center text-xs text-muted">
-        {resultCount.toLocaleString("fa-IR")} آگهی یافت شد
-      </div>
+      {resultCount != null ? (
+        <div className="text-center text-xs text-muted">
+          {resultCount.toLocaleString("fa-IR")} آگهی یافت شد
+        </div>
+      ) : null}
     </div>
   );
 }

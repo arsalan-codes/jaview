@@ -25,7 +25,7 @@ export function MobileFilterDrawer({ paramsKey }: { paramsKey: string }) {
       }
     >
       <div className="mt-2 overflow-y-auto">
-        <FilterSidebar key={paramsKey} resultCount={0} />
+        <FilterSidebar key={paramsKey} resultCount={null} />
       </div>
     </Sheet>
   );

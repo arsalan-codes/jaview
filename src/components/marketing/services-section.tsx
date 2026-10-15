@@ -1,4 +1,4 @@
-import { Check, Phone } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -52,9 +52,9 @@ export function ServicesSection() {
 
               <Link
                 href={`/services/${service.slug}`}
-                className="mt-5 inline-flex h-10 items-center justify-center rounded-input bg-accent-600 px-4 text-sm font-bold text-white transition-[color,background-color,transform] duration-[var(--motion-duration-fast)] hover:bg-accent-700 active:scale-[0.98]"
+                className="mt-5 inline-flex h-11 items-center justify-center rounded-full border border-border-soft bg-surface px-4 text-sm font-bold text-foreground transition-[color,background-color,transform] duration-[var(--motion-duration-fast)] hover:bg-surface-container-low active:scale-[0.98]"
               >
-                <Phone className="me-2 size-3.5" aria-hidden="true" />
+                <ArrowLeft className="me-2 size-3.5" aria-hidden="true" />
                 مشاهده خدمت
               </Link>
             </article>

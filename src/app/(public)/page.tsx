@@ -162,7 +162,7 @@ export default async function HomePage() {
 
           <div className="mt-8">
             <Suspense
-              fallback={<div className="h-44 rounded-card bg-primary-container/50" />}
+              fallback={<div className="h-30 rounded-card bg-primary-container/50" />}
             >
               <HeroSearch />
             </Suspense>
@@ -171,7 +171,7 @@ export default async function HomePage() {
       </section>
 
       {/* Quick categories (spec §24) */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {CATEGORIES.map((category) => (
             <Link
@@ -179,7 +179,7 @@ export default async function HomePage() {
               href={category.href}
               className="group flex flex-col gap-2 rounded-card border border-border-soft bg-surface p-2 shadow-card transition-[background-color,border-color,box-shadow,transform] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-accent-500 hover:shadow-pop"
             >
-              <span className="relative block h-16 overflow-hidden rounded-xl bg-primary-container">
+              <span className="relative block h-16 overflow-hidden rounded-sm bg-primary-container">
                 <Image
                   src={category.image}
                   alt=""
@@ -245,7 +245,7 @@ export default async function HomePage() {
               key={feature.title}
               className="flex flex-col items-center gap-3 rounded-card border border-border-soft bg-surface px-4 py-7 text-center shadow-card"
             >
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-500 to-accent-700 text-white shadow-[0_10px_24px_-12px_rgb(37_99_235_/_0.9)]">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-500 to-accent-700 text-white shadow-accent-glow">
                 <feature.icon className="size-6" aria-hidden="true" />
               </span>
               <h3 className="font-display text-sm font-black text-foreground sm:text-base">

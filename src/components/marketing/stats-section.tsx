@@ -8,7 +8,7 @@ import type { PublicStats } from "@/services/stats.service";
  * Stats band — every figure is read from the database at request time.
  */
 const TILE =
-  "flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-500 to-accent-700 text-white shadow-[0_10px_24px_-12px_rgb(37_99_235_/_0.9)] sm:size-14";
+  "flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-500 to-accent-700 text-white shadow-accent-glow sm:size-14";
 
 export function StatsSection({ stats }: { stats: PublicStats }) {
   const items = [

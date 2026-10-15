@@ -38,7 +38,7 @@ export function TrustChips({
           )}
         >
           <Icon
-            className="size-4 shrink-0 text-accent-400"
+            className="size-4 shrink-0 text-accent-600 dark:text-accent-400"
             aria-hidden="true"
           />
           {label}

@@ -12,12 +12,12 @@ import { cn } from "@/lib/utils";
  * (browse / register / contact).
  */
 const CTA_BASE =
-  "mt-6 inline-flex h-11 w-full items-center justify-center rounded-md text-sm font-semibold transition-[color,background-color,border-color,transform] duration-[var(--motion-duration-fast)] active:scale-[0.98]";
+  "mt-6 inline-flex h-11 w-full items-center justify-center rounded-full text-sm font-semibold transition-[color,background-color,border-color,transform] duration-[var(--motion-duration-fast)] active:scale-[0.98]";
 
 const CTA_OUTLINE =
   "border border-border-soft bg-surface text-foreground hover:bg-surface-container-low";
 
-const CTA_SOLID = "cta-grad";
+const CTA_SOLID = "bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg";
 
 const PLANS = [
   {

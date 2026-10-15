@@ -67,7 +67,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`tel:${site.phoneIntl}`}
-              className="cta-grad inline-flex h-12 items-center gap-2 rounded-lg px-7 text-sm font-bold"
+              className="bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
             >
               <Phone className="size-4" aria-hidden="true" />
               درخواست مشاوره
@@ -286,7 +286,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`tel:${site.phoneIntl}`}
-              className="cta-grad inline-flex h-12 items-center gap-2 rounded-lg px-7 text-sm font-bold"
+              className="bg-accent-600 shadow-md hover:bg-accent-700 hover:shadow-lg inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-bold"
             >
               <Phone className="size-4" aria-hidden="true" />
               {toPersianDigits(site.phone)}
