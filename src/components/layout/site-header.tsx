@@ -31,24 +31,25 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
         پرش به محتوای اصلی
       </a>
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-1.5 rounded-full bg-primary-700/95 ps-2 pe-2 shadow-lg ring-1 ring-white/10 backdrop-blur-md sm:gap-2 sm:ps-3">
-        {/* Logo — the full lockup (navy wordmark + teal emblem)
-            sits on a white chip so it reads on the navy bar */}
+        {/* Logo — the reversed (white) calligraphic wordmark sits
+            directly on the navy bar: the bar itself is the brand
+            container (M3 app-bar logo guidance), so no chip is needed
+            for legibility. The link fills the bar height → ≥44px tap. */}
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-full"
+          className="flex h-full shrink-0 items-center rounded-full px-1 transition-opacity duration-150 hover:opacity-80 focus-visible:outline-tertiary!"
           aria-label={`${site.name} — صفحه اصلی`}
         >
-          <span className="rounded-full bg-white px-3 py-1.5 shadow-sm">
-            <Image
-              src="/logo.png"
-              alt={site.name}
-              width={3513}
-              height={1115}
-              priority
-              className="h-8 w-auto"
-              draggable={false}
-            />
-          </span>
+          <Image
+            src="/logo-white.png"
+            alt={site.name}
+            width={3513}
+            height={1115}
+            priority
+            sizes="(max-width: 639px) 101px, 114px"
+            className="h-8 w-auto sm:h-9"
+            draggable={false}
+          />
         </Link>
 
         {/* Main navigation */}
