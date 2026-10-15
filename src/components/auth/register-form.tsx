@@ -66,10 +66,14 @@ export function RegisterForm() {
           id="name"
           placeholder="مثلاً علی محمدی"
           autoComplete="name"
+          aria-invalid={!!form.formState.errors.name}
+          aria-describedby={
+            form.formState.errors.name ? "name-error" : undefined
+          }
           {...form.register("name")}
         />
         {form.formState.errors.name ? (
-          <p className="text-xs text-danger">
+          <p id="name-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.name.message}
           </p>
         ) : null}
@@ -83,10 +87,14 @@ export function RegisterForm() {
           dir="ltr"
           placeholder="example@email.com"
           autoComplete="email"
+          aria-invalid={!!form.formState.errors.email}
+          aria-describedby={
+            form.formState.errors.email ? "email-error" : undefined
+          }
           {...form.register("email")}
         />
         {form.formState.errors.email ? (
-          <p className="text-xs text-danger">
+          <p id="email-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.email.message}
           </p>
         ) : null}
@@ -100,22 +108,27 @@ export function RegisterForm() {
           placeholder="09xxxxxxxxx"
           inputMode="tel"
           autoComplete="tel"
+          aria-invalid={!!form.formState.errors.phone}
+          aria-describedby={
+            form.formState.errors.phone ? "phone-error" : undefined
+          }
           {...form.register("phone")}
         />
         {form.formState.errors.phone ? (
-          <p className="text-xs text-danger">
+          <p id="phone-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.phone.message}
           </p>
         ) : null}
       </div>
 
       <div className="space-y-2">
-        <Label>نوع حساب کاربری</Label>
+        <Label htmlFor="role">نوع حساب کاربری</Label>
         <Controller
           control={form.control}
           name="role"
           render={({ field }) => (
             <Select
+              id="role"
               value={field.value ?? "USER"}
               onValueChange={field.onChange}
               options={ACCOUNT_TYPES}
@@ -128,7 +141,7 @@ export function RegisterForm() {
           نقشه‌بردار — قابل تغییر در پنل کاربری است.
         </p>
         {form.formState.errors.role ? (
-          <p className="text-xs text-danger">
+          <p id="role-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.role.message}
           </p>
         ) : null}
@@ -141,16 +154,20 @@ export function RegisterForm() {
             id="password"
             type={showPassword ? "text" : "password"}
             dir="ltr"
-            placeholder="حداقل ۸ کاراکتر"
+            placeholder="••••••••"
             autoComplete="new-password"
             className="pe-10"
+            aria-invalid={!!form.formState.errors.password}
+            aria-describedby={
+              form.formState.errors.password ? "password-error" : undefined
+            }
             {...form.register("password")}
           />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "پنهان کردن رمز" : "نمایش رمز"}
-            className="absolute end-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
+            className="absolute end-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
           >
             {showPassword ? (
               <EyeOff className="size-4" aria-hidden="true" />
@@ -159,8 +176,9 @@ export function RegisterForm() {
             )}
           </button>
         </div>
+        <p className="text-xs text-muted">حداقل ۸ کاراکتر</p>
         {form.formState.errors.password ? (
-          <p className="text-xs text-danger">
+          <p id="password-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.password.message}
           </p>
         ) : null}

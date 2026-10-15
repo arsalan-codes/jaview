@@ -1,5 +1,6 @@
 import { site } from "@/config/site";
 import Image from "next/image";
+import Link from "next/link";
 
 /**
  * Centered auth shell used by login / register / password recovery.
@@ -20,14 +21,23 @@ export function AuthShell({
         className="w-full max-w-md rounded-card border border-border-soft bg-surface p-6 shadow-card sm:p-8"
       >
         <div className="mb-6 text-center">
-          <Image
-            src="/logo.png"
-            alt={site.name}
-            width={3513}
-            height={1115}
-            className="mx-auto mb-4 h-10 w-auto"
-            draggable={false}
-          />
+          {/* The brand mark links home, like the header wordmark —
+              the logo is the way back to «صفحه اصلی» from every auth
+              screen. */}
+          <Link
+            href="/"
+            aria-label={`${site.name} — صفحه اصلی`}
+            className="mx-auto mb-4 block w-fit transition-opacity duration-150 hover:opacity-80"
+          >
+            <Image
+              src="/logo.png"
+              alt={site.name}
+              width={3513}
+              height={1115}
+              className="h-10 w-auto"
+              draggable={false}
+            />
+          </Link>
           <h1 id="auth-title" className="text-xl font-extrabold text-foreground">{title}</h1>
           {subtitle ? (
             <p className="mt-1 text-sm text-muted">{subtitle}</p>

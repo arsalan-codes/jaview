@@ -368,6 +368,7 @@ export function ModelUpload({
               size="sm"
               onClick={() => inputRef.current?.click()}
               title="جایگزینی فایل"
+              aria-label="جایگزینی فایل"
             >
               <RotateCcw className="size-4" aria-hidden="true" />
             </Button>
@@ -377,6 +378,7 @@ export function ModelUpload({
               size="sm"
               onClick={remove}
               title="حذف فایل"
+              aria-label="حذف فایل"
               className="text-danger hover:text-danger"
             >
               <Trash2 className="size-4" aria-hidden="true" />

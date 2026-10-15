@@ -165,7 +165,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
           <div className="my-1 flex items-center justify-between rounded-xl px-3 py-2 text-sm text-muted">
             <span>ظاهر سامانه</span>
             <ThemeToggle
-              className="flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-primary-container hover:text-foreground"
+              className="flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
               aria-label="تغییر ظاهر"
             />
           </div>

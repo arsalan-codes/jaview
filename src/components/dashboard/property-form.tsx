@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PersianNumberInput } from "@/components/ui/persian-number-input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPicker } from "@/components/property/location-picker";
@@ -721,7 +722,7 @@ export function PropertyForm({
       </div>
       <ol className="flex items-center gap-1" aria-label="مراحل ثبت آگهی">
         {STEPS.map((stepItem, index) => (
-          <li key={stepItem.title} className="flex flex-1 items-center gap-1">
+          <li key={stepItem.title} className="flex flex-1 items-center gap-0.5 sm:gap-1">
             <button
               type="button"
               onClick={() => index < step && setStep(index)}
@@ -731,7 +732,7 @@ export function PropertyForm({
             >
               <span
                 className={cn(
-                  "flex size-9 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors",
+                  "flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors sm:size-9",
                   index < step
                     ? "border-success bg-success text-white"
                     : index === step
@@ -786,6 +787,10 @@ export function PropertyForm({
             <Label htmlFor="title">عنوان آگهی *</Label>
             <Input
               id="title"
+              aria-invalid={!!form.formState.errors.title}
+              aria-describedby={
+                form.formState.errors.title ? "title-error" : undefined
+              }
               {...form.register("title")}
               placeholder="مثلاً: آپارتمان ۹۰ متری نوساز در سعادت‌آباد"
             />
@@ -797,12 +802,13 @@ export function PropertyForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>نوع معامله *</Label>
+              <Label htmlFor="transactionType">نوع معامله *</Label>
               <Controller
                 control={form.control}
                 name="transactionType"
                 render={({ field }) => (
                   <Select
+                    id="transactionType"
                     value={field.value}
                     onValueChange={(value) => {
                       field.onChange(value);
@@ -820,12 +826,13 @@ export function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>نوع ملک *</Label>
+              <Label htmlFor="propertyType">نوع ملک *</Label>
               <Controller
                 control={form.control}
                 name="propertyType"
                 render={({ field }) => (
                   <Select
+                    id="propertyType"
                     value={field.value}
                     onValueChange={field.onChange}
                     options={PROPERTY_TYPES}
@@ -862,12 +869,13 @@ export function PropertyForm({
         <div className="space-y-4 rounded-card border border-border-soft bg-surface p-5 shadow-card">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>استان *</Label>
+              <Label htmlFor="provinceId">استان *</Label>
               <Controller
                 control={form.control}
                 name="provinceId"
                 render={({ field }) => (
                   <Select
+                    id="provinceId"
                     value={field.value}
                     onValueChange={(value) => {
                       field.onChange(value);
@@ -887,12 +895,13 @@ export function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>شهر *</Label>
+              <Label htmlFor="cityId">شهر *</Label>
               <Controller
                 control={form.control}
                 name="cityId"
                 render={({ field }) => (
                   <Select
+                    id="cityId"
                     value={field.value}
                     onValueChange={(value) => {
                       field.onChange(value);
@@ -922,12 +931,13 @@ export function PropertyForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>منطقه / بخش</Label>
+              <Label htmlFor="districtId">منطقه / بخش</Label>
               <Controller
                 control={form.control}
                 name="districtId"
                 render={({ field }) => (
                   <Select
+                    id="districtId"
                     value={field.value}
                     onValueChange={field.onChange}
                     disabled={!city}
@@ -944,12 +954,13 @@ export function PropertyForm({
             </div>
 
             <div className="space-y-2">
-              <Label>محله</Label>
+              <Label htmlFor="neighborhoodId">محله</Label>
               <Controller
                 control={form.control}
                 name="neighborhoodId"
                 render={({ field }) => (
                   <Select
+                    id="neighborhoodId"
                     value={field.value}
                     onValueChange={field.onChange}
                     disabled={!district}
@@ -1072,24 +1083,40 @@ export function PropertyForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="area">متراژ (متر مربع) *</Label>
-              <Input
-                id="area"
-                type="number"
-                min={1}
-                {...form.register("area", { valueAsNumber: true })}
-                placeholder="مثلاً ۸۵"
+              <Controller
+                control={form.control}
+                name="area"
+                render={({ field }) => (
+                  <PersianNumberInput
+                    id="area"
+                    value={field.value ?? null}
+                    onCommit={(value) => field.onChange(value ?? undefined)}
+                    min={1}
+                    placeholder="مثلاً ۸۵"
+                    aria-invalid={!!form.formState.errors.area}
+                    aria-describedby={
+                      form.formState.errors.area ? "area-error" : undefined
+                    }
+                  />
+                )}
               />
               <FieldError form={form} name="area" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="yearBuilt">سال ساخت</Label>
-              <Input
-                id="yearBuilt"
-                type="number"
-                min={1300}
-                max={1500}
-                {...form.register("yearBuilt", { valueAsNumber: true })}
-                placeholder="مثلاً ۱۳۹۸"
+              <Controller
+                control={form.control}
+                name="yearBuilt"
+                render={({ field }) => (
+                  <PersianNumberInput
+                    id="yearBuilt"
+                    value={field.value ?? null}
+                    onCommit={(value) => field.onChange(value ?? undefined)}
+                    min={1300}
+                    max={1500}
+                    placeholder="مثلاً ۱۳۹۸"
+                  />
+                )}
               />
             </div>
           </div>
@@ -1165,13 +1192,22 @@ export function PropertyForm({
           ) : watchedTransaction === "SALE" ? (
             <div className="space-y-2">
               <Label htmlFor="price">قیمت کل (تومان) *</Label>
-              <Input
-                id="price"
-                type="number"
-                min={0}
-                dir="ltr"
-                {...form.register("price", { valueAsNumber: true })}
-                placeholder="مثلاً ۴۵۰۰۰۰۰۰۰۰"
+              <Controller
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <PersianNumberInput
+                    id="price"
+                    value={field.value ?? null}
+                    onCommit={(value) => field.onChange(value ?? undefined)}
+                    min={0}
+                    placeholder="مثلاً ۴۵۰۰۰۰۰۰۰۰"
+                    aria-invalid={!!form.formState.errors.price}
+                    aria-describedby={
+                      form.formState.errors.price ? "price-error" : undefined
+                    }
+                  />
+                )}
               />
               <FieldError form={form} name="price" />
               {watchedPrice ? (
@@ -1184,23 +1220,43 @@ export function PropertyForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="deposit">ودیعه (تومان) *</Label>
-                <Input
-                  id="deposit"
-                  type="number"
-                  min={0}
-                  dir="ltr"
-                  {...form.register("deposit", { valueAsNumber: true })}
+                <Controller
+                  control={form.control}
+                  name="deposit"
+                  render={({ field }) => (
+                    <PersianNumberInput
+                      id="deposit"
+                      value={field.value ?? null}
+                      onCommit={(value) => field.onChange(value ?? undefined)}
+                      min={0}
+                      aria-invalid={!!form.formState.errors.deposit}
+                      aria-describedby={
+                        form.formState.errors.deposit
+                          ? "deposit-error"
+                          : undefined
+                      }
+                    />
+                  )}
                 />
                 <FieldError form={form} name="deposit" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="rent">اجاره ماهانه (تومان)</Label>
-                <Input
-                  id="rent"
-                  type="number"
-                  min={0}
-                  dir="ltr"
-                  {...form.register("rent", { valueAsNumber: true })}
+                <Controller
+                  control={form.control}
+                  name="rent"
+                  render={({ field }) => (
+                    <PersianNumberInput
+                      id="rent"
+                      value={field.value ?? null}
+                      onCommit={(value) => field.onChange(value ?? undefined)}
+                      min={0}
+                      aria-invalid={!!form.formState.errors.rent}
+                      aria-describedby={
+                        form.formState.errors.rent ? "rent-error" : undefined
+                      }
+                    />
+                  )}
                 />
                 <FieldError form={form} name="rent" />
               </div>
@@ -1208,12 +1264,23 @@ export function PropertyForm({
           ) : (
             <div className="space-y-2">
               <Label htmlFor="deposit">مبلغ رهن (تومان) *</Label>
-              <Input
-                id="deposit"
-                type="number"
-                min={0}
-                dir="ltr"
-                {...form.register("deposit", { valueAsNumber: true })}
+              <Controller
+                control={form.control}
+                name="deposit"
+                render={({ field }) => (
+                  <PersianNumberInput
+                    id="deposit"
+                    value={field.value ?? null}
+                    onCommit={(value) => field.onChange(value ?? undefined)}
+                    min={0}
+                    aria-invalid={!!form.formState.errors.deposit}
+                    aria-describedby={
+                      form.formState.errors.deposit
+                        ? "deposit-error"
+                        : undefined
+                    }
+                  />
+                )}
               />
               <FieldError form={form} name="deposit" />
               <p className="text-[11px] text-muted">
@@ -1385,7 +1452,7 @@ export function PropertyForm({
                         size="icon"
                         onClick={() => moveImage(index, -1)}
                         disabled={index === 0}
-                        aria-label="انتقال به چپ"
+                        aria-label="انتقال به راست"
                       >
                         <ArrowRight className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -1395,7 +1462,7 @@ export function PropertyForm({
                         size="icon"
                         onClick={() => moveImage(index, 1)}
                         disabled={index === images.length - 1}
-                        aria-label="انتقال به راست"
+                        aria-label="انتقال به چپ"
                       >
                         <ArrowLeft className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -1706,7 +1773,15 @@ function FieldError({
 }) {
   const message = form.formState.errors[name]?.message;
   if (!message) return null;
-  return <p className="text-xs text-danger">{message}</p>;
+  return (
+    <p
+      id={`${String(name)}-error`}
+      role="alert"
+      className="text-xs text-danger"
+    >
+      {message}
+    </p>
+  );
 }
 
 function ReviewRow({ label, value }: { label: string; value: string }) {

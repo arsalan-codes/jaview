@@ -90,10 +90,14 @@ export function ForgotPasswordForm() {
           dir="ltr"
           placeholder="example@email.com"
           autoComplete="email"
+          aria-invalid={!!form.formState.errors.email}
+          aria-describedby={
+            form.formState.errors.email ? "email-error" : undefined
+          }
           {...form.register("email")}
         />
         {form.formState.errors.email ? (
-          <p className="text-xs text-danger">
+          <p id="email-error" role="alert" className="text-xs text-danger">
             {form.formState.errors.email.message}
           </p>
         ) : null}

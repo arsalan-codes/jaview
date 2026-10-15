@@ -439,7 +439,7 @@ export function PlacementEditor({
                         number,
                         number,
                       ];
-                      anchorPoint[index] = next;
+                      anchorPoint[index] = next ?? value.anchorPoint[index];
                       patch({ anchorPoint });
                     }}
                     aria-label={`مختصات ${axis} نقطه اتصال`}
@@ -495,7 +495,9 @@ export function PlacementEditor({
             <div className="w-24 shrink-0">
               <PersianNumberInput
                 value={value.scale}
-                onCommit={(scale) => patch({ scale: Math.max(scale, 0.001) })}
+                onCommit={(scale) =>
+                  patch({ scale: Math.max(scale ?? value.scale, 0.001) })
+                }
                 min={0.001}
                 max={1000}
                 aria-label="مقیاس"
@@ -547,7 +549,10 @@ export function PlacementEditor({
                   <PersianNumberInput
                     value={value.headingDegrees}
                     onCommit={(headingDegrees) =>
-                      patch({ headingDegrees })
+                      patch({
+                        headingDegrees:
+                          headingDegrees ?? value.headingDegrees,
+                      })
                     }
                     min={0}
                     max={359}
@@ -615,7 +620,11 @@ export function PlacementEditor({
             <div className="w-28">
               <PersianNumberInput
                 value={value.elevationOffset}
-                onCommit={(elevationOffset) => patch({ elevationOffset })}
+                onCommit={(elevationOffset) =>
+                  patch({
+                    elevationOffset: elevationOffset ?? value.elevationOffset,
+                  })
+                }
                 min={-1000}
                 max={1000}
                 aria-label="ارتفاع از زمین به متر"
@@ -635,7 +644,9 @@ export function PlacementEditor({
             <div className="w-28">
               <PersianNumberInput
                 value={value.eastOffset}
-                onCommit={(eastOffset) => patch({ eastOffset })}
+                onCommit={(eastOffset) =>
+                  patch({ eastOffset: eastOffset ?? value.eastOffset })
+                }
                 min={-10000}
                 max={10000}
                 aria-label="آفست شرقی به متر"
@@ -653,7 +664,9 @@ export function PlacementEditor({
             <div className="w-28">
               <PersianNumberInput
                 value={value.northOffset}
-                onCommit={(northOffset) => patch({ northOffset })}
+                onCommit={(northOffset) =>
+                  patch({ northOffset: northOffset ?? value.northOffset })
+                }
                 min={-10000}
                 max={10000}
                 aria-label="آفست شمالی به متر"
@@ -717,7 +730,7 @@ export function PlacementEditor({
 
         <Button
           type="button"
-          variant={confirmed ? "outline" : "default"}
+          variant={confirmed ? "outline" : "tonal"}
           onClick={onConfirm}
           disabled={!asset || !hasPoint}
           className={cn(confirmed && "border-success text-success")}

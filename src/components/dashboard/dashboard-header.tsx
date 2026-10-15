@@ -57,7 +57,7 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border-soft bg-surface/95 px-3 backdrop-blur lg:hidden">
         <Button
           variant="ghost"
-          size="iconSm"
+          size="icon"
           onClick={() => setOpen(true)}
           aria-label="باز کردن منوی داشبورد"
         >
@@ -67,14 +67,14 @@ export function DashboardHeader({ user }: { user: AuthUser }) {
           <Link
             href="/"
             aria-label="بازگشت به صفحهٔ اصلی"
-            className="p-2 transition-opacity hover:opacity-80"
+            className="flex min-h-11 items-center rounded-full px-2 transition-opacity hover:opacity-80"
           >
             {site.name}
           </Link>
         </span>
         <div className="ms-auto flex items-center gap-1">
           <ThemeToggle
-            className="flex size-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
+            className="flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
             aria-label="تغییر ظاهر"
           />
           <Link
