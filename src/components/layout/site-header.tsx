@@ -81,7 +81,7 @@ export function SiteHeader({ user }: { user: AuthUser | null }) {
         </nav>
 
         <div className="ms-auto flex items-center gap-1">
-          <ThemeToggle className="flex size-11 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white" />
+          <ThemeToggle className="flex size-11 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-tertiary!" />
           <NotificationBell user={user} />
           <HeaderActions user={user} />
           {/* Mobile hamburger — sits where «ثبت آگهی» used to, at the

@@ -36,7 +36,7 @@ export function ContentPage({
       {/* The prose column is capped at ~75 characters per line (the
           readability standard): at the container's full 848px the
           about page's paragraphs ran 104–126 characters per line. */}
-      <div className="prose-fa mx-auto max-w-xl space-y-4 text-sm leading-8 text-foreground/90">
+      <div className="mx-auto max-w-xl space-y-4 text-sm leading-8 text-foreground/90">
         {children}
       </div>
       <p className="mx-auto mt-10 max-w-xl text-center text-xs text-muted">

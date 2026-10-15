@@ -62,7 +62,7 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
             asChild
             variant="ghost"
             size="sm"
-            className="h-11 rounded-full px-4 text-sm text-white/85 hover:bg-white/10 hover:text-white"
+            className="h-11 rounded-full px-4 text-sm text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-tertiary!"
           >
             <Link href="/login">
               <UserRound className="size-4" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
           </Button>
         </span>
         <span className="hidden sm:inline-flex">
-          <Button asChild variant="ghost" size="sm" className="h-11 rounded-full px-4 text-sm text-white/85 hover:bg-white/10 hover:text-white">
+          <Button asChild variant="ghost" size="sm" className="h-11 rounded-full px-4 text-sm text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-tertiary!">
             <Link href="/register">
               <LogIn className="size-4" aria-hidden="true" />
               ثبت‌نام
@@ -84,7 +84,7 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
             tailwind-merge, so the Button's base `inline-flex` would win
             the cascade over the link's `hidden`. */}
         <span className="hidden sm:inline-flex">
-          <Button asChild size="sm" className="h-11 rounded-full px-5 text-sm bg-accent-600 shadow-md transition-[color,background-color,box-shadow,transform] hover:bg-accent-700 hover:shadow-lg active:scale-[0.97]">
+          <Button asChild size="sm" className="h-11 rounded-full px-5 text-sm bg-accent-600 shadow-md transition-[color,background-color,box-shadow,transform] hover:bg-accent-700 hover:shadow-lg active:scale-[0.97] focus-visible:outline-tertiary!">
             <Link href="/dashboard/properties/new">
               <Plus className="size-4" aria-hidden="true" />
               ثبت آگهی
@@ -102,7 +102,7 @@ export function HeaderActions({ user }: { user: AuthUser | null }) {
         trigger={
           <button
             type="button"
-            className="hidden h-11 items-center gap-2 rounded-full px-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 lg:flex"
+            className="hidden h-11 items-center gap-2 rounded-full px-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 lg:flex focus-visible:outline-tertiary!"
             aria-label="منوی حساب کاربری"
           >
             <Avatar
@@ -152,7 +152,7 @@ function MobileAccountSheet({ user }: { user: AuthUser }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 lg:hidden"
+        className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 lg:hidden focus-visible:outline-tertiary!"
         aria-label="منوی حساب کاربری"
       >
         <Avatar

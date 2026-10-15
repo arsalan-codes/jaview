@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import type { NotificationType } from "@/generated/prisma/enums";
-import { formatRelativeTime } from "@/lib/format";
+import { formatRelativeTime, toPersianDigits } from "@/lib/format";
 import type { AuthUser } from "@/lib/rbac";
 
 type Notification = {
@@ -71,16 +71,16 @@ export function NotificationBell({ user }: { user: AuthUser | null }) {
         <Button
           variant="ghost"
           size="iconSm"
-          className="relative size-11 rounded-full text-white/85 hover:bg-white/10 hover:text-white"
+          className="relative size-11 rounded-full text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-tertiary!"
           aria-label={`نوتیفیکیشن‌ها — ${unreadCount} نخوانده`}
         >
           <Bell className="size-4" aria-hidden="true" />
           {unreadCount > 0 ? (
             <span
-              className="absolute -left-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white"
+              className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white"
               aria-hidden="true"
             >
-              {unreadCount > 9 ? "۹+" : unreadCount}
+              {unreadCount > 9 ? "۹+" : toPersianDigits(unreadCount)}
             </span>
           ) : null}
         </Button>

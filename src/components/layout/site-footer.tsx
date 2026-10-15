@@ -45,16 +45,8 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid gap-9 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <span className="inline-block rounded-lg bg-white px-2 py-1 shadow-sm">
-              <Image
-                src="/logo.png"
-                alt={site.name}
-                width={3513}
-                height={1115}
-                className="h-7 w-auto"
-                draggable={false}
-              />
-            </span>
+            <Image src="/logo-white.png" alt={site.name} width={3513} height={1115}
+              className="h-8 w-auto" draggable={false} />
             <p className="max-w-xs text-xs leading-6 text-white/70">
               {site.description}
             </p>
@@ -65,11 +57,11 @@ export function SiteFooter() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
+                  className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
                   aria-label={label}
                   title={label}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-5" />
                 </a>
               ))}
             </div>
@@ -84,7 +76,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="py-1 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -102,7 +94,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="py-1 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -125,7 +117,7 @@ export function SiteFooter() {
                 <a
                   href={`tel:${site.phoneIntl}`}
                   dir="ltr"
-                  className="py-1 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                 >
                   {toPersianDigits(site.phone)}
                 </a>
@@ -135,7 +127,7 @@ export function SiteFooter() {
                 <a
                   href={`mailto:${site.email}`}
                   dir="ltr"
-                  className="py-1 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                 >
                   {site.email}
                 </a>

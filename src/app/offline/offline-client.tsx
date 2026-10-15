@@ -43,7 +43,7 @@ export function OfflineClient() {
       <button
         type="button"
         onClick={hardReload}
-        className="rounded-lg bg-accent-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-accent-700"
+        className="inline-flex h-11 items-center rounded-full bg-accent-600 px-6 text-sm font-semibold text-white shadow-md transition-[color,background-color,box-shadow] duration-[var(--motion-duration-fast)] hover:bg-accent-700 hover:shadow-lg"
       >
         تلاش مجدد
       </button>
