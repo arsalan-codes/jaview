@@ -20,13 +20,14 @@ export const metadata: Metadata = pageMetadata({
 export default function ServicesIndexPage() {
   return (
     <div>
-      {/* Hero band */}
-      <section className="band relative overflow-hidden">
+      {/* Hero band — pulled up (-mt-16) so the navy runs behind the
+          floating header pill from the viewport edge. */}
+      <section className="band -mt-16 relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
         />
-        <div className="relative z-10 mx-auto max-w-4xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-4xl px-4 pb-14 pt-30 text-center sm:px-6 sm:pb-20 sm:pt-36 lg:px-8">
           <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
             از برداشت زمین تا معرفی پروژه

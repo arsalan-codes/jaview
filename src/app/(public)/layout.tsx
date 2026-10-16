@@ -16,8 +16,10 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-full flex-col">
       <SiteHeader user={user} />
-      {/* The header is fixed, so reserve its 4rem height here; every
-          section — including the light homepage hero — starts below it. */}
+      {/* The header is fixed, so reserve its 4rem height here; plain
+          pages start below it. Full-bleed band heroes (home, services)
+          pull themselves up with `-mt-16` instead, so their background
+          runs to the viewport edge behind the floating pill. */}
       <main id="main" className="flex-1 pt-16" tabIndex={-1}>{children}</main>
       <SiteFooter />
       <InstallPrompt />

@@ -118,8 +118,11 @@ export default async function HomePage() {
     <div>
       {/* Hero — light, airy portal opener. The photograph becomes a feature
           card so the copy sits on the page surface with first-class
-          contrast, and the page reads fresh instead of dark. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-primary-container/60 via-background to-background">
+          contrast, and the page reads fresh instead of dark. Pulled up
+          (-mt-16) so the wash starts at the viewport edge behind the
+          floating glass pill — no empty strip above and no clipped blob
+          seam at the reserved header height. */}
+      <section className="-mt-16 relative overflow-hidden bg-gradient-to-b from-primary-container/60 via-background to-background">
         {/* soft decorative washes */}
         <div
           aria-hidden="true"
@@ -130,7 +133,7 @@ export default async function HomePage() {
           className="pointer-events-none absolute top-24 end-0 h-80 w-80 rounded-full bg-primary-container/70 blur-3xl"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-26 sm:px-6 sm:pb-14 sm:pt-30 lg:px-8">
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
             <div className="text-center lg:text-start">
               <span className="eyebrow">

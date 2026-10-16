@@ -37,8 +37,9 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
 
   return (
     <div>
-      {/* Hero — photograph under the deep navy wash */}
-      <section className="band relative overflow-hidden">
+      {/* Hero — photograph under the deep navy wash; pulled up (-mt-16)
+          so the wash fills the strip behind the floating header pill. */}
+      <section className="band -mt-16 relative overflow-hidden">
         <Image
           src="/uploads/photos/hero.webp"
           alt=""
@@ -56,7 +57,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-32 text-center sm:px-6 sm:pb-24 sm:pt-40 lg:px-8">
           <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
             {service.title}
