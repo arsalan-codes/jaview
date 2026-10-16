@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Phone } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowUp, Mail, MapPin, Phone } from "lucide-react";
 
 import { site } from "@/config/site";
 import { formatJalaliYear, toPersianDigits } from "@/lib/format";
@@ -35,29 +36,69 @@ const SOCIALS = [
   { key: "whatsapp", label: "واتس‌اپ", href: site.social.whatsapp, Icon: WhatsAppIcon },
 ] as const;
 
+/** Shared pill treatment for every control on the navy band: the header's
+    rounded language — hover surface, and the tertiary focus ring. */
+const BAND_CONTROL =
+  "transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-tertiary!";
+
+/** A footer column heading with the short accent tick. */
+function ColumnHeading({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <h3 className="text-sm font-bold text-white">{children}</h3>
+      <span
+        aria-hidden="true"
+        className="my-3.5 block h-px w-8 rounded-full bg-accent-400/60"
+      />
+    </>
+  );
+}
+
 /**
- * Site footer (spec §24) — deep navy band: brand + description,
- * quick links, legal links and a contact block with icons.
+ * Site footer (spec §24) — deep navy band under a soft accent glow.
+ * Layered on a 12-column grid at lg: brand, quick links (two-up),
+ * legal links and the contact block, each with touch- and focus-ready
+ * pill controls that match the header language.
  */
 export function SiteFooter() {
   return (
-    <footer className="band mt-auto text-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid gap-9 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-3">
-            <Image src="/logo-white.png" alt={site.name} width={3513} height={1115}
-              className="h-8 w-auto" draggable={false} />
-            <p className="max-w-xs text-xs leading-6 text-white/70">
+    <footer className="band relative mt-auto overflow-hidden text-white">
+      {/* Soft accent glow rising from the top edge — the same band
+          language as the services and final-CTA sections. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8">
+        <div className="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand */}
+          <div className="space-y-4 lg:col-span-4">
+            <Link
+              href="/"
+              aria-label={`${site.name} — صفحه اصلی`}
+              className={`-ms-1 inline-flex rounded-full p-1 ${BAND_CONTROL}`}
+            >
+              <Image
+                src="/logo-white.png"
+                alt={site.name}
+                width={3513}
+                height={1115}
+                draggable={false}
+                className="h-8 w-auto sm:h-9"
+              />
+            </Link>
+            <p className="max-w-sm text-sm leading-6 text-white/75">
               {site.description}
             </p>
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               {SOCIALS.map(({ key, label, href, Icon }) => (
                 <a
                   key={key}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
+                  className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/75 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white focus-visible:outline-tertiary!"
                   aria-label={label}
                   title={label}
                 >
@@ -67,16 +108,15 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <nav aria-label="لینک‌های سریع">
-            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
-              لینک‌های سریع
-            </h3>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-white/70 md:grid-cols-1">
+          {/* Quick links — two columns so the list stays compact */}
+          <nav aria-label="لینک‌های سریع" className="lg:col-span-3">
+            <ColumnHeading>لینک‌های سریع</ColumnHeading>
+            <ul className="-mx-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-white/75">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                    className={`inline-flex min-h-11 items-center rounded-full px-2 ${BAND_CONTROL}`}
                   >
                     {link.label}
                   </Link>
@@ -85,16 +125,15 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav aria-label="قوانین">
-            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
-              قوانین
-            </h3>
-            <ul className="space-y-2 text-xs text-white/70">
+          {/* Legal links */}
+          <nav aria-label="قوانین" className="lg:col-span-2">
+            <ColumnHeading>قوانین</ColumnHeading>
+            <ul className="-mx-2 space-y-1 text-sm text-white/75">
               {legalLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                    className={`inline-flex min-h-11 items-center rounded-full px-2 ${BAND_CONTROL}`}
                   >
                     {link.label}
                   </Link>
@@ -103,44 +142,55 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <div>
-            <h3 className="font-yekan mb-4 text-sm font-normal text-white">
-              تماس با ما
-            </h3>
-            <ul className="space-y-3 text-xs text-white/70">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-accent-300" aria-hidden="true" />
-                <span className="leading-6">{site.address}</span>
+          {/* Contact — icon chips echo the social pills above */}
+          <div className="lg:col-span-3">
+            <ColumnHeading>تماس با ما</ColumnHeading>
+            <ul className="text-sm text-white/75">
+              <li className="-mx-2 flex items-start gap-3 rounded-full px-2 py-2">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent-300">
+                  <MapPin className="size-4" aria-hidden="true" />
+                </span>
+                <span className="pt-1 leading-6">{site.address}</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="size-4 shrink-0 text-accent-300" aria-hidden="true" />
+              <li>
                 <a
                   href={`tel:${site.phoneIntl}`}
-                  dir="ltr"
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                  className={`-mx-2 flex min-h-11 items-center gap-3 rounded-full px-2 ${BAND_CONTROL}`}
                 >
-                  {toPersianDigits(site.phone)}
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent-300">
+                    <Phone className="size-4" aria-hidden="true" />
+                  </span>
+                  <span dir="ltr">{toPersianDigits(site.phone)}</span>
                 </a>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="size-4 shrink-0 text-accent-300" aria-hidden="true" />
+              <li>
                 <a
                   href={`mailto:${site.email}`}
-                  dir="ltr"
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
+                  className={`-mx-2 flex min-h-11 items-center gap-3 rounded-full px-2 ${BAND_CONTROL}`}
                 >
-                  {site.email}
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent-300">
+                    <Mail className="size-4" aria-hidden="true" />
+                  </span>
+                  <span dir="ltr">{site.email}</span>
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[11px] text-white/60 sm:flex-row">
+        {/* Legal row */}
+        <div className="mt-10 flex flex-col items-center gap-3 border-t border-white/12 pt-5 text-xs text-white/60 sm:flex-row sm:justify-between">
           <p>
             © {formatJalaliYear()} {site.name}. تمامی حقوق محفوظ است.
           </p>
           <p>سامانهٔ آگهی‌های املاک ایران</p>
+          <a
+            href="#main"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-white/75 ${BAND_CONTROL}`}
+          >
+            بازگشت به بالا
+            <ArrowUp className="size-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </footer>
