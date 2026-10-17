@@ -184,7 +184,13 @@ export function toPropertyDetail(
 ): PropertyDetailDto {
   const price = toMoney(row.price) ?? "0";
   const area = row.area || 1;
-  const pricePerMeter = String(Math.round(Number(price) / area));
+  // Per-meter price is only meaningful for sales — rent/mortgage rows
+  // carry no sale price, and dividing their placeholder 0 would poison
+  // specs and metadata with a bogus «۰ تومان».
+  const pricePerMeter =
+    row.transactionType === "SALE"
+      ? String(Math.round(Number(price) / area))
+      : "0";
 
   return {
     id: row.id,

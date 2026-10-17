@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   formatArea,
   formatJalaliDate,
+  formatListingPrice,
+  formatListingPriceSummary,
   formatNumber,
   formatPrice,
 } from "@/lib/format";
@@ -44,12 +46,16 @@ export async function generateMetadata({
     return { title: "آگهی پیدا نشد" };
   }
 
+  // Transaction-aware price line for meta/OG — rent and mortgage
+  // listings must never surface their placeholder «۰ تومان» (BUG-01).
+  const priceSummary = formatListingPriceSummary(property);
+
   return {
     title: property.title,
-    description: `${property.title} — ${labelOf(TRANSACTION_TYPES, property.transactionType)} ${labelOf(PROPERTY_TYPES, property.propertyType)} در ${property.city ?? ""}${property.district ? `، ${property.district}` : ""}. ${formatArea(property.area)}، ${formatPrice(property.price)}.`,
+    description: `${property.title} — ${labelOf(TRANSACTION_TYPES, property.transactionType)} ${labelOf(PROPERTY_TYPES, property.propertyType)} در ${property.city ?? ""}${property.district ? `، ${property.district}` : ""}. ${formatArea(property.area)}، ${priceSummary}.`,
     openGraph: {
       title: property.title,
-      description: `${property.title} — ${formatPrice(property.price)}`,
+      description: `${property.title} — ${priceSummary}`,
       images: property.images[0]
         ? [{ url: property.images[0].url }]
         : undefined,
@@ -69,6 +75,16 @@ export async function generateMetadata({
 
 /** Schema.org RealEstateListing structured data. */
 function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>) {
+  // The Offer price follows the transaction type: sale price, monthly
+  // rent, or the mortgage deposit. A zero/absent amount yields no Offer
+  // at all — a bogus «price: 0» would leak into rich results (BUG-01).
+  const offerAmount =
+    property.transactionType === "SALE"
+      ? property.price
+      : property.transactionType === "RENT"
+        ? property.rent
+        : property.deposit;
+
   return {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
@@ -82,17 +98,20 @@ function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>)
       value: property.area,
       unitCode: "MTK",
     },
-    offers: {
-      "@type": "Offer",
-      price: property.price,
-      priceCurrency: "IRR",
-      availability:
-        property.transactionType === "SALE"
-          ? "https://schema.org/ForSale"
-          : property.transactionType === "RENT"
-            ? "https://schema.org/ForRent"
-            : "https://schema.org/OfferOnly",
-    },
+    offers:
+      Number(offerAmount) > 0
+        ? {
+            "@type": "Offer",
+            price: String(offerAmount),
+            priceCurrency: "IRR",
+            availability:
+              property.transactionType === "SALE"
+                ? "https://schema.org/ForSale"
+                : property.transactionType === "RENT"
+                  ? "https://schema.org/ForRent"
+                  : "https://schema.org/OfferOnly",
+          }
+        : undefined,
     address: {
       "@type": "PostalAddress",
       addressLocality: property.city ?? undefined,
@@ -154,10 +173,24 @@ export default async function PropertyDetailPage({
     property.propertyType === "VILLA" ||
     property.propertyType === "HOUSE";
 
+  // Transaction-aware price lines: the sale price, or deposit + rent —
+  // a bare «۰ تومان» is never rendered (BUG-01).
+  const priceLines = formatListingPrice(property);
+
   // Bedrooms are a residential attribute — never shown for commercial
   // types (office, shop, land) where the value is meaningless (§4.1).
   const specItems = [
-    { key: "قیمت هر مترمربع", value: formatPrice(property.pricePerMeter) },
+    // Per-meter price only exists for sales — rent/mortgage rows carry
+    // a zero placeholder (dto) and must not render «۰ تومان» (BUG-01).
+    ...(property.transactionType === "SALE" &&
+    Number(property.pricePerMeter) > 0
+      ? [
+          {
+            key: "قیمت هر مترمربع",
+            value: formatPrice(property.pricePerMeter),
+          },
+        ]
+      : []),
     ...(isResidential
       ? [{ key: "اتاق خواب", value: formatNumber(property.bedrooms) }]
       : []),
@@ -272,19 +305,20 @@ export default async function PropertyDetailPage({
               </p>
             </div>
             <div className="text-start">
-              <p className="text-2xl font-extrabold text-primary">
-                {formatPrice(property.price)}
-              </p>
-              {property.deposit ? (
-                <p className="mt-1 text-sm text-muted">
-                  ودیعه: {formatPrice(property.deposit)}
+              {priceLines.map((line, index) => (
+                <p
+                  key={line.label}
+                  className={
+                    index === 0
+                      ? "text-2xl font-extrabold text-primary"
+                      : "mt-1 text-sm text-muted"
+                  }
+                >
+                  {line.label === "قیمت"
+                    ? line.value
+                    : `${line.label}: ${line.value}`}
                 </p>
-              ) : null}
-              {property.rent ? (
-                <p className="mt-1 text-sm text-muted">
-                  اجاره ماهانه: {formatPrice(property.rent)}
-                </p>
-              ) : null}
+              ))}
             </div>
           </div>
 
@@ -429,7 +463,7 @@ function MobileContactBar({
       <div className="mx-auto flex max-w-7xl items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold text-primary">
-            {formatPrice(property.price)}
+            {formatListingPriceSummary(property)}
           </p>
           <p className="truncate text-[11px] text-muted">
             {formatArea(property.area)}

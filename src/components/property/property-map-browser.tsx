@@ -6,7 +6,7 @@ import L from "leaflet";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { toPersianDigits } from "@/lib/format";
+import { formatListingPriceSummary, toPersianDigits } from "@/lib/format";
 
 export type MapMarker = {
   id: string;
@@ -48,7 +48,14 @@ function pinIcon(active = false) {
 }
 
 function popupHtml(marker: MapMarker): string {
-  const price = Number(marker.price).toLocaleString("fa-IR");
+  // Transaction-aware — rent/mortgage popups show deposit/rent, never a
+  // bogus «۰ تومان» (BUG-01).
+  const price = formatListingPriceSummary({
+    transactionType: marker.transactionType,
+    price: marker.price,
+    rent: marker.rent,
+    deposit: marker.deposit,
+  });
   return `
     <div dir="rtl" style="min-width:200px;font-family:Vazirmatn,sans-serif">
       ${marker.image ? `<img src="${marker.image}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px" />` : ""}
@@ -56,7 +63,7 @@ function popupHtml(marker: MapMarker): string {
         ${marker.title}
       </a>
       <div style="margin-top:6px;font-size:12px;color:var(--muted);line-height:1.9">
-        <div>💰 ${price} تومان</div>
+        <div>💰 ${price}</div>
         <div>📐 ${toPersianDigits(marker.area)} متر · 🛏 ${toPersianDigits(marker.bedrooms)} اتاق · 🛁 ${toPersianDigits(marker.bathrooms)} سرویس</div>
         <div style="color:var(--muted)">${[marker.district, marker.city].filter(Boolean).join("، ")}</div>
       </div>

@@ -11,7 +11,7 @@ import Image from "next/image";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
-import { formatArea, formatPrice } from "@/lib/format";
+import { formatArea, formatListingPriceSummary } from "@/lib/format";
 import type { PropertyCardDto } from "@/lib/dto";
 
 /**
@@ -116,7 +116,7 @@ export function AdminPropertiesTable({
                 {formatArea(property.area)}
                 {" — "}
                 <span className="font-bold text-primary">
-                  {formatPrice(property.price)}
+                  {formatListingPriceSummary(property)}
                 </span>
               </p>
               <p className="mt-0.5 text-[11px] text-muted">

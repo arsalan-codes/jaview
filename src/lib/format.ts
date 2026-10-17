@@ -189,7 +189,11 @@ export function formatListingPrice(input: {
 }): ListingPriceLine[] {
   const { transactionType, price, rent, deposit } = input;
   if (transactionType === "SALE") {
-    return [{ label: "قیمت", value: formatPrice(price) }];
+    // A zero sale price is corrupt data — a dash reads better than a
+    // bogus «۰ تومان» line (no zero prices are ever rendered).
+    return [
+      { label: "قیمت", value: Number(price) > 0 ? formatPrice(price) : "—" },
+    ];
   }
   const lines: ListingPriceLine[] = [];
   if (deposit !== null && deposit !== undefined && Number(deposit) > 0) {
@@ -202,4 +206,23 @@ export function formatListingPrice(input: {
     lines.push({ label: "اجارهٔ ماهانه", value: formatPrice(rent) });
   }
   return lines.length > 0 ? lines : [{ label: "قیمت", value: "—" }];
+}
+
+/**
+ * One-line price summary aware of the transaction type — for meta
+ * descriptions, OG tags, sticky bars, map popups and admin tables,
+ * where a bare «۰ تومان» would read as a bug (rent/mortgage rows
+ * carry deposit/rent instead of a sale price).
+ */
+export function formatListingPriceSummary(input: {
+  transactionType: string;
+  price: string | number | null | undefined;
+  rent?: string | number | null;
+  deposit?: string | number | null;
+}): string {
+  const lines = formatListingPrice(input);
+  if (input.transactionType === "SALE") {
+    return lines[0]?.value ?? "—";
+  }
+  return lines.map((line) => `${line.label} ${line.value}`).join(" / ");
 }

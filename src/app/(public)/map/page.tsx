@@ -6,7 +6,7 @@ import { CityPicker } from "@/components/map/city-picker";
 import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
 import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
 import { getSessionUser } from "@/lib/auth";
-import { formatPrice } from "@/lib/format";
+import { formatListingPriceSummary } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 import { CITY_COORDINATES } from "../../../../prisma/seed-data";
 import { listMapMarkers } from "@/services/map.service";
@@ -126,7 +126,12 @@ export default async function MapPage({ searchParams }: MapPageProps) {
       longitude: row.longitude as number,
       latitude: row.latitude as number,
       title: row.title,
-      price: formatPrice(row.price),
+      price: formatListingPriceSummary({
+        transactionType: row.transactionType,
+        price: row.price,
+        rent: row.rent,
+        deposit: row.deposit,
+      }),
       slug: row.slug,
     }));
 

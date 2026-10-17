@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
  * Docker build sets DOCKER_BUILD=1.
  */
 const config: NextConfig = {
+  // Do not advertise the stack via `X-Powered-By` (SEC-07).
+  poweredByHeader: false,
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   experimental: {
     // Compile lucide's per-icon imports to direct module imports — the app
@@ -51,6 +53,29 @@ const config: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            // SEC-07: the CSP ships in Report-Only mode first — browsers
+            // report what it *would* block to /api/csp-report without
+            // anything breaking. Once the report is clean, this becomes
+            // an enforcing Content-Security-Policy (and 'unsafe-inline'
+            // scripts move to nonces). frame-ancestors mirrors the
+            // X-Frame-Options SAMEORIGIN choice: our own splash iframe.
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "img-src 'self' data: blob: https:",
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self' data:",
+              "connect-src 'self' https: wss:",
+              "worker-src 'self' blob:",
+              "frame-ancestors 'self'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "object-src 'none'",
+              "report-uri /api/csp-report",
+            ].join("; "),
           },
         ],
       },

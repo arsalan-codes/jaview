@@ -4,6 +4,7 @@ import {
   formatArea,
   formatJalaliDate,
   formatListingPrice,
+  formatListingPriceSummary,
   formatNumber,
   formatPrice,
   formatRelativeTime,
@@ -123,6 +124,47 @@ describe("formatListingPrice", () => {
     expect(
       formatListingPrice({ transactionType: "RENT", price: 0 }),
     ).toEqual([{ label: "قیمت", value: "—" }]);
+  });
+
+  it("never renders a zero sale price (BUG-01)", () => {
+    expect(
+      formatListingPrice({ transactionType: "SALE", price: 0 }),
+    ).toEqual([{ label: "قیمت", value: "—" }]);
+  });
+});
+
+describe("formatListingPriceSummary", () => {
+  it("returns the plain price for sales", () => {
+    expect(
+      formatListingPriceSummary({ transactionType: "SALE", price: 1850000000 }),
+    ).toBe("۱٬۸۵۰٬۰۰۰٬۰۰۰ تومان");
+  });
+
+  it("returns a dash instead of a zero price for corrupt sale rows", () => {
+    expect(
+      formatListingPriceSummary({ transactionType: "SALE", price: 0 }),
+    ).toBe("—");
+  });
+
+  it("joins deposit and rent for rentals", () => {
+    expect(
+      formatListingPriceSummary({
+        transactionType: "RENT",
+        price: 0,
+        deposit: 2500000000,
+        rent: 45000000,
+      }),
+    ).toBe("ودیعه ۲٬۵۰۰٬۰۰۰٬۰۰۰ تومان / اجارهٔ ماهانه ۴۵٬۰۰۰٬۰۰۰ تومان");
+  });
+
+  it("labels mortgage deposits as رهن", () => {
+    expect(
+      formatListingPriceSummary({
+        transactionType: "MORTGAGE",
+        price: 0,
+        deposit: 25000000000,
+      }),
+    ).toBe("رهن ۲۵٬۰۰۰٬۰۰۰٬۰۰۰ تومان");
   });
 });
 

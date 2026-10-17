@@ -33,6 +33,19 @@ import { logger } from "@/lib/logger";
  *   activity log entries.
  */
 
+// SEC-01: seeding wipes the database and rebuilds it with demo data
+// (including demo accounts with a shared password). It must never run
+// against a production environment — override deliberately with
+// SEED_ALLOW=yes if you truly mean to.
+if (
+  process.env.VERCEL_ENV === "production" ||
+  (process.env.NODE_ENV === "production" && process.env.SEED_ALLOW !== "yes")
+) {
+  throw new Error(
+    "Seeding is disabled in production. Set SEED_ALLOW=yes to override deliberately.",
+  );
+}
+
 async function cleanup() {
   await prisma.propertyImage.deleteMany();
   await prisma.propertyAmenity.deleteMany();

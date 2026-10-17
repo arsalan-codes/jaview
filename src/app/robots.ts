@@ -10,15 +10,11 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/dashboard",
-          "/admin",
-          "/api",
-          "/login",
-          "/register",
-          "/forgot-password",
-          "/reset-password",
-        ],
+        // Auth pages (/login, /register, …) are deliberately NOT
+        // disallowed here: a robots.txt disallow prevents crawling, so
+        // crawlers would never see their `noindex` metadata. Those
+        // pages close themselves with `robots: { index: false }`.
+        disallow: ["/dashboard", "/admin", "/api"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
