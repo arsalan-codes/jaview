@@ -24,7 +24,12 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/icon-512.png",
+        // Android's native launch splash = background_color + the 512
+        // "any" icon + the app name. This tile is the wordmark on the
+        // same #101F2A navy, so the OS splash reads as the entry of the
+        // Jaview logo-motion instead of the «ب» mark (which stays the
+        // launcher icon via the maskable variant and the favicons).
+        src: "/splash-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
