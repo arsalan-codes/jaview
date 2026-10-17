@@ -496,6 +496,29 @@ export async function getModelAsset(user: AuthUser, id: string) {
 }
 
 /**
+ * The signed-in user's own 3D model assets, newest first — the
+ * specialist workspace listing. Ownership comes from the session.
+ */
+export async function listUserModels(user: AuthUser, limit = 24) {
+  return prisma.modelAsset.findMany({
+    where: { ownerId: user.id },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      name: true,
+      size: true,
+      status: true,
+      error: true,
+      triangleCount: true,
+      textureCount: true,
+      createdAt: true,
+      _count: { select: { properties: true } },
+    },
+  });
+}
+
+/**
  * Delete an asset: unlink it from every property (clearing their
  * placement confirmation, because a confirmed placement cannot
  * survive the file it pointed at), cascade away the placement rows,

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
+  Box,
   Home,
   List,
   Plus,
@@ -14,7 +15,8 @@ import {
   LogOut,
 } from "lucide-react";
 
-import { dashboardAccountNav, dashboardNav } from "@/config/site";
+import { dashboardAccountNav } from "@/config/site";
+import { dashboardNavFor, ROLE_LABELS } from "@/config/dashboard";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { logout } from "@/lib/auth-client";
@@ -30,18 +32,13 @@ const ICONS = {
   mail: Mail,
   user: User,
   settings: Settings,
+  box: Box,
 } as const;
 
 const ACCOUNT_ICONS = {
   user: User,
   settings: Settings,
 } as const;
-
-const ROLE_LABEL: Record<string, string> = {
-  USER: "کاربر",
-  AGENT: "مشاور",
-  ADMIN: "مدیر",
-};
 
 /**
  * Dashboard sidebar — desktop (spec §33).
@@ -69,7 +66,7 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
               </p>
             </div>
             <Badge variant="secondary" className="shrink-0 text-[10px]">
-              {ROLE_LABEL[user.role] ?? "کاربر"}
+              {ROLE_LABELS[user.role]}
             </Badge>
           </div>
         </div>
@@ -82,7 +79,8 @@ export function DashboardSidebar({ user }: { user: AuthUser }) {
           <p className="mb-1.5 px-2 text-[10px] font-bold tracking-wide text-muted">
             منوی اصلی
           </p>
-          {dashboardNav.map((item) => {
+          {/* Primary navigation — adapts to the account role. */}
+          {dashboardNavFor(user.role).map((item) => {
             const Icon = ICONS[item.icon as keyof typeof ICONS] ?? Home;
             const active =
               item.href === "/dashboard"

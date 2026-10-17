@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
+  Box,
   Home,
   List,
   Plus,
@@ -12,8 +13,9 @@ import {
   Settings,
 } from "lucide-react";
 
-import { dashboardNav } from "@/config/site";
+import { dashboardNavFor } from "@/config/dashboard";
 import { cn } from "@/lib/utils";
+import type { AuthUser } from "@/lib/rbac";
 
 const ICONS = {
   home: Home,
@@ -23,15 +25,17 @@ const ICONS = {
   mail: Mail,
   user: User,
   settings: Settings,
+  box: Box,
 } as const;
 
 /**
  * Dashboard bottom navigation — mobile (spec §59).
+ * Adapts to the account role the same way the desktop sidebar does.
  */
-export function DashboardMobileNav() {
+export function DashboardMobileNav({ user }: { user: AuthUser }) {
   const pathname = usePathname();
 
-  const items = dashboardNav;
+  const items = dashboardNavFor(user.role);
 
   return (
     <nav

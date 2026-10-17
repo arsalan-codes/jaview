@@ -29,8 +29,8 @@ export default async function DashboardLayout({
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      {/* Bottom navigation — mobile (spec §59) */}
-      <DashboardMobileNav />
+      {/* Bottom navigation — mobile (spec §59), role-aware */}
+      <DashboardMobileNav user={user} />
     </div>
   );
 }
