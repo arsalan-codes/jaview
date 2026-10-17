@@ -11,9 +11,10 @@
  *    out device must not resurface someone's dashboard offline).
  *  - caches live under the `jaview-` prefix only; foreign same-origin
  *    caches are left untouched.
- *  - v4: precache /pwa-start.html (the PWA entry logo-motion).
+ *  - v5: refreshed splash artwork (compositor CSS transforms, guarded
+ *    frame writes, tightened SVG filter regions).
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const STATIC_CACHE = `jaview-static-${VERSION}`;
 const RUNTIME_CACHE = `jaview-runtime-${VERSION}`;
 const OFFLINE_URL = "/offline";

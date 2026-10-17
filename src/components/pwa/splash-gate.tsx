@@ -22,13 +22,21 @@ import * as React from "react";
  *  - the artwork announces completion through the same postMessage
  *    bridge; a hard fallback timer (motion 5.6s + load buffer) removes
  *    the overlay even if the iframe never signals (e.g. offline first
- *    run before the SW precache is populated).
+ *    run before the SW precache is populated);
+ *  - a load watchdog fades the overlay early (1.8s) when the artwork
+ *    has not painted at all, so a cold offline start never stares at a
+ *    blank navy screen;
+ *  - the artwork's motion runs on CSS transforms with guarded
+ *    per-frame writes (public/pwa-start.html), keeping it smooth on
+ *    mid-range phones.
  */
 
 const SPLASH_SRC = "/pwa-start.html";
 const SEEN_KEY = "jaview-splash-seen";
 /** Artwork duration is 6200ms; add iframe-load + fade headroom. */
 const HARD_CAP_MS = 6200 + 2500;
+/** If the artwork has not painted by then, fade instead of waiting. */
+const LOAD_CAP_MS = 1800;
 /** Hold the finished clean logo briefly, then fade the overlay away. */
 const HOLD_MS = 450;
 const FADE_MS = 450;
@@ -56,6 +64,7 @@ export function SplashGate() {
   const [bg, setBg] = React.useState("#101F2A");
   const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
   const timersRef = React.useRef<number[]>([]);
+  const loadedRef = React.useRef(false);
 
   const clearTimers = React.useCallback(() => {
     for (const id of timersRef.current) window.clearTimeout(id);
@@ -96,8 +105,12 @@ export function SplashGate() {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const cap = window.setTimeout(fadeOut, HARD_CAP_MS);
+    const loadCap = window.setTimeout(() => {
+      if (!loadedRef.current) fadeOut();
+    }, LOAD_CAP_MS);
     return () => {
       window.clearTimeout(cap);
+      window.clearTimeout(loadCap);
       document.body.style.overflow = previous;
     };
   }, [phase, fadeOut]);
@@ -151,7 +164,10 @@ export function SplashGate() {
         ref={iframeRef}
         src={SPLASH_SRC}
         title="لوگوموشن جاویو"
-        onLoad={syncTheme}
+        onLoad={() => {
+          loadedRef.current = true;
+          syncTheme();
+        }}
         className="h-full w-full border-0"
         // The artwork is self-voicing via its own aria-label; keep the
         // overlay from stealing focus from the real page beneath.

@@ -19,7 +19,11 @@
     .services{display:flex;justify-content:center;align-items:center;gap:12px;list-style:none;padding:0;margin:18px 0 0;font-family:Vazirmatn,sans-serif;font-size:14px;font-weight:400;line-height:1.9}
     .service{display:flex;align-items:center;gap:12px;white-space:nowrap}
     .service+.service::before{content:"";display:block;width:3px;height:3px;flex:none;border-radius:50%;background:currentColor;opacity:.4}
-    .letter-part{transform-origin:0 0;will-change:transform}
+    .letter-part{transform-origin:0 0}
+    /* Compositing hints only while the motion actually plays — layers are
+       released once it finishes so the idle splash costs no GPU memory. */
+    .is-playing .letter-part{will-change:transform}
+    .is-playing .lamps{will-change:opacity}
     .decorated{opacity:0}.clean{opacity:1}
     .has-js .letter-part{opacity:0}
     .has-js .brand-rule{transform:scaleX(0);opacity:0}
@@ -36,8 +40,8 @@
     <div class="aura" aria-hidden="true"></div>
     <div class="stage"><svg xmlns="http://www.w3.org/2000/svg" id="wordmark" class="wordmark" viewBox="100 80 1800 630" role="img" aria-label="جاویو">
 <defs>
- <filter id="window-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
- <filter id="room-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="20" /></filter>
+ <filter id="window-glow" filterUnits="userSpaceOnUse" x="1560" y="360" width="150" height="150"><feGaussianBlur stdDeviation="9" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+ <filter id="room-glow" filterUnits="userSpaceOnUse" x="1500" y="305" width="255" height="245"><feGaussianBlur stdDeviation="20" /></filter>
 </defs>
 <g id="ja" class="letter-part ja">
  <g id="ja-decorated" class="decorated" opacity="0">
@@ -134,18 +138,35 @@ function javiewMotionPose(milliseconds,dropOffset,leftOffset){
         dropOffset=-(innerHeight*.5+box.height+64)/scale;
         leftOffset=-(innerWidth*.5+box.width+64)/scale;
       }
+      /* Guarded writers: the DOM is only touched when a value actually
+         changes, so phases outside an animated window cost nothing —
+         most importantly the filtered lamps group is never re-rastered
+         until its glow window opens. */
+      const lastValues={};
+      function cssWrite(el,prop,key,value){
+        if(lastValues[key]===value)return;
+        lastValues[key]=value;
+        el.style[prop]=value;
+      }
+      function attrWrite(el,name,key,value){
+        if(lastValues[key]===value)return;
+        lastValues[key]=value;
+        el.setAttribute(name,value);
+      }
       function applyPose(time){
         const pose=javiewMotionPose(time,dropOffset,leftOffset);
-        ja.setAttribute('transform',`translate(0 ${pose.jaY.toFixed(3)}) translate(1615 565) scale(${pose.jaScaleX.toFixed(5)} ${pose.jaScaleY.toFixed(5)}) translate(-1615 -565)`);
-        vivo.setAttribute('transform',`translate(${pose.vivoX.toFixed(3)} 0)`);
-        decorated.style.opacity=String(pose.decorated);
-        clean.style.opacity=String(pose.clean);
-        lamps.setAttribute('opacity',String(pose.lamp));
-        brandRule.style.transform=`scaleX(${pose.line})`;
-        brandRule.style.opacity=String(.32*pose.line);
+        // CSS transforms (not SVG transform attributes) keep the two big
+        // wordmark groups on the compositor while they move/squash.
+        cssWrite(ja,'transform','ja',`translateY(${pose.jaY.toFixed(3)}px) translate(1615px, 565px) scale(${pose.jaScaleX.toFixed(5)}, ${pose.jaScaleY.toFixed(5)}) translate(-1615px, -565px)`);
+        cssWrite(vivo,'transform','vivo',`translate(${pose.vivoX.toFixed(3)}px, 0)`);
+        cssWrite(decorated,'opacity','decorated',String(pose.decorated));
+        cssWrite(clean,'opacity','clean',String(pose.clean));
+        attrWrite(lamps,'opacity','lamp',String(pose.lamp));
+        cssWrite(brandRule,'transform','rule-t',`scaleX(${pose.line.toFixed(5)})`);
+        cssWrite(brandRule,'opacity','rule-o',String(.32*pose.line));
         services.forEach((service,index)=>{
-          service.style.opacity=String(pose.services[index]);
-          service.style.transform=`translateY(${(1-pose.services[index])*6}px)`;
+          cssWrite(service,'opacity','sv'+index,String(pose.services[index]));
+          cssWrite(service,'transform','svt'+index,`translateY(${((1-pose.services[index])*6).toFixed(3)}px)`);
         });
       }
       function finish(){
