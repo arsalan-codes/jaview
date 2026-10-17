@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
             dir="ltr"
             placeholder="••••••••"
             autoComplete="new-password"
-            className="pe-10"
+            className="ps-12"
             aria-invalid={!!form.formState.errors.password}
             aria-describedby={
               form.formState.errors.password ? "password-error" : undefined
@@ -75,12 +75,12 @@ export function ResetPasswordForm() {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "پنهان کردن رمز" : "نمایش رمز"}
-            className="absolute end-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
+            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
           >
             {showPassword ? (
-              <EyeOff className="size-4" aria-hidden="true" />
+              <EyeOff className="size-5" aria-hidden="true" />
             ) : (
-              <Eye className="size-4" aria-hidden="true" />
+              <Eye className="size-5" aria-hidden="true" />
             )}
           </button>
         </div>

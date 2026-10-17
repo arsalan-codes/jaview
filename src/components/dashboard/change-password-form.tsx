@@ -60,19 +60,19 @@ export function ChangePasswordForm() {
             type={showCurrent ? "text" : "password"}
             dir="ltr"
             autoComplete="current-password"
-            className="pe-10"
+            className="ps-12"
             {...form.register("currentPassword")}
           />
           <button
             type="button"
             onClick={() => setShowCurrent((v) => !v)}
             aria-label={showCurrent ? "پنهان کردن رمز" : "نمایش رمز"}
-            className="absolute end-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
+            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
           >
             {showCurrent ? (
-              <EyeOff className="size-4" aria-hidden="true" />
+              <EyeOff className="size-5" aria-hidden="true" />
             ) : (
-              <Eye className="size-4" aria-hidden="true" />
+              <Eye className="size-5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -91,19 +91,19 @@ export function ChangePasswordForm() {
             type={showNew ? "text" : "password"}
             dir="ltr"
             autoComplete="new-password"
-            className="pe-10"
+            className="ps-12"
             {...form.register("newPassword")}
           />
           <button
             type="button"
             onClick={() => setShowNew((v) => !v)}
             aria-label={showNew ? "پنهان کردن رمز" : "نمایش رمز"}
-            className="absolute end-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
+            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-container-high hover:text-foreground"
           >
             {showNew ? (
-              <EyeOff className="size-4" aria-hidden="true" />
+              <EyeOff className="size-5" aria-hidden="true" />
             ) : (
-              <Eye className="size-4" aria-hidden="true" />
+              <Eye className="size-5" aria-hidden="true" />
             )}
           </button>
         </div>
