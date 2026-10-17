@@ -36,7 +36,7 @@ export function SectionHeading({
         {eyebrow ? <span className="eyebrow mb-4">{eyebrow}</span> : null}
         <h2
           className={cn(
-            "max-w-3xl font-display text-2xl font-black leading-tight text-foreground sm:text-3xl",
+            "max-w-3xl font-display text-h2 font-black text-balance text-foreground",
             titleClassName,
           )}
         >

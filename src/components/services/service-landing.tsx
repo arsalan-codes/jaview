@@ -59,7 +59,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-32 text-center sm:px-6 sm:pb-24 sm:pt-40 lg:px-8">
           <span className="eyebrow">خدمات تخصصی جاویو</span>
-          <h1 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
+          <h1 className="mt-5 font-display text-h1 font-black text-balance text-foreground">
             {service.title}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
@@ -278,7 +278,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
         />
         <div className="relative z-10 mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
           <span className="eyebrow">شروع پروژه</span>
-          <h2 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-3xl">
+          <h2 className="mt-5 font-display text-h2 font-black text-balance text-foreground">
             {service.closingTitle}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">

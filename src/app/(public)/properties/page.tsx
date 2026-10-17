@@ -54,7 +54,7 @@ export default async function PropertiesPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow mb-2.5">جست‌وجوی ملک</span>
-          <h1 className="font-display text-xl font-black text-foreground sm:text-2xl">
+          <h1 className="font-display text-title font-black text-balance text-foreground">
             آگهی‌ها
           </h1>
           <p className="mt-1 text-sm text-muted">

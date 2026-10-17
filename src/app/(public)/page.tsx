@@ -140,7 +140,7 @@ export default async function HomePage() {
                 خرید، فروش و اجارهٔ ملک در سراسر ایران
               </span>
 
-              <h1 className="mt-5 font-display text-3xl font-black leading-tight text-primary-800 dark:text-primary-50 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.25]">
+              <h1 className="mt-5 font-display text-display font-black text-balance text-primary-800 dark:text-primary-50">
                 <HeroHeadline />
               </h1>
 

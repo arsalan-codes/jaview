@@ -39,7 +39,7 @@ export function FinalCta() {
       <div className="relative z-10 mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
         <span className="eyebrow">همین حالا شروع کنید</span>
 
-        <h2 className="mt-5 font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
+        <h2 className="mt-5 font-display text-h2 font-black text-balance text-foreground">
           ملک خود را برای فروش یا اجارهٔ آن ثبت کنید
         </h2>
 

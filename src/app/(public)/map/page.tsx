@@ -85,7 +85,7 @@ export default async function MapPage({ searchParams }: MapPageProps) {
               <Compass className="size-4" aria-hidden="true" />
               نقشه تعاملی املاک
             </p>
-            <h1 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
+            <h1 className="mt-3 font-display text-h2 font-extrabold text-balance text-white">
               نقشه املاک
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-white/70">

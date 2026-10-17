@@ -24,7 +24,7 @@ export function ContentPage({
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="mb-9 text-center">
         {eyebrow ? <span className="eyebrow mb-4">{eyebrow}</span> : null}
-        <h1 className="font-display text-2xl font-black leading-tight text-foreground sm:text-4xl">
+        <h1 className="font-display text-h1 font-black text-balance text-foreground">
           {title}
         </h1>
         {subtitle ? (
