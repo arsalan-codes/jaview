@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { ContactAgentCard } from "@/components/property/contact-agent-card";
+import { ShareBar } from "@/components/property/share-bar";
 import { PropertyGallery } from "@/components/property/property-gallery";
 import { MapView } from "@/components/property/map-view-lazy";
 import { PropertyModelMap } from "@/components/property/property-model-map-lazy";
@@ -322,6 +323,14 @@ export default async function PropertyDetailPage({
             </div>
           </div>
 
+          {/* Share row (spec §10 companion) — canonical URL below the
+              title so the listing is one tap away from every messenger. */}
+          <ShareBar
+            title={property.title}
+            url={`${getBaseUrl()}/properties/${property.slug}`}
+            className="mt-4"
+          />
+
           {/* Specs grid (spec §10) */}
           <div className="mt-4 rounded-card border border-border-soft bg-border-soft shadow-card overflow-hidden">
             <dl className="grid grid-cols-2 gap-px overflow-hidden sm:grid-cols-3">
@@ -470,6 +479,11 @@ function MobileContactBar({
             {property.bedrooms ? `، ${formatNumber(property.bedrooms)} خواب` : ""}
           </p>
         </div>
+        <ShareBar
+          compact
+          title={property.title}
+          url={`${getBaseUrl()}/properties/${property.slug}`}
+        />
         <a
           href={`/dashboard/messages${agent ? `?agent=${agent.id}` : ""}`}
           className={cn(
