@@ -11,10 +11,12 @@ function Dialog({
   children,
   className,
   title,
+  titleClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root> & {
   trigger?: React.ReactNode;
   title?: string;
+  titleClassName?: string;
   className?: string;
 }) {
   return (
@@ -32,7 +34,9 @@ function Dialog({
           )}
         >
           {title ? (
-            <DialogPrimitive.Title className="mb-3 text-lg font-bold text-foreground">
+            <DialogPrimitive.Title
+              className={cn("mb-3 text-lg font-bold text-foreground", titleClassName)}
+            >
               {title}
             </DialogPrimitive.Title>
           ) : (

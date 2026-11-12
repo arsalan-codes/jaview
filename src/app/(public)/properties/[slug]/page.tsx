@@ -323,11 +323,12 @@ export default async function PropertyDetailPage({
             </div>
           </div>
 
-          {/* Share row (spec §10 companion) — canonical URL below the
-              title so the listing is one tap away from every messenger. */}
+          {/* Share (spec §10 companion) — opens the template dialog with
+              the full listing message and messaging channels. */}
           <ShareBar
-            title={property.title}
+            listing={property}
             url={`${getBaseUrl()}/properties/${property.slug}`}
+            imageUrl={property.images[0]?.url ?? null}
             className="mt-4"
           />
 
@@ -481,8 +482,9 @@ function MobileContactBar({
         </div>
         <ShareBar
           compact
-          title={property.title}
+          listing={property}
           url={`${getBaseUrl()}/properties/${property.slug}`}
+          imageUrl={property.images[0]?.url ?? null}
         />
         <a
           href={`/dashboard/messages${agent ? `?agent=${agent.id}` : ""}`}
