@@ -95,8 +95,42 @@ const JALALI_MONTHS = [
 
 /** "۱۴۰۵" — the Jalali year alone (footer copyright). */
 export function formatJalaliYear(date: Date = new Date()): string {
-  const { jy } = toJalaali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  const { jy } = toJalaali(...tehranDateParts(date));
   return toPersianDigits(jy);
+}
+
+/**
+ * Gregorian Y/M/D components of an instant, pinned to Asia/Tehran.
+ *
+ * The site's canonical time is Iranian local time; formatting with the
+ * runtime's *own* timezone instead makes server and browser disagree
+ * near day boundaries (Vercel runs UTC, users run +03:30) — the server
+ * HTML and the first client render then differ and React aborts
+ * hydration with error #418. Pinning both sides to Tehran keeps every
+ * rendered date identical regardless of where the code runs.
+ */
+const TEHRAN_YMD = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Tehran",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const TEHRAN_HM = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function tehranDateParts(date: Date): [number, number, number] {
+  const [year, month, day] = TEHRAN_YMD.format(date).split("-").map(Number);
+  return [year, month, day];
+}
+
+function tehranTimeParts(date: Date): [string, string] {
+  const [hour, minute] = TEHRAN_HM.format(date).split(":");
+  return [hour, minute];
 }
 
 /** "۱۲ مهر ۱۴۰۴" */
@@ -106,7 +140,7 @@ export function formatJalaliDate(
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "—";
-  const { jy, jm, jd } = toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const { jy, jm, jd } = toJalaali(...tehranDateParts(d));
   return `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`;
 }
 
@@ -117,7 +151,8 @@ export function formatJalaliShort(
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "—";
-  const { jy, jm, jd } = toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const [gy, gm, gd] = tehranDateParts(d);
+  const { jy, jm, jd } = toJalaali(gy, gm, gd);
   const mm = String(jm).padStart(2, "0");
   const dd = String(jd).padStart(2, "0");
   return toPersianDigits(`${jy}/${mm}/${dd}`);
@@ -130,8 +165,7 @@ export function formatJalaliDateTime(
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "—";
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
+  const [hh, mm] = tehranTimeParts(d);
   return `${formatJalaliDate(d)}، ساعت ${toPersianDigits(`${hh}:${mm}`)}`;
 }
 
