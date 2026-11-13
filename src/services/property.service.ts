@@ -451,7 +451,7 @@ export async function listUserProperties(user: AuthUser) {
       agent: {
         select: {
           officeName: true,
-          user: { select: { name: true, avatarUrl: true } },
+          user: { select: { name: true, avatarUrl: true, email: true } },
         },
       },
     },

@@ -282,7 +282,18 @@ export default async function PropertyDetailPage({
                 {property.featured ? (
                   <Badge className="bg-warning-container text-on-warning-container">ویژه</Badge>
                 ) : null}
+                {property.isDemo ? (
+                  <Badge className="bg-warning-container text-on-warning-container">
+                    آگهی نمونه
+                  </Badge>
+                ) : null}
               </div>
+              {property.isDemo ? (
+                <p className="mt-2 rounded-input border border-warning-container bg-warning-container/40 px-3 py-2 text-xs leading-6 text-on-warning-container">
+                  این آگهی بخشی از دادهٔ نمایشی جاویو است و مربوط به ملک
+                  واقعی نیست.
+                </p>
+              ) : null}
               <h1 className="mt-2 font-display text-title font-black text-balance text-foreground">
                 {property.title}
               </h1>

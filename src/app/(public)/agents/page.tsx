@@ -63,6 +63,15 @@ export default async function AgentsPage() {
                         aria-label="تأییدشده"
                       />
                     ) : null}
+                    {agent.isDemo ? (
+                      <Badge
+                        variant="warning"
+                        className="px-2 py-0 text-[10px]"
+                        title="حساب نمایشی — بخشی از دادهٔ نمونهٔ سایت"
+                      >
+                        نمایشی
+                      </Badge>
+                    ) : null}
                   </p>
                   {agent.officeName ? (
                     <p className="truncate text-xs text-muted">

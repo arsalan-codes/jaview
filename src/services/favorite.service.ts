@@ -25,7 +25,7 @@ export async function listFavorites(user: AuthUser) {
       agent: {
         select: {
           officeName: true,
-          user: { select: { name: true, avatarUrl: true } },
+          user: { select: { name: true, avatarUrl: true, email: true } },
         },
       },
       favorites: { select: { userId: true } },

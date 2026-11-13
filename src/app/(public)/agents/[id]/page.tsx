@@ -69,7 +69,18 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
                   مشاور تأیید شده
                 </Badge>
               ) : null}
+              {agent.isDemo ? (
+                <Badge className="bg-warning-container text-on-warning-container">
+                  حساب نمایشی
+                </Badge>
+              ) : null}
             </div>
+            {agent.isDemo ? (
+              <p className="mt-2 rounded-input border border-warning-container bg-warning-container/40 px-3 py-2 text-xs leading-6 text-on-warning-container">
+                این پروفایل و آگهی‌های آن بخشی از دادهٔ نمایشی جاویو است و
+                مربوط به دفتر املاک واقعی نیست.
+              </p>
+            ) : null}
             {agent.officeName ? (
               <p className="mt-1 text-sm text-muted">{agent.officeName}</p>
             ) : null}

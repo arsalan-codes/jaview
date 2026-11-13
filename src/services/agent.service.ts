@@ -1,6 +1,7 @@
 import { notFound } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { toPropertyCard } from "@/lib/dto";
+import { isDemoAccount } from "@/config/demo";
 
 /**
  * Agent directory service.
@@ -13,7 +14,7 @@ export async function listAgents(limit = 24) {
     },
     include: {
       user: {
-        select: { name: true, phone: true, avatarUrl: true },
+        select: { name: true, phone: true, avatarUrl: true, email: true },
       },
       _count: {
         select: {
@@ -42,6 +43,7 @@ export async function listAgents(limit = 24) {
     phone: agent.user.phone,
     avatar: agent.user.avatarUrl,
     listingCount: agent._count.properties,
+    isDemo: isDemoAccount(agent.user.email),
   }));
 }
 
@@ -50,7 +52,7 @@ export async function getAgentById(id: string) {
     where: { id },
     include: {
       user: {
-        select: { name: true, phone: true, avatarUrl: true, bio: true },
+        select: { name: true, phone: true, avatarUrl: true, bio: true, email: true },
       },
       _count: {
         select: {
@@ -79,6 +81,7 @@ export async function getAgentById(id: string) {
     phone: agent.user.phone,
     avatar: agent.user.avatarUrl,
     listingCount: agent._count.properties,
+    isDemo: isDemoAccount(agent.user.email),
   };
 }
 
@@ -96,7 +99,7 @@ export async function getAgentProperties(agentId: string) {
       agent: {
         select: {
           officeName: true,
-          user: { select: { name: true, avatarUrl: true } },
+          user: { select: { name: true, avatarUrl: true, email: true } },
         },
       },
     },

@@ -24,7 +24,7 @@ const listInclude = {
     select: {
       officeName: true,
       userId: true,
-      user: { select: { name: true, avatarUrl: true } },
+      user: { select: { name: true, avatarUrl: true, email: true } },
     },
   },
 } satisfies Prisma.PropertyInclude;
@@ -160,7 +160,7 @@ const detailInclude = {
       reviewCount: true,
       totalSales: true,
       isVerified: true,
-      user: { select: { id: true, name: true, phone: true, avatarUrl: true } },
+      user: { select: { id: true, name: true, phone: true, avatarUrl: true, email: true } },
     },
   },
   createdBy: { select: { id: true, name: true } },

@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { isDemoAccount } from "@/config/demo";
 import { toServingUrl } from "@/lib/file-url";
 
 /**
@@ -44,6 +45,8 @@ export type PropertyCardDto = {
   agentName: string | null;
   agentOffice: string | null;
   agentAvatar: string | null;
+  /** True when the listing belongs to the seeded demo dataset. */
+  isDemo: boolean;
   createdAt: string;
   publishedAt: string | null;
 };
@@ -79,7 +82,10 @@ export function toPropertyCard(
     city: { name: string; slug: string } | null;
     district: { name: string; slug: string } | null;
     agent:
-      | { officeName: string | null; user: { name: string; avatarUrl: string | null } }
+      | {
+          officeName: string | null;
+          user: { name: string; avatarUrl: string | null; email: string };
+        }
       | null;
     createdAt: Date;
     publishedAt: Date | null;
@@ -111,6 +117,7 @@ export function toPropertyCard(
     agentName: row.agent?.user.name ?? null,
     agentOffice: row.agent?.officeName ?? null,
     agentAvatar: row.agent?.user.avatarUrl ?? null,
+    isDemo: isDemoAccount(row.agent?.user.email),
     createdAt: row.createdAt.toISOString(),
     publishedAt: row.publishedAt?.toISOString() ?? null,
   };
@@ -172,6 +179,8 @@ export type PropertyDetailDto = {
     avatar: string | null;
     listingCount: number;
   } | null;
+  /** True when the listing belongs to the seeded demo dataset. */
+  isDemo: boolean;
   viewCount: number;
   createdAt: string;
   publishedAt: string | null;
@@ -254,6 +263,7 @@ export function toPropertyDetail(
           listingCount,
         }
       : null,
+    isDemo: isDemoAccount(row.agent?.user.email),
     viewCount: row.viewCount,
     createdAt: row.createdAt.toISOString(),
     publishedAt: row.publishedAt?.toISOString() ?? null,

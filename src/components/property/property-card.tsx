@@ -157,6 +157,17 @@ export function PropertyCard({
                 ? "اجاره"
                 : "رهن"}
           </Badge>
+          {/* Seeded listings are sample data — say so on the card, not
+              only in the description (LEGAL-01). */}
+          {property.isDemo ? (
+            <Badge
+              variant="warning"
+              className="absolute start-2 top-2 shadow-sm"
+              title="این آگهی بخشی از دادهٔ نمایشی سایت است."
+            >
+              نمونه
+            </Badge>
+          ) : null}
           {showFavorite ? (
             <FavoriteButton
               propertyId={property.id}

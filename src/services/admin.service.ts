@@ -223,7 +223,7 @@ export async function listPropertiesAdmin(
         agent: {
           select: {
             officeName: true,
-            user: { select: { name: true, avatarUrl: true } },
+            user: { select: { name: true, avatarUrl: true, email: true } },
           },
         },
         createdBy: { select: { name: true, email: true } },
