@@ -31,6 +31,7 @@ export const mainNav = [
   { href: "/properties", label: "آگهی‌ها" },
   { href: "/map", label: "نقشه" },
   { href: "/agents", label: "مشاوران" },
+  { href: "/tools", label: "ابزارها" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "تماس با ما" },
 ] as const;
