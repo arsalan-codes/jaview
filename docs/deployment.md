@@ -142,6 +142,33 @@ Rules، یا R2 → Settings → CORS Policy): اجازهٔ `GET, HEAD, PUT` ا�
 «AccessDenied: not entitled» می‌دهد چون قابلیت `writeBuckets` ندارد؛
 در آن صورت قاعده را از کنسول (حساب مادر) اضافه کنید.
 
+> **وضعیت فعلی:** کلید `STORAGE_ACCESS_KEY` قابلیت `writeBuckets` ندارد
+> (`listAllBucketNames, shareFiles, listFiles, readFiles, deleteFiles,
+> writeFiles`) و `b2_update_bucket` هم `401` می‌دهد؛ بنابراین قاعدهٔ
+> CORS باید **یک‌بار دستی** در کنسول B2 اضافه شود (باکت
+> `malekano-uploads` → Bucket Settings → CORS Rules → Allowed Origins:
+> `https://jaview.vercel.app`, `http://localhost:3000` — Allowed
+> Methods: `GET, HEAD, PUT` — Allowed Headers: `*` — Expose Headers:
+> `ETag`). تا آن زمان مسیر ۲ (چانکی) آپلود مدل را بدون CORS انجام
+> می‌دهد.
+
+### سخت‌سازی حساب‌های دمو در پروداکشن (SEC-01 / SEC-17)
+
+`prisma/seed.ts` همهٔ حساب‌های نمایشی را با یک رمز مشترک
+(`DEMO_PASSWORD`) می‌سازد. این اسکریپت آن رمز را در پروداکشن می‌کُشد
+بدون آنکه محتوای نمایشی دست بخورد:
+
+```bash
+# داخل محیط بیلد (که کلیدهای محرمانهٔ پروداکشن را دارد)
+node scripts/harden-demo-accounts.mjs            # اجرا
+node scripts/harden-demo-accounts.mjs --dry-run  # فقط گزارش
+```
+
+اسکریپت برای هر حسابی که هنوز رمز دمو را دارد یک رمز تصادفیِ
+ناشناخته می‌سازد، سشن‌ها و توکن‌های بازیابی آن را باطل می‌کند و دو
+حساب مشترکِ بی‌محتوا (`agent@example.com`, `user@example.com`) را حذف
+می‌کند. اجرای دوباره بی‌اثر است (idempotent).
+
 ## ۵. دامنه
 
 دامنهٔ تولید **`https://jaview.vercel.app`** است (پروژهٔ Vercel از
