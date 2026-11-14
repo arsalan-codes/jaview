@@ -180,233 +180,210 @@ export function Calculators({ className }: { className?: string }) {
   });
 
   return (
-    <section className={cn("band relative overflow-hidden py-14 sm:py-20", className)}>
-      {/* Soft accent glows — the same band language as the CTA/footer */}
+    <div className={cn("mx-auto mt-8 w-full max-w-4xl", className)}>
+      {/* Tabs */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-teal-500/10 blur-3xl"
-      />
+        role="tablist"
+        aria-label="ابزارهای محاسبه"
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
+        {TABS.map(({ key, label, Icon }) => {
+          const selected = key === tab;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`calc-tab-${key}`}
+              aria-selected={selected}
+              aria-controls={`calc-panel-${key}`}
+              onClick={() => setTab(key)}
+              className={cn(
+                "inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold transition-colors",
+                selected
+                  ? "border-transparent bg-gradient-to-l from-emerald-500 to-teal-500 text-white shadow-pop"
+                  : "border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </button>
+          );
+        })}
+      </div>
 
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="text-center">
-          <span className="eyebrow mb-4">ابزارها</span>
-          <h2 className="font-display text-h2 font-black text-balance text-white">
-            ابزارهای محاسبه
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/70">
-            محاسبه‌گرهای کاربردی مشاوران املاک
-          </p>
+      {/* Calculator card */}
+      <div
+        role="tabpanel"
+        id={`calc-panel-${tab}`}
+        aria-labelledby={`calc-tab-${tab}`}
+        className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-pop sm:p-8"
+      >
+        <div className="flex items-start gap-3">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-pop">
+            <active.Icon className="size-6" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="text-base font-extrabold text-white">{active.title}</h3>
+            <p className="mt-0.5 text-xs text-white/65">{active.subtitle}</p>
+          </div>
         </div>
 
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="ابزارهای محاسبه"
-          className="mt-8 flex flex-wrap items-center justify-center gap-2"
-        >
-          {TABS.map(({ key, label, Icon }) => {
-            const selected = key === tab;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                id={`calc-tab-${key}`}
-                aria-selected={selected}
-                aria-controls={`calc-panel-${key}`}
-                onClick={() => setTab(key)}
-                className={cn(
-                  "inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold transition-colors",
-                  selected
-                    ? "border-transparent bg-gradient-to-l from-emerald-500 to-teal-500 text-white shadow-pop"
-                    : "border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        {tab === "commission" ? (
+          <div className="mt-6 space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                id="calc-price"
+                label="قیمت ملک (تومان)"
+                value={price}
+                onCommit={setPrice}
+                placeholder="۶٬۰۰۰٬۰۰۰٬۰۰۰"
+              />
+              <NumberField
+                id="calc-percent"
+                label="درصد کمیسیون"
+                value={percent}
+                onCommit={setPercent}
+                placeholder="۱"
+                suffix="٪"
+                max={100}
+                step={0.5}
+              />
+            </div>
+            <div className="space-y-2">
+              <ResultRow
+                label="کمیسیون"
+                value={`${formatPrice(commission.commission)}`}
+              />
+              <ResultRow
+                label={`مالیات بر ارزش افزوده (${toPersianDigits(VAT_RATE_PERCENT)}٪)`}
+                value={`${formatPrice(commission.vat)}`}
+              />
+              <ResultRow
+                label="مبلغ نهایی قابل پرداخت"
+                value={`${formatPrice(commission.total)}`}
+                emphasis
+              />
+            </div>
+            <p className="text-[11px] leading-6 text-white/50">
+              نرخ مالیات بر ارزش افزوده ({toPersianDigits(VAT_RATE_PERCENT)}٪) بر
+              مبنای قانون جاری است؛ تعرفهٔ کمیسیون هر سال توسط اتحادیهٔ مشاوران
+              املاک اعلام می‌شود و در این ابزار قابل تغییر است.
+            </p>
+          </div>
+        ) : null}
 
-        {/* Calculator card */}
-        <div
-          role="tabpanel"
-          id={`calc-panel-${tab}`}
-          aria-labelledby={`calc-tab-${tab}`}
-          className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-pop sm:p-8"
-        >
-          <div className="flex items-start gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-pop">
-              <active.Icon className="size-6" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-base font-extrabold text-white">{active.title}</h3>
-              <p className="mt-0.5 text-xs text-white/65">{active.subtitle}</p>
+        {tab === "perMeter" ? (
+          <div className="mt-6 space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                id="calc-meter-price"
+                label="قیمت کل ملک (تومان)"
+                value={meterPrice}
+                onCommit={setMeterPrice}
+                placeholder="۶٬۰۰۰٬۰۰۰٬۰۰۰"
+              />
+              <NumberField
+                id="calc-area"
+                label="متراژ (متر مربع)"
+                value={area}
+                onCommit={setArea}
+                placeholder="۹۵"
+              />
+            </div>
+            <div className="space-y-2">
+              <ResultRow
+                label="قیمت هر متر مربع"
+                value={
+                  perMeter === null
+                    ? "—"
+                    : `${formatPrice(Math.round(perMeter))}`
+                }
+                emphasis
+              />
+              {perMeter !== null ? (
+                <p className="text-[11px] text-white/50">
+                  برای {toPersianDigits(formatNumber(area ?? 0))} متر مربع
+                </p>
+              ) : (
+                <p className="text-[11px] text-white/50">
+                  برای محاسبه، متراژ ملک را وارد کنید.
+                </p>
+              )}
             </div>
           </div>
+        ) : null}
 
-          {tab === "commission" ? (
-            <div className="mt-6 space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField
-                  id="calc-price"
-                  label="قیمت ملک (تومان)"
-                  value={price}
-                  onCommit={setPrice}
-                  placeholder="۶٬۰۰۰٬۰۰۰٬۰۰۰"
-                />
-                <NumberField
-                  id="calc-percent"
-                  label="درصد کمیسیون"
-                  value={percent}
-                  onCommit={setPercent}
-                  placeholder="۱"
-                  suffix="٪"
-                  max={100}
-                  step={0.5}
-                />
-              </div>
-              <div className="space-y-2">
-                <ResultRow
-                  label="کمیسیون"
-                  value={`${formatPrice(commission.commission)}`}
-                />
-                <ResultRow
-                  label={`مالیات بر ارزش افزوده (${toPersianDigits(VAT_RATE_PERCENT)}٪)`}
-                  value={`${formatPrice(commission.vat)}`}
-                />
-                <ResultRow
-                  label="مبلغ نهایی قابل پرداخت"
-                  value={`${formatPrice(commission.total)}`}
-                  emphasis
-                />
-              </div>
-              <p className="text-[11px] leading-6 text-white/50">
-                نرخ مالیات بر ارزش افزوده ({toPersianDigits(VAT_RATE_PERCENT)}٪) بر
-                مبنای قانون جاری است؛ تعرفهٔ کمیسیون هر سال توسط اتحادیهٔ مشاوران
-                املاک اعلام می‌شود و در این ابزار قابل تغییر است.
-              </p>
+        {tab === "installment" ? (
+          <div className="mt-6 space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                id="calc-loan-amount"
+                label="مبلغ کل (تومان)"
+                value={loanAmount}
+                onCommit={setLoanAmount}
+                placeholder="۱۰٬۰۰۰٬۰۰۰٬۰۰۰"
+              />
+              <NumberField
+                id="calc-down-payment"
+                label="پیش‌پرداخت (تومان)"
+                value={downPayment}
+                onCommit={setDownPayment}
+                placeholder="۲٬۰۰۰٬۰۰۰٬۰۰۰"
+              />
+              <NumberField
+                id="calc-months"
+                label="مدت بازپرداخت (ماه)"
+                value={months}
+                onCommit={setMonths}
+                placeholder="۱۲۰"
+                max={600}
+              />
+              <NumberField
+                id="calc-rate"
+                label="نرخ سود سالانه (٪)"
+                value={rate}
+                onCommit={setRate}
+                placeholder="۲۴"
+                max={100}
+                step={0.5}
+              />
             </div>
-          ) : null}
-
-          {tab === "perMeter" ? (
-            <div className="mt-6 space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField
-                  id="calc-meter-price"
-                  label="قیمت کل ملک (تومان)"
-                  value={meterPrice}
-                  onCommit={setMeterPrice}
-                  placeholder="۶٬۰۰۰٬۰۰۰٬۰۰۰"
-                />
-                <NumberField
-                  id="calc-area"
-                  label="متراژ (متر مربع)"
-                  value={area}
-                  onCommit={setArea}
-                  placeholder="۹۵"
-                />
-              </div>
-              <div className="space-y-2">
-                <ResultRow
-                  label="قیمت هر متر مربع"
-                  value={
-                    perMeter === null
-                      ? "—"
-                      : `${formatPrice(Math.round(perMeter))}`
-                  }
-                  emphasis
-                />
-                {perMeter !== null ? (
-                  <p className="text-[11px] text-white/50">
-                    برای {toPersianDigits(formatNumber(area ?? 0))} متر مربع
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-white/50">
-                    برای محاسبه، متراژ ملک را وارد کنید.
-                  </p>
-                )}
-              </div>
+            <div className="space-y-2">
+              <ResultRow
+                label="قسط ماهانه"
+                value={
+                  installment
+                    ? `${formatPrice(Math.round(installment.monthly))}`
+                    : "—"
+                }
+                emphasis
+              />
+              {installment ? (
+                <>
+                  <ResultRow
+                    label="مبلغ کل پرداختی"
+                    value={`${formatPrice(Math.round(installment.totalPaid))}`}
+                  />
+                  <ResultRow
+                    label="مبلغ سود بانکی"
+                    value={`${formatPrice(Math.round(installment.totalInterest))}`}
+                  />
+                </>
+              ) : (
+                <p className="text-[11px] text-white/50">
+                  مبلغ کل و مدت بازپرداخت را وارد کنید.
+                </p>
+              )}
             </div>
-          ) : null}
-
-          {tab === "installment" ? (
-            <div className="mt-6 space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField
-                  id="calc-loan-amount"
-                  label="مبلغ کل (تومان)"
-                  value={loanAmount}
-                  onCommit={setLoanAmount}
-                  placeholder="۱۰٬۰۰۰٬۰۰۰٬۰۰۰"
-                />
-                <NumberField
-                  id="calc-down-payment"
-                  label="پیش‌پرداخت (تومان)"
-                  value={downPayment}
-                  onCommit={setDownPayment}
-                  placeholder="۲٬۰۰۰٬۰۰۰٬۰۰۰"
-                />
-                <NumberField
-                  id="calc-months"
-                  label="مدت بازپرداخت (ماه)"
-                  value={months}
-                  onCommit={setMonths}
-                  placeholder="۱۲۰"
-                  max={600}
-                />
-                <NumberField
-                  id="calc-rate"
-                  label="نرخ سود سالانه (٪)"
-                  value={rate}
-                  onCommit={setRate}
-                  placeholder="۲۴"
-                  max={100}
-                  step={0.5}
-                />
-              </div>
-              <div className="space-y-2">
-                <ResultRow
-                  label="قسط ماهانه"
-                  value={
-                    installment
-                      ? `${formatPrice(Math.round(installment.monthly))}`
-                      : "—"
-                  }
-                  emphasis
-                />
-                {installment ? (
-                  <>
-                    <ResultRow
-                      label="مبلغ کل پرداختی"
-                      value={`${formatPrice(Math.round(installment.totalPaid))}`}
-                    />
-                    <ResultRow
-                      label="مبلغ سود بانکی"
-                      value={`${formatPrice(Math.round(installment.totalInterest))}`}
-                    />
-                  </>
-                ) : (
-                  <p className="text-[11px] text-white/50">
-                    مبلغ کل و مدت بازپرداخت را وارد کنید.
-                  </p>
-                )}
-              </div>
-              <p className="text-[11px] leading-6 text-white/50">
-                محاسبه بر پایهٔ فرمول اقساط کاهشی-یکسان و بدون هزینه‌های اداری و
-                بیمهٔ تسهیلات انجام می‌شود؛ مبلغ نهایی بانک ممکن است تفاوت جزئی
-                داشته باشد.
-              </p>
-            </div>
-          ) : null}
-        </div>
+            <p className="text-[11px] leading-6 text-white/50">
+              محاسبه بر پایهٔ فرمول اقساط کاهشی-یکسان و بدون هزینه‌های اداری و
+              بیمهٔ تسهیلات انجام می‌شود؛ مبلغ نهایی بانک ممکن است تفاوت جزئی
+              داشته باشد.
+            </p>
+          </div>
+        ) : null}
       </div>
-    </section>
+    </div>
   );
 }

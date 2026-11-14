@@ -49,9 +49,9 @@ export default async function AgentDetailPage({ params }: AgentPageProps) {
     : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       {/* Profile header */}
-      <div className="rounded-card border border-border-soft bg-surface p-6 shadow-card">
+      <div className="rounded-2xl border border-border-soft bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-start gap-6">
           <Avatar
             src={agent.avatar}

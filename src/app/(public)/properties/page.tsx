@@ -49,9 +49,9 @@ export default async function PropertiesPage({
   const paramsKey = JSON.stringify(record);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       {/* Page header */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow mb-2.5">جست‌وجوی ملک</span>
           <h1 className="font-display text-title font-black text-balance text-foreground">

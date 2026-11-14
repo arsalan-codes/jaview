@@ -5,6 +5,7 @@ import { Compass } from "lucide-react";
 import { CityPicker } from "@/components/map/city-picker";
 import { Map3DExplorer } from "@/components/map3d/map3d-explorer-lazy";
 import type { Map3DMarkerInput } from "@/components/map3d/map3d-explorer";
+import { PageHero } from "@/components/layout/page-hero";
 import { getSessionUser } from "@/lib/auth";
 import { formatListingPriceSummary } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
@@ -78,26 +79,19 @@ export default async function MapPage({ searchParams }: MapPageProps) {
 
     return (
       <div>
-        {/* Hero band */}
-        <section className="bg-primary-950">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <p className="flex items-center gap-2 text-sm font-bold text-accent-300">
-              <Compass className="size-4" aria-hidden="true" />
-              نقشه تعاملی املاک
-            </p>
-            <h1 className="mt-3 font-display text-h2 font-extrabold text-balance text-white">
-              نقشه املاک
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/70">
-              ابتدا استان و شهر مورد نظر را انتخاب کنید؛ سپس نقشهٔ سه‌بعدی
-              همان شهر باز می‌شود و همهٔ املاک ثبت‌شده را روی آن مشاهده
-              می‌کنید.
-            </p>
-          </div>
-        </section>
+        {/* Page header — the shared hero panel keeps the clearance from
+            the fixed navbar, the standard container width and the
+            radius scale consistent with every other page. */}
+        <PageHero
+          tone="dark"
+          icon={<Compass className="size-4" aria-hidden="true" />}
+          eyebrow="نقشه تعاملی املاک"
+          title="نقشه املاک"
+          subtitle="ابتدا استان و شهر مورد نظر را انتخاب کنید؛ سپس نقشهٔ سه‌بعدی همان شهر باز می‌شود و همهٔ املاک ثبت‌شده را روی آن مشاهده می‌کنید."
+        />
 
         {/* Picker + popular cities */}
-        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <section className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8">
           <CityPicker provinces={provinces} popularCities={popularCities} />
         </section>
       </div>

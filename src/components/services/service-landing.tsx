@@ -57,7 +57,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-32 text-center sm:px-6 sm:pb-24 sm:pt-40 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-32 text-center sm:px-6 sm:pb-24 sm:pt-40 lg:px-8">
           <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-h1 font-black text-balance text-foreground">
             {service.title}
@@ -276,7 +276,7 @@ export function ServiceLanding({ service }: { service: ServiceContent }) {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-40 -left-24 h-72 w-96 rounded-full bg-accent-500/10 blur-3xl"
         />
-        <div className="relative z-10 mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8">
           <span className="eyebrow">شروع پروژه</span>
           <h2 className="mt-5 font-display text-h2 font-black text-balance text-foreground">
             {service.closingTitle}

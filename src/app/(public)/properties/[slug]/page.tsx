@@ -229,11 +229,11 @@ export default async function PropertyDetailPage({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       {/* Breadcrumb */}
       <nav
         aria-label="مسیر ناوبری"
-        className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted"
+        className="mb-5 flex flex-wrap items-center gap-1 text-xs text-muted"
       >
         <Link href="/" className="inline-block py-1.5 hover:text-secondary">
           صفحه اصلی

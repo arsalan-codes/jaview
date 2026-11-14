@@ -27,7 +27,7 @@ export default function ServicesIndexPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 right-1/2 h-72 w-[42rem] translate-x-1/2 rounded-full bg-accent-600/25 blur-3xl"
         />
-        <div className="relative z-10 mx-auto max-w-4xl px-4 pb-14 pt-30 text-center sm:px-6 sm:pb-20 sm:pt-36 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-30 text-center sm:px-6 sm:pb-20 sm:pt-36 lg:px-8">
           <span className="eyebrow">خدمات تخصصی جاویو</span>
           <h1 className="mt-5 font-display text-h1 font-black text-balance text-foreground">
             از برداشت زمین تا معرفی پروژه
