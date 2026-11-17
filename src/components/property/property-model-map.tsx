@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { DEFAULT_MAP_CENTER, PROPERTY_3D_PITCH } from "@/config/map";
+import type { BoundaryPoint } from "@/lib/geo/boundary";
 import {
   MapManager,
   defaultAllowedModelHosts,
@@ -110,10 +111,13 @@ export function PropertyModelMap({
   model,
   title,
   className,
+  boundary = null,
 }: {
   model: PropertyModelData;
   title: string;
   className?: string;
+  /** Hand-drawn footprint, shown by the 2D fallback map. */
+  boundary?: BoundaryPoint[] | null;
 }) {
   const [supported] = React.useState(() => MapManager.isSupported());
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -284,6 +288,7 @@ export function PropertyModelMap({
       <MapView
         latitude={hasPoint ? (latitude as number) : null}
         longitude={hasPoint ? (longitude as number) : null}
+        boundary={boundary}
         title={title}
         className={className}
       />

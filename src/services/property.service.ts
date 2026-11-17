@@ -4,6 +4,7 @@ import { canManageProperty, canCreateProperty } from "@/lib/rbac";
 import { buildSlug } from "@/lib/slug";
 import { prisma } from "@/lib/prisma";
 import { toPropertyCard, toPropertyDetail } from "@/lib/dto";
+import { parseBoundary } from "@/lib/geo/boundary";
 import { AuthUser } from "@/lib/rbac";
 
 import {
@@ -23,6 +24,7 @@ import type {
   UpdatePropertyInput,
 } from "@/validations/property";
 import { PropertyStatus } from "@/generated/prisma/enums";
+import { Prisma } from "@/generated/prisma/client";
 
 /**
  * Property domain service — business rules live here,
@@ -193,6 +195,7 @@ export async function createProperty(
       address: input.address || null,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
+      boundary: input.boundary ?? Prisma.DbNull,
       locationConfirmed: input.locationConfirmed ?? false,
       createdById: user.id,
       updatedById: user.id,
@@ -262,6 +265,17 @@ export async function updateProperty(
     ? (input.locationConfirmed ?? (coordsMoved ? false : existing.locationConfirmed))
     : false;
 
+  // A moved pin without a new ring means the old highlight no longer
+  // describes this property — drop it instead of leaving it detached.
+  const nextBoundary =
+    input.boundary === undefined
+      ? coordsMoved
+        ? Prisma.DbNull
+        : undefined
+      : input.boundary === null
+        ? Prisma.DbNull
+        : input.boundary;
+
   const property = await prisma.property.update({
     where: { id: existing.id },
     data: {
@@ -292,6 +306,7 @@ export async function updateProperty(
       address: input.address || null,
       latitude: nextLatitude,
       longitude: nextLongitude,
+      boundary: nextBoundary,
       locationConfirmed: nextLocationConfirmed,
       // Moving the pin invalidates any confirmed 3D placement —
       // it was approved for the old position.
@@ -494,6 +509,7 @@ export async function getPropertyForEdit(
     address: row.address ?? "",
     latitude: row.latitude,
     longitude: row.longitude,
+    boundary: parseBoundary(row.boundary),
     locationConfirmed: row.locationConfirmed,
     area: row.area,
     bedrooms: row.bedrooms,

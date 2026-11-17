@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { isDemoAccount } from "@/config/demo";
 import { toServingUrl } from "@/lib/file-url";
+import { parseBoundary, type BoundaryPoint } from "@/lib/geo/boundary";
 
 /**
  * DTO mapping — the only place that turns Prisma rows into
@@ -163,6 +164,8 @@ export type PropertyDetailDto = {
   neighborhoodSlug: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** Hand-drawn property footprint, or null when only a pin exists. */
+  boundary: BoundaryPoint[] | null;
   address: string | null;
   agent: {
     id: string;
@@ -245,6 +248,7 @@ export function toPropertyDetail(
     neighborhoodSlug: row.neighborhood?.slug ?? null,
     latitude: row.latitude,
     longitude: row.longitude,
+    boundary: parseBoundary(row.boundary),
     address: row.address,
     agent: row.agent
       ? {

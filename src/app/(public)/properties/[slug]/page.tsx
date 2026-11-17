@@ -428,6 +428,7 @@ export default async function PropertyDetailPage({
                   longitude: model3d.longitude,
                   placement: model3d.placement,
                 }}
+                boundary={property.boundary}
                 title={property.title}
                 className="h-72 sm:h-96"
               />
@@ -435,10 +436,15 @@ export default async function PropertyDetailPage({
               <MapView
                 latitude={property.latitude}
                 longitude={property.longitude}
+                boundary={property.boundary}
                 title={property.title}
                 className="h-72"
               />
             )}
+            <p className="mt-2 text-xs leading-6 text-muted">
+              موقعیت و محدودهٔ نمایش‌داده‌شده روی نقشه تقریبی است و آدرس
+              دقیق ملک را افشا نمی‌کند.
+            </p>
           </section>
         </div>
 

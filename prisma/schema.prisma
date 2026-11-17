@@ -322,6 +322,9 @@ model Property {
 
   latitude  Float?
   longitude Float?
+  /// Optional hand-drawn footprint: [[lng, lat], …] in WGS84 order.
+  /// The pin (latitude/longitude) stays at the ring's centroid.
+  boundary  Json?
   address   String?
 
   // 3D model (spec: model + placement must both be confirmed

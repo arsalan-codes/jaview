@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  MAX_BOUNDARY_POINTS,
+  MIN_BOUNDARY_AREA_M2,
+  MIN_BOUNDARY_POINTS,
+  boundaryAreaSquareMetres,
+} from "@/lib/geo/boundary";
+
 /**
  * Property validation schemas — shared between the multi-step form and the
  * server. All money values are in **Tomans** and stored as-is.
@@ -31,6 +38,39 @@ const optionalText = z
   .trim()
   .transform((value) => (value === "" ? undefined : value))
   .optional();
+
+/**
+ * A hand-drawn footprint ring, `[lng, lat]` per corner. The server
+ * re-checks bounds, point count and area — a client can be buggy or
+ * hostile, and a malformed ring must never reach the map renderer.
+ */
+export const boundarySchema = z
+  .array(
+    z.tuple([
+      z
+        .number({ message: "طول جغرافیایی هر گوشه باید عدد باشد." })
+        .finite("طول جغرافیایی هر گوشه باید عدد معتبر باشد.")
+        .min(-180, "طول جغرافیایی خارج از محدوده مجاز است.")
+        .max(180, "طول جغرافیایی خارج از محدوده مجاز است."),
+      z
+        .number({ message: "عرض جغرافیایی هر گوشه باید عدد باشد." })
+        .finite("عرض جغرافیایی هر گوشه باید عدد معتبر باشد.")
+        .min(-90, "عرض جغرافیایی خارج از محدوده مجاز است.")
+        .max(90, "عرض جغرافیایی خارج از محدوده مجاز است."),
+    ]),
+    { message: "محدوده ملک معتبر نیست." },
+  )
+  .min(MIN_BOUNDARY_POINTS, "برای محدوده ملک حداقل سه گوشه لازم است.")
+  .max(MAX_BOUNDARY_POINTS, "حداکثر ۶۰ گوشه برای محدوده مجاز است.")
+  .superRefine((points, ctx) => {
+    if (boundaryAreaSquareMetres(points) < MIN_BOUNDARY_AREA_M2) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "محدوده ترسیم‌شده بسیار کوچک یا خطی است؛ سه گوشهٔ غیرهم‌راستا انتخاب کنید.",
+      });
+    }
+  });
 
 // ---------------------------------------------------------------------------
 // Step schemas (multi-step create/edit form)
@@ -64,6 +104,11 @@ export const locationSchema = z.object({
   address: z.string().trim().max(300, "آدرس حداکثر ۳۰۰ حرف است.").optional().or(z.literal("")),
   latitude: optionalDecimal,
   longitude: optionalDecimal,
+  /**
+   * Optional footprint highlight. Null clears a previously drawn ring;
+   * omitted leaves it untouched on updates.
+   */
+  boundary: boundarySchema.nullable().optional(),
   /**
    * The uploader's explicit confirmation that the map pin is right.
    * Publishing (PENDING/PUBLISHED) is blocked until this is true —

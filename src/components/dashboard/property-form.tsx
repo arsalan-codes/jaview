@@ -27,6 +27,7 @@ import { PersianNumberInput } from "@/components/ui/persian-number-input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPicker } from "@/components/property/location-picker";
+import { boundaryAreaSquareMetres } from "@/lib/geo/boundary";
 import { CITY_COORDINATES } from "../../../prisma/seed-data";
 import {
   ModelUpload,
@@ -191,6 +192,7 @@ export function PropertyForm({
       address: "",
       latitude: null,
       longitude: null,
+      boundary: null,
       locationConfirmed: false,
       area: 0,
       bedrooms: 0,
@@ -240,6 +242,10 @@ export function PropertyForm({
     control: form.control,
     name: "longitude",
   });
+  const watchedBoundary = useWatch({
+    control: form.control,
+    name: "boundary",
+  });
   const watchedLocationConfirmed = useWatch({
     control: form.control,
     name: "locationConfirmed",
@@ -254,6 +260,11 @@ export function PropertyForm({
     typeof watchedLongitude === "number" &&
     Number.isFinite(watchedLatitude) &&
     Number.isFinite(watchedLongitude);
+
+  const hasBoundary = Array.isArray(watchedBoundary) && watchedBoundary.length >= 3;
+  const boundaryArea = hasBoundary
+    ? boundaryAreaSquareMetres(watchedBoundary)
+    : null;
 
   // In edit mode the saved placement — and the version the next save must
   // echo back — lives behind its own endpoint, so load it once on mount.
@@ -594,8 +605,12 @@ export function PropertyForm({
           setPlacementVersion(saved.data.placement.version);
         }
 
-        // Success is only claimed once the server confirms the pairing.
-        if (placementConfirmed) {
+        // Success is only claimed once the server confirms the pairing —
+        // and only while the location itself is confirmed. A boundary or
+        // pin edit revokes that confirmation, so asking for a placement
+        // confirmation would fail (400) and strand a perfectly saved
+        // draft on the placement step.
+        if (placementConfirmed && values.locationConfirmed) {
           const confirmRes = await fetch(
             `/api/properties/${savedSlug}/placement/confirm`,
             { method: "POST" },
@@ -912,6 +927,7 @@ export function PropertyForm({
                       // the user picks a fresh location.
                       form.setValue("latitude", null);
                       form.setValue("longitude", null);
+                      form.setValue("boundary", null);
                       form.setValue("locationConfirmed", false);
                     }}
                     disabled={!province}
@@ -993,13 +1009,14 @@ export function PropertyForm({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label>موقعیت ملک روی نقشه *</Label>
               <span className="text-[11px] text-muted">
-                روی نقشه کلیک کنید یا نشانگر را بکشید
+                نقطه را انتخاب کنید یا محدودهٔ ملک را ترسیم کنید
               </span>
             </div>
 
             <LocationPicker
               latitude={watchedLatitude ?? null}
               longitude={watchedLongitude ?? null}
+              boundary={watchedBoundary ?? null}
               center={cityCenter}
               onChange={(latitude, longitude) => {
                 form.setValue("latitude", latitude, {
@@ -1010,6 +1027,20 @@ export function PropertyForm({
                   shouldDirty: true,
                   shouldValidate: true,
                 });
+              }}
+              onBoundaryChange={(next) => {
+                form.setValue("boundary", next, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                // Reshaping the footprint changes the location just as
+                // moving the pin does — the old confirmation no longer
+                // describes what will be published.
+                if (form.getValues("locationConfirmed")) {
+                  form.setValue("locationConfirmed", false, {
+                    shouldDirty: true,
+                  });
+                }
               }}
             />
           </div>
@@ -1060,7 +1091,7 @@ export function PropertyForm({
               موقعیت ملک را تأیید می‌کنم
               <span className="block text-[11px] text-muted">
                 {hasCoordinates
-                  ? "با جابه‌جایی نقطه، این تأیید به‌صورت خودکار باطل می‌شود و باید دوباره تأیید کنید."
+                  ? "با جابه‌جایی نقطه یا تغییر محدوده، این تأیید به‌صورت خودکار باطل می‌شود و باید دوباره تأیید کنید."
                   : "برای تأیید، ابتدا نقطه‌ای روی نقشه انتخاب کنید."}
               </span>
             </span>
@@ -1673,6 +1704,14 @@ export function PropertyForm({
                     : watchedLocationConfirmed
                       ? "تأیید شده"
                       : "تأیید نشده"
+                }
+              />
+              <ReviewRow
+                label="محدودهٔ ملک"
+                value={
+                  boundaryArea !== null
+                    ? `${formatArea(boundaryArea)} مربع — ترسیم‌شده`
+                    : "فقط نقطه (بدون محدوده)"
                 }
               />
               <ReviewRow

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { isServiceAreaCoordinate } from "@/lib/service-area";
 import { clampOffset, clampScale, normaliseHeading } from "@/lib/map3d/placement";
+import { boundarySchema } from "@/validations/property";
 
 /**
  * Validation for the enhanced location step and the 3D placement
@@ -38,6 +39,7 @@ export const locationUpdateSchema = z
   .object({
     latitude: coordinate("عرض جغرافیایی", -90, 90),
     longitude: coordinate("طول جغرافیایی", -180, 180),
+    boundary: boundarySchema.nullable().optional(),
     locationConfirmed: z.boolean().default(false),
   })
   .superRefine((value, ctx) => {

@@ -3,6 +3,7 @@ import { PLACE_TRANSFORM_VERSION } from "@/lib/map3d/placement";
 import { logger } from "@/lib/logger";
 import { canManageProperty, isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 import {
   toModelAssetDto,
   type ModelAssetDto,
@@ -109,7 +110,7 @@ export async function updatePropertyLocation(
 ) {
   const existing = await prisma.property.findUnique({
     where: { slug },
-    select: { id: true, latitude: true, longitude: true, createdById: true, agent: { select: { userId: true } } },
+    select: { id: true, latitude: true, longitude: true, boundary: true, createdById: true, agent: { select: { userId: true } } },
   });
   if (!existing) throw notFound();
   if (!canManageProperty(user, existing)) {
@@ -119,16 +120,28 @@ export async function updatePropertyLocation(
   const coordsMoved =
     input.latitude !== existing.latitude || input.longitude !== existing.longitude;
 
+  // Same invariant as the property PATCH: a moved pin without a fresh
+  // ring invalidates the old highlight rather than leaving it detached.
+  const nextBoundary =
+    input.boundary === undefined
+      ? coordsMoved
+        ? Prisma.DbNull
+        : undefined
+      : input.boundary === null
+        ? Prisma.DbNull
+        : input.boundary;
+
   const property = await prisma.property.update({
     where: { id: existing.id },
     data: {
       latitude: input.latitude,
       longitude: input.longitude,
+      boundary: nextBoundary,
       locationConfirmed: input.locationConfirmed,
       ...(coordsMoved ? { placementConfirmed: false } : {}),
       updatedById: user.id,
     },
-    select: { id: true, latitude: true, longitude: true, locationConfirmed: true, placementConfirmed: true },
+    select: { id: true, latitude: true, longitude: true, boundary: true, locationConfirmed: true, placementConfirmed: true },
   });
 
   if (coordsMoved) {

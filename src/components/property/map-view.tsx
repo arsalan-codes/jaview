@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import * as React from "react";
 
+import { boundaryPolygonFeature, type BoundaryPoint } from "@/lib/geo/boundary";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,18 +49,22 @@ function approximate(lat: number, lng: number): [number, number] {
 export function MapView({
   latitude,
   longitude,
+  boundary = null,
   title,
   className,
   precise = false,
 }: {
   latitude: number | null;
   longitude: number | null;
+  /** Hand-drawn footprint from the listing form. */
+  boundary?: BoundaryPoint[] | null;
   title: string;
   className?: string;
   precise?: boolean;
 }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<L.Map | null>(null);
+  const polygonRef = React.useRef<L.Polygon | null>(null);
 
   const coordinates = React.useMemo<[number, number]>(() => {
     if (latitude === null || longitude === null) return [35.6892, 51.389];
@@ -90,14 +95,47 @@ export function MapView({
     return () => {
       map.remove();
       mapRef.current = null;
+      polygonRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update view when coordinates change.
+  // Keep the view and the optional footprint in sync. Public maps are
+  // deliberately approximate (spec §10): the ring is shifted by the
+  // exact same jitter as the pin, so the highlight never reveals the
+  // true address while still showing the plot's shape and size.
   React.useEffect(() => {
-    mapRef.current?.setView(coordinates, 14);
-  }, [coordinates]);
+    const map = mapRef.current;
+    if (!map) return;
+
+    polygonRef.current?.remove();
+    polygonRef.current = null;
+
+    if (boundary && boundary.length >= 3 && latitude !== null && longitude !== null) {
+      const deltaLat = coordinates[0] - latitude;
+      const deltaLng = coordinates[1] - longitude;
+      const geometry = boundaryPolygonFeature(
+        boundary.map(([lng, lat]) => [lng + deltaLng, lat + deltaLat]),
+      );
+      const polygon = L.polygon(
+        geometry.geometry.coordinates[0].map(
+          ([lng, lat]) => [lat, lng] as [number, number],
+        ),
+        {
+          color: "#2563EB",
+          weight: 2,
+          opacity: 0.95,
+          fillColor: "#2563EB",
+          fillOpacity: 0.18,
+        },
+      ).addTo(map);
+      polygonRef.current = polygon;
+      map.fitBounds(polygon.getBounds().pad(0.35), { maxZoom: 19 });
+      return;
+    }
+
+    map.setView(coordinates, 14);
+  }, [boundary, coordinates, latitude, longitude]);
 
   if (latitude === null || longitude === null) {
     return (
