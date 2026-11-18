@@ -57,18 +57,21 @@ export function PropertyFilters({
         />
       </div>
       <Select
+        aria-label="وضعیت آگهی"
         value={status}
         onValueChange={setStatus}
         options={PROPERTY_STATUSES}
         placeholder="وضعیت: همه"
       />
       <Select
+        aria-label="نوع معامله"
         value={transactionType}
         onValueChange={setTransactionType}
         options={TRANSACTION_TYPES}
         placeholder="نوع معامله: همه"
       />
       <Select
+        aria-label="نوع ملک"
         value={propertyType}
         onValueChange={setPropertyType}
         options={PROPERTY_TYPES}

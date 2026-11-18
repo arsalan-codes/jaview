@@ -28,20 +28,20 @@ test.describe("listing creation", () => {
     await page
       .getByLabel(/عنوان آگهی/)
       .fill("آپارتمان تست هشتاده متری در تهرانپارس");
-    await page.getByRole("combobox", { name: /نوع معامله را انتخاب کنید/ }).click();
+    await page.getByRole("combobox", { name: /نوع معامله/ }).click();
     await page.getByRole("option", { name: "فروش" }).click();
-    await page.getByRole("combobox", { name: /نوع ملک را انتخاب کنید/ }).click();
+    await page.getByRole("combobox", { name: /نوع ملک/ }).click();
     await page.getByRole("option", { name: "آپارتمان" }).click();
     await page.getByRole("button", { name: /مرحله بعد/ }).click();
 
     // Step 1 — location: pick the city, place a pin, confirm it.
     // Publishing is gated on that confirmation (see handleFormSubmit).
-    await page.getByRole("combobox", { name: "استان را انتخاب کنید", exact: true }).click();
+    await page.getByRole("combobox", { name: /استان/ }).click();
     await page.getByRole("option").first().click();
     await expect(
-      page.getByRole("combobox", { name: "شهر را انتخاب کنید", exact: true }),
+      page.getByRole("combobox", { name: /^شهر/ }),
     ).toBeEnabled();
-    await page.getByRole("combobox", { name: "شهر را انتخاب کنید", exact: true }).click();
+    await page.getByRole("combobox", { name: /^شهر/ }).click();
     await page.getByRole("option").first().click();
 
     await page.getByLabel(/عرض جغرافیایی \(دستی\)/).fill("35.7000");

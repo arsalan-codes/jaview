@@ -41,12 +41,14 @@ export function UserFilters() {
         />
       </div>
       <Select
+        aria-label="نقش کاربر"
         value={role}
         onValueChange={setRole}
         options={ROLES}
         placeholder="نقش: همه"
       />
       <Select
+        aria-label="وضعیت کاربر"
         value={status}
         onValueChange={setStatus}
         options={USER_STATUSES}

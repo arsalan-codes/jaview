@@ -128,6 +128,7 @@ export function HeroSearch({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Select
             name="type"
+            aria-label="نوع ملک"
             value={form.type}
             onValueChange={(value) => setForm({ ...form, type: value })}
             options={PROPERTY_TYPES}
@@ -136,6 +137,7 @@ export function HeroSearch({
             }`}
           />
           <Select
+            aria-label="متراژ"
             value={form.area}
             onValueChange={(value) => setForm({ ...form, area: value })}
             options={AREA_OPTIONS}
@@ -146,6 +148,7 @@ export function HeroSearch({
             }
           />
           <Select
+            aria-label="قیمت"
             value={form.price}
             onValueChange={(value) => setForm({ ...form, price: value })}
             options={PRICE_OPTIONS}
@@ -156,6 +159,7 @@ export function HeroSearch({
             }
           />
           <Select
+            aria-label="تعداد اتاق خواب"
             value={form.bedrooms}
             onValueChange={(value) => setForm({ ...form, bedrooms: value })}
             options={ROOM_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}

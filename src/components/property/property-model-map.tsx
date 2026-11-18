@@ -20,6 +20,7 @@ import type { BoundaryPoint } from "@/lib/geo/boundary";
 import {
   MapManager,
   defaultAllowedModelHosts,
+  type Bounds,
   type Model3DConfig,
 } from "@/lib/map3d";
 import { placementFromRow, toModelBoundingBox } from "@/lib/map3d/placement";
@@ -158,6 +159,24 @@ export function PropertyModelMap({
     () => toModelBoundingBox(placementRow?.asset?.boundingBox),
     [placementRow],
   );
+  const boundaryBounds = React.useMemo<Bounds | null>(() => {
+    if (!boundary || boundary.length < 3) return null;
+    let minLng = Number.POSITIVE_INFINITY;
+    let minLat = Number.POSITIVE_INFINITY;
+    let maxLng = Number.NEGATIVE_INFINITY;
+    let maxLat = Number.NEGATIVE_INFINITY;
+    for (const [lng, lat] of boundary) {
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+      minLng = Math.min(minLng, lng);
+      minLat = Math.min(minLat, lat);
+      maxLng = Math.max(maxLng, lng);
+      maxLat = Math.max(maxLat, lat);
+    }
+    return [
+      [minLng, minLat],
+      [maxLng, maxLat],
+    ];
+  }, [boundary]);
 
   /* ---------------------------------------------------------------- */
   /* Map lifecycle                                                     */
@@ -179,14 +198,6 @@ export function PropertyModelMap({
         if (event.type === "ready") {
           setReady(true);
           setMapStatus("ready");
-          // Arrive on the real coordinates at the spec's street-level
-          // angle instead of leaving the camera wherever it started.
-          if (hasPoint) {
-            manager.flyToCoordinate(start, 17, {
-              pitch: PROPERTY_3D_PITCH,
-              bearing: 0,
-            });
-          }
         }
         if (event.type === "model-loading" && event.id === MODEL_LAYER_ID) {
           setModelStatus("loading");
@@ -217,6 +228,35 @@ export function PropertyModelMap({
     // retryKey forces a clean re-create after a style failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supported, retryKey]);
+
+  /* ---------------------------------------------------------------- */
+  /* Listing footprint + initial framing                               */
+  /* ---------------------------------------------------------------- */
+
+  React.useEffect(() => {
+    if (!ready) return;
+    managerRef.current?.setPropertyFootprint(boundary ?? null);
+  }, [ready, boundary]);
+
+  React.useEffect(() => {
+    if (!ready || !hasPoint) return;
+    const manager = managerRef.current;
+    if (!manager) return;
+    if (boundaryBounds) {
+      manager.focusBounds(boundaryBounds, {
+        padding: 64,
+        pitch: PROPERTY_3D_PITCH,
+        bearing: 0,
+        maxZoom: 18,
+      });
+      return;
+    }
+    manager.flyToCoordinate(
+      [longitude as number, latitude as number],
+      17,
+      { pitch: PROPERTY_3D_PITCH, bearing: 0 },
+    );
+  }, [ready, hasPoint, latitude, longitude, boundaryBounds]);
 
   /* ---------------------------------------------------------------- */
   /* Model (re-applied on every visibility/transform change)           */
@@ -253,6 +293,15 @@ export function PropertyModelMap({
 
   function flyToProperty() {
     if (!hasPoint) return;
+    if (boundaryBounds) {
+      managerRef.current?.focusBounds(boundaryBounds, {
+        padding: 64,
+        pitch: PROPERTY_3D_PITCH,
+        bearing: 0,
+        maxZoom: 18,
+      });
+      return;
+    }
     managerRef.current?.flyToCoordinate(
       [longitude as number, latitude as number],
       17,
@@ -304,7 +353,12 @@ export function PropertyModelMap({
       <div
         ref={containerRef}
         dir="ltr"
-        className="absolute inset-0"
+        // MapLibre’s own stylesheet sets `position: relative` on this
+        // element, which overrides Tailwind’s `absolute` depending on
+        // stylesheet order and collapsed the map to zero height. The
+        // container is sized by its parent instead, so it needs no
+        // absolute positioning at all.
+        className="relative h-full w-full"
         aria-label={`نقشه سه‌بعدی ${title}`}
       />
 

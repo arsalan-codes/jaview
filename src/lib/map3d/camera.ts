@@ -72,12 +72,23 @@ export class CameraController {
     this.map.easeTo({ bearing: 0, pitch: PITCH_2D, duration: MODE_DURATION_MS });
   }
 
-  fitBounds(bounds: Bounds, options: { padding?: number } = {}): void {
+  fitBounds(
+    bounds: Bounds,
+    options: {
+      padding?: number;
+      pitch?: number;
+      bearing?: number;
+      maxZoom?: number;
+    } = {},
+  ): void {
     const padding = options.padding ?? 80;
     this.map.fitBounds(bounds, {
       padding,
       duration: FLY_DURATION_MS,
-      maxZoom: MAX_FOCUS_ZOOM,
+      maxZoom: options.maxZoom ?? MAX_FOCUS_ZOOM,
+      pitch: options.pitch ?? this.map.getPitch(),
+      bearing: options.bearing ?? this.map.getBearing(),
+      essential: true,
     });
   }
 

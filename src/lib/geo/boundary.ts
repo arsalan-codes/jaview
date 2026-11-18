@@ -147,6 +147,41 @@ export function boundaryCentroid(
   return [originLng + cx / (3 * twiceArea), originLat + cy / (3 * twiceArea)];
 }
 
+/**
+ * The pin that belongs to a footprint: its area-weighted centroid. A
+ * property without a ring keeps whatever pin the caller supplied. Both
+ * create and update paths run this so a request can never store a
+ * highlight that is detached from its marker; when a client sends a
+ * ring but no coordinates, the centroid supplies them too.
+ */
+export function boundaryPin(
+  boundary: readonly BoundaryPoint[] | null | undefined,
+  latitude: number | null,
+  longitude: number | null,
+): { latitude: number | null; longitude: number | null } {
+  if (!boundary || boundary.length < MIN_BOUNDARY_POINTS) {
+    return { latitude, longitude };
+  }
+  const centroid = boundaryCentroid(boundary);
+  if (!centroid) return { latitude, longitude };
+  return { latitude: centroid[1], longitude: centroid[0] };
+}
+
+/**
+ * WGS84 values that differ only by floating-point round-trips are equal.
+ * Used to avoid invalidating a confirmation (or moving a footprint) for
+ * a difference no GPS could ever measure.
+ */
+export function sameCoordinate(
+  a: number | null | undefined,
+  b: number | null | undefined,
+): boolean {
+  if (a === null || a === undefined || b === null || b === undefined) {
+    return a === b;
+  }
+  return Math.abs(a - b) < 1e-9;
+}
+
 /** Move every corner by a lng/lat delta (used when the pin is dragged). */
 export function translateBoundary(
   points: readonly BoundaryPoint[],
@@ -154,6 +189,57 @@ export function translateBoundary(
   deltaLat: number,
 ): BoundaryPoint[] {
   return points.map(([lng, lat]) => [lng + deltaLng, lat + deltaLat]);
+}
+
+/** ~11 cm — closer than any hand edit or GPS drift can be meaningful. */
+const PIN_ALIGN_EPSILON = 1e-6;
+
+export type BoundaryPin = { latitude: number; longitude: number };
+
+/**
+ * Keep a footprint glued to a pin edited by hand.
+ *
+ * Returns the translated ring only while the ring is still anchored to
+ * the pin's *previous* position. If an earlier handler (the map's own
+ * drag/sync path, or a previous effect run) already moved the ring, its
+ * centroid now sits on the new pin and this returns `null` — the same
+ * delta must never be applied twice. `null` means "nothing to do", not
+ * "clear the footprint".
+ */
+export function followPinWithBoundary(
+  boundary: readonly BoundaryPoint[] | null | undefined,
+  previousPin: BoundaryPin | null | undefined,
+  nextPin: BoundaryPin,
+): BoundaryPoint[] | null {
+  if (
+    !boundary ||
+    boundary.length < MIN_BOUNDARY_POINTS ||
+    boundaryAreaSquareMetres(boundary) < MIN_BOUNDARY_AREA_M2 ||
+    !previousPin ||
+    !Number.isFinite(nextPin.latitude) ||
+    !Number.isFinite(nextPin.longitude)
+  ) {
+    return null;
+  }
+  if (
+    sameCoordinate(previousPin.latitude, nextPin.latitude) &&
+    sameCoordinate(previousPin.longitude, nextPin.longitude)
+  ) {
+    return null;
+  }
+  const centroid = boundaryCentroid(boundary);
+  if (!centroid) return null;
+  if (
+    Math.abs(centroid[0] - previousPin.longitude) > PIN_ALIGN_EPSILON ||
+    Math.abs(centroid[1] - previousPin.latitude) > PIN_ALIGN_EPSILON
+  ) {
+    return null;
+  }
+  return translateBoundary(
+    boundary,
+    nextPin.longitude - previousPin.longitude,
+    nextPin.latitude - previousPin.latitude,
+  );
 }
 
 /** GeoJSON polygon feature for MapLibre / Leaflet (closed ring). */

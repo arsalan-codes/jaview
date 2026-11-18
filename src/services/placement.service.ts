@@ -1,3 +1,4 @@
+import { boundaryPin, sameCoordinate } from "@/lib/geo/boundary";
 import { conflict, forbidden, notFound, validationError } from "@/lib/errors";
 import { PLACE_TRANSFORM_VERSION } from "@/lib/map3d/placement";
 import { logger } from "@/lib/logger";
@@ -110,15 +111,30 @@ export async function updatePropertyLocation(
 ) {
   const existing = await prisma.property.findUnique({
     where: { slug },
-    select: { id: true, latitude: true, longitude: true, boundary: true, createdById: true, agent: { select: { userId: true } } },
+    select: {
+      id: true,
+      latitude: true,
+      longitude: true,
+      boundary: true,
+      status: true,
+      createdById: true,
+      agent: { select: { userId: true } },
+    },
   });
   if (!existing) throw notFound();
   if (!canManageProperty(user, existing)) {
     throw forbidden("شما اجازه ویرایش موقعیت این آگهی را ندارید.");
   }
 
+  // A supplied ring owns the pin: use its centroid so the stored marker
+  // and highlight can never drift apart.
+  const pin = input.boundary
+    ? boundaryPin(input.boundary, input.latitude, input.longitude)
+    : { latitude: input.latitude, longitude: input.longitude };
+
   const coordsMoved =
-    input.latitude !== existing.latitude || input.longitude !== existing.longitude;
+    !sameCoordinate(pin.latitude, existing.latitude) ||
+    !sameCoordinate(pin.longitude, existing.longitude);
 
   // Same invariant as the property PATCH: a moved pin without a fresh
   // ring invalidates the old highlight rather than leaving it detached.
@@ -131,13 +147,30 @@ export async function updatePropertyLocation(
         ? Prisma.DbNull
         : input.boundary;
 
+  const nextLocationConfirmed =
+    pin.latitude !== null &&
+    pin.longitude !== null &&
+    input.locationConfirmed;
+
+  // A published/pending row must keep a confirmed location; otherwise
+  // it would stay listed with a marker the uploader never approved.
+  if (
+    (existing.status === "PUBLISHED" || existing.status === "PENDING") &&
+    !nextLocationConfirmed
+  ) {
+    throw validationError(
+      "برای تغییر موقعیت آگهی در صف انتشار، ابتدا موقعیت جدید را تأیید کنید.",
+      [{ path: "locationConfirmed", message: "موقعیت تأیید نشده است." }],
+    );
+  }
+
   const property = await prisma.property.update({
     where: { id: existing.id },
     data: {
-      latitude: input.latitude,
-      longitude: input.longitude,
+      latitude: pin.latitude,
+      longitude: pin.longitude,
       boundary: nextBoundary,
-      locationConfirmed: input.locationConfirmed,
+      locationConfirmed: nextLocationConfirmed,
       ...(coordsMoved ? { placementConfirmed: false } : {}),
       updatedById: user.id,
     },

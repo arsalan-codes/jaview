@@ -33,6 +33,8 @@ import {
   boundaryAreaSquareMetres,
   boundaryCentroid,
   boundaryPolygonFeature,
+  followPinWithBoundary,
+  MAX_BOUNDARY_POINTS,
   MIN_BOUNDARY_AREA_M2,
   MIN_BOUNDARY_POINTS,
   translateBoundary,
@@ -82,7 +84,7 @@ type Props = {
   boundary?: BoundaryPoint[] | null;
   onChange: (latitude: number, longitude: number) => void;
   /** Called with the new ring, or `null` when the highlight is cleared. */
-  onBoundaryChange?: (boundary: BoundaryPoint[] | null) => void;
+  onBoundaryChange: (boundary: BoundaryPoint[] | null) => void;
   className?: string;
   /**
    * Where the map should sit for the selected city (from the form's
@@ -307,7 +309,7 @@ export function LocationPicker({
           lat - centroid[1],
         );
         boundaryRef.current = next;
-        onBoundaryChangeRef.current?.(next);
+        onBoundaryChangeRef.current(next);
         const map = mapRef.current;
         if (map) {
           setSourceData(
@@ -331,6 +333,12 @@ export function LocationPicker({
       Math.abs(previous[0] - point[0]) < 1e-9 &&
       Math.abs(previous[1] - point[1]) < 1e-9
     ) {
+      return;
+    }
+    if (points.length >= MAX_BOUNDARY_POINTS) {
+      setError(
+        `حداکثر ${toPersianDigits(MAX_BOUNDARY_POINTS)} گوشه برای محدوده مجاز است؛ با «پایان ترسیم» ادامه دهید.`,
+      );
       return;
     }
     draftRef.current = [...points, point];
@@ -369,7 +377,9 @@ export function LocationPicker({
     setError(null);
     updateDraft();
     boundaryRef.current = points;
-    onBoundaryChangeRef.current?.(points);
+    onBoundaryChangeRef.current(points);
+    const map = mapRef.current;
+    if (map) setSourceData(map, BOUNDARY_SOURCE, boundaryPolygonFeature(points));
 
     const centroid = boundaryCentroid(points);
     if (centroid) onChangeRef.current(centroid[1], centroid[0]);
@@ -415,7 +425,7 @@ export function LocationPicker({
 
   const clearBoundary = React.useCallback(() => {
     boundaryRef.current = null;
-    onBoundaryChangeRef.current?.(null);
+    onBoundaryChangeRef.current(null);
     const map = mapRef.current;
     if (map) setSourceData(map, BOUNDARY_SOURCE, emptyCollection());
     handlesRef.current.forEach((marker) => marker.remove());
@@ -435,7 +445,7 @@ export function LocationPicker({
       return;
     }
     boundaryRef.current = next;
-    onBoundaryChangeRef.current?.(next);
+    onBoundaryChangeRef.current(next);
     const centroid = boundaryCentroid(next);
     if (centroid) onChangeRef.current(centroid[1], centroid[0]);
     const map = mapRef.current;
@@ -516,9 +526,20 @@ export function LocationPicker({
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && modeRef.current === "draw") {
-        cancelDrawing();
+      if (event.key !== "Escape" || modeRef.current !== "draw") return;
+      // Escape belongs to the form while the user is editing one of its
+      // fields. Only the map itself (or a neutral target such as the
+      // page body) may cancel a drawing.
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.isContentEditable ||
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT"
+      ) {
+        return;
       }
+      cancelDrawing();
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -541,14 +562,22 @@ export function LocationPicker({
   }, [supported]);
 
   // When the selected city changes, take the map to that city so the
-  // «موقعیت» step always opens where the listing will be.
+  // «موقعیت» step always opens where the listing will be. The first run
+  // after mount must not override an existing pin: the map was already
+  // created at that pin (or framed on its footprint), and flying to the
+  // city centre would strand the marker far off-screen.
   const centerKey = center ? `${center.lng},${center.lat}` : "";
+  const lastCenterKey = React.useRef<string | null>(null);
   React.useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !centerKey) return;
+    if (lastCenterKey.current === centerKey) return;
+    const firstRun = lastCenterKey.current === null;
+    lastCenterKey.current = centerKey;
+    if (firstRun && hasPoint) return;
     const [lng, lat] = centerKey.split(",").map(Number);
     map.flyTo({ center: [lng, lat], zoom: DEFAULT_CITY_ZOOM });
-  }, [ready, centerKey]);
+  }, [ready, centerKey, hasPoint]);
 
   // Mirror the committed ring into the map and show corner handles only
   // while editing. Parent updates are the single source of truth.
@@ -606,7 +635,7 @@ export function LocationPicker({
         }
         setError(null);
         boundaryRef.current = next;
-        onBoundaryChangeRef.current?.(next);
+        onBoundaryChangeRef.current(next);
         const centroid = boundaryCentroid(next);
         if (centroid) onChangeRef.current(centroid[1], centroid[0]);
       });
@@ -684,7 +713,7 @@ export function LocationPicker({
             point.lat - start.lat,
           );
           boundaryRef.current = next;
-          onBoundaryChangeRef.current?.(next);
+          onBoundaryChangeRef.current(next);
         }
         onChangeRef.current(point.lat, point.lng);
       });
@@ -696,25 +725,17 @@ export function LocationPicker({
     if (current.lng !== lngLat[0] || current.lat !== lngLat[1]) {
       // A manual coordinate edit moved the pin without touching the
       // ring. Keep the highlight attached by translating it the same
-      // amount; a pin that already sits on the ring's centroid (our own
-      // map edits) must not be moved twice.
-      const currentBoundary = boundaryRef.current;
-      if (currentBoundary && currentBoundary.length >= MIN_BOUNDARY_POINTS) {
-        const centroid = boundaryCentroid(currentBoundary);
-        const aligned =
-          centroid !== null &&
-          Math.abs(centroid[0] - lngLat[0]) < 1e-6 &&
-          Math.abs(centroid[1] - lngLat[1]) < 1e-6;
-        if (!aligned) {
-          const next = translateBoundary(
-            currentBoundary,
-            lngLat[0] - current.lng,
-            lngLat[1] - current.lat,
-          );
-          boundaryRef.current = next;
-          onBoundaryChangeRef.current?.(next);
-          setSourceData(map, BOUNDARY_SOURCE, boundaryPolygonFeature(next));
-        }
+      // amount; a ring that already moved with this pin must not be
+      // translated twice.
+      const next = followPinWithBoundary(
+        boundaryRef.current,
+        { latitude: current.lat, longitude: current.lng },
+        { latitude: lngLat[1], longitude: lngLat[0] },
+      );
+      if (next) {
+        boundaryRef.current = next;
+        onBoundaryChangeRef.current(next);
+        setSourceData(map, BOUNDARY_SOURCE, boundaryPolygonFeature(next));
       }
       pinRef.current.setLngLat(lngLat);
     }

@@ -4,7 +4,7 @@ import { canManageProperty, canCreateProperty } from "@/lib/rbac";
 import { buildSlug } from "@/lib/slug";
 import { prisma } from "@/lib/prisma";
 import { toPropertyCard, toPropertyDetail } from "@/lib/dto";
-import { parseBoundary } from "@/lib/geo/boundary";
+import { boundaryPin, parseBoundary, sameCoordinate } from "@/lib/geo/boundary";
 import { AuthUser } from "@/lib/rbac";
 
 import {
@@ -164,6 +164,14 @@ export async function createProperty(
 
   const images = input.images;
   const primaryIndex = images.findIndex((image) => image.isPrimary);
+  // A footprint defines its own pin: the area-weighted centroid. This
+  // also supplies coordinates when a client sends a ring without a
+  // point, so the row can never hold a boundary with a null pin.
+  const pin = boundaryPin(
+    input.boundary,
+    input.latitude ?? null,
+    input.longitude ?? null,
+  );
 
   const property = await prisma.property.create({
     data: {
@@ -193,8 +201,8 @@ export async function createProperty(
       districtId: input.districtId || null,
       neighborhoodId: input.neighborhoodId || null,
       address: input.address || null,
-      latitude: input.latitude ?? null,
-      longitude: input.longitude ?? null,
+      latitude: pin.latitude,
+      longitude: pin.longitude,
       boundary: input.boundary ?? Prisma.DbNull,
       locationConfirmed: input.locationConfirmed ?? false,
       createdById: user.id,
@@ -253,13 +261,25 @@ export async function updateProperty(
   if (input.amenityIds) await assertAmenitiesExist(input.amenityIds);
 
   // Work out the resulting location so confirmation stays coherent
-  // with the coordinates that actually land in the row. (The update
-  // below treats an omitted coordinate as null, matching the
-  // pre-existing behaviour of this endpoint.)
-  const nextLatitude = input.latitude ?? null;
-  const nextLongitude = input.longitude ?? null;
+  // with the coordinates that actually land in the row. PATCH is a
+  // partial update: an omitted coordinate keeps the stored one (it must
+  // not silently wipe the pin), while an explicit `null` clears it.
+  let nextLatitude =
+    input.latitude !== undefined ? input.latitude : existing.latitude;
+  let nextLongitude =
+    input.longitude !== undefined ? input.longitude : existing.longitude;
+
+  // A supplied ring owns the pin: the marker is by definition the
+  // ring's centroid, and a client cannot store the two detached.
+  if (input.boundary) {
+    const pin = boundaryPin(input.boundary, nextLatitude, nextLongitude);
+    nextLatitude = pin.latitude;
+    nextLongitude = pin.longitude;
+  }
+
   const coordsMoved =
-    nextLatitude !== existing.latitude || nextLongitude !== existing.longitude;
+    !sameCoordinate(nextLatitude, existing.latitude) ||
+    !sameCoordinate(nextLongitude, existing.longitude);
   const hasCoordinates = nextLatitude !== null && nextLongitude !== null;
   const nextLocationConfirmed = hasCoordinates
     ? (input.locationConfirmed ?? (coordsMoved ? false : existing.locationConfirmed))
@@ -276,9 +296,40 @@ export async function updateProperty(
         ? Prisma.DbNull
         : input.boundary;
 
+  // Honouring the review step's choice keeps the edit page's promise:
+  // saving normally puts the listing back in the moderation queue, and
+  // «پیش‌نویس» takes it off the public site. A listed row must never be
+  // left published/pending with an unconfirmed location.
+  const draftRequested = input.submitAs === "DRAFT";
+  const submitRequested = input.submitAs === "PENDING";
+  let nextStatus = existing.status;
+  if (draftRequested) {
+    if (existing.status === "PUBLISHED" || existing.status === "PENDING") {
+      nextStatus = "DRAFT";
+    }
+  } else if (submitRequested) {
+    if (
+      existing.status === "DRAFT" ||
+      existing.status === "REJECTED" ||
+      existing.status === "PUBLISHED"
+    ) {
+      nextStatus = "PENDING";
+    }
+  }
+  if (
+    (nextStatus === "PENDING" || nextStatus === "PUBLISHED") &&
+    !nextLocationConfirmed
+  ) {
+    throw validationError(
+      "برای نگه‌داشتن آگهی در صف انتشار، موقعیت ملک را دوباره تأیید کنید یا آگهی را به‌عنوان پیش‌نویس ذخیره کنید.",
+      [{ path: "locationConfirmed", message: "موقعیت تأیید نشده است." }],
+    );
+  }
+
   const property = await prisma.property.update({
     where: { id: existing.id },
     data: {
+      status: nextStatus !== existing.status ? nextStatus : undefined,
       title: input.title,
       description: input.description,
       transactionType: input.transactionType,

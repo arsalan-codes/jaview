@@ -67,6 +67,7 @@ export function CityPicker({
               استان
             </label>
             <Select
+              id="picker-province"
               value={provinceSlug}
               onValueChange={(value) => {
                 setProvinceSlug(value);
@@ -88,6 +89,7 @@ export function CityPicker({
               شهر
             </label>
             <Select
+              id="picker-city"
               value={citySlug}
               onValueChange={setCitySlug}
               options={cities.map((c) => ({

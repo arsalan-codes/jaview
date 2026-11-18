@@ -355,6 +355,7 @@ export function FilterSidebar({
         </legend>
         <div className="flex flex-col gap-2">
           <Select
+            aria-label="تعداد اتاق خواب"
             value={filters.bedrooms}
             onValueChange={(value) => update({ bedrooms: value })}
             options={ROOM_OPTIONS.map((o) => ({
@@ -364,6 +365,7 @@ export function FilterSidebar({
             placeholder="تعداد خواب: همه"
           />
           <Select
+            aria-label="تعداد پارکینگ"
             value={filters.parking}
             onValueChange={(value) => update({ parking: value })}
             options={["0", "1", "2", "3"].map((value) => ({

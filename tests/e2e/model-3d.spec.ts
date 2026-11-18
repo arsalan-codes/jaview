@@ -45,20 +45,20 @@ test.describe("3D model listing", () => {
     // ۰ اطلاعات پایه
     await page.getByLabel(/عنوان آگهی/).fill(TITLE);
     await page
-      .getByRole("combobox", { name: /نوع معامله را انتخاب کنید/ })
+      .getByRole("combobox", { name: /نوع معامله/ })
       .click();
     await page.getByRole("option", { name: "فروش" }).click();
-    await page.getByRole("combobox", { name: /نوع ملک را انتخاب کنید/ }).click();
+    await page.getByRole("combobox", { name: /نوع ملک/ }).click();
     await page.getByRole("option", { name: "آپارتمان" }).click();
     await page.getByRole("button", { name: /مرحله بعد/ }).click();
 
     // ۱ موقعیت — the pin and its confirmation are what gate publishing
     await page
-      .getByRole("combobox", { name: "استان را انتخاب کنید", exact: true })
+      .getByRole("combobox", { name: /استان/ })
       .click();
     await page.getByRole("option").first().click();
     await page
-      .getByRole("combobox", { name: "شهر را انتخاب کنید", exact: true })
+      .getByRole("combobox", { name: /^شهر/ })
       .click();
     await page.getByRole("option").first().click();
     await page.getByLabel(/عرض جغرافیایی \(دستی\)/).fill("35.7000");

@@ -86,6 +86,19 @@ describe("createPropertySchema", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("rejects out-of-range and non-finite coordinates", () => {
+    for (const coordinates of [
+      { latitude: 91, longitude: 51.4 },
+      { latitude: 35.7, longitude: 181 },
+      { latitude: Number.POSITIVE_INFINITY, longitude: 51.4 },
+      { latitude: 35.7, longitude: Number.NaN },
+    ]) {
+      expect(
+        createPropertySchema.safeParse({ ...validBase, ...coordinates }).success,
+      ).toBe(false);
+    }
+  });
 });
 
 describe("updatePropertySchema", () => {

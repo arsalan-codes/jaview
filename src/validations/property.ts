@@ -27,11 +27,25 @@ export const PROPERTY_TYPE_VALUES = [
 // Helpers: form fields arrive as strings (or empty strings) from inputs.
 // ---------------------------------------------------------------------------
 
-const optionalDecimal = z
-  .union([z.literal(""), z.coerce.number()])
-  .transform((value) => (value === "" ? null : value))
-  .nullable()
-  .optional();
+/**
+ * A WGS84 coordinate typed into the form or sent by an API client.
+ * Bounds and finiteness are checked here as well as in the placement
+ * schema — `z.number()` alone happily accepts Infinity, which would
+ * poison maps and distance maths downstream.
+ */
+const optionalCoordinate = (label: string, min: number, max: number) =>
+  z
+    .union([
+      z.literal(""),
+      z.coerce
+        .number({ message: `${label} باید عدد باشد.` })
+        .finite(`${label} باید عدد معتبر باشد.`)
+        .min(min, `${label} خارج از محدوده مجاز است.`)
+        .max(max, `${label} خارج از محدوده مجاز است.`),
+    ])
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional();
 
 const optionalText = z
   .string()
@@ -102,8 +116,8 @@ export const locationSchema = z.object({
   districtId: optionalText,
   neighborhoodId: optionalText,
   address: z.string().trim().max(300, "آدرس حداکثر ۳۰۰ حرف است.").optional().or(z.literal("")),
-  latitude: optionalDecimal,
-  longitude: optionalDecimal,
+  latitude: optionalCoordinate("عرض جغرافیایی", -90, 90),
+  longitude: optionalCoordinate("طول جغرافیایی", -180, 180),
   /**
    * Optional footprint highlight. Null clears a previously drawn ring;
    * omitted leaves it untouched on updates.

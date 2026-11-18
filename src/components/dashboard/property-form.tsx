@@ -27,7 +27,10 @@ import { PersianNumberInput } from "@/components/ui/persian-number-input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPicker } from "@/components/property/location-picker";
-import { boundaryAreaSquareMetres } from "@/lib/geo/boundary";
+import {
+  boundaryAreaSquareMetres,
+  followPinWithBoundary,
+} from "@/lib/geo/boundary";
 import { CITY_COORDINATES } from "../../../prisma/seed-data";
 import {
   ModelUpload,
@@ -336,6 +339,52 @@ export function PropertyForm({
       form.setValue("locationConfirmed", false, { shouldDirty: true });
     }
   }, [coordsKey, form]);
+
+  // Keep the footprint glued to a pin edited by hand. The picker does
+  // this itself while its map is live; this effect is the fallback for
+  // WebGL-less browsers and for moments when the map is not ready yet.
+  // If the map already moved the ring, its centroid matches the new pin
+  // and no longer matches the previous one — then we leave it alone, so
+  // the same drag is never applied twice.
+  const lastPin = React.useRef<{
+    latitude: number;
+    longitude: number;
+  } | null>(
+    hasCoordinates
+      ? {
+          latitude: watchedLatitude as number,
+          longitude: watchedLongitude as number,
+        }
+      : null,
+  );
+  React.useEffect(() => {
+    if (!hasCoordinates) return;
+    const next = {
+      latitude: watchedLatitude as number,
+      longitude: watchedLongitude as number,
+    };
+    const previous = lastPin.current;
+    lastPin.current = next;
+    if (
+      !previous ||
+      (previous.latitude === next.latitude &&
+        previous.longitude === next.longitude)
+    ) {
+      return;
+    }
+
+    const nextBoundary = followPinWithBoundary(
+      form.getValues("boundary"),
+      previous,
+      next,
+    );
+    if (!nextBoundary) return;
+
+    form.setValue("boundary", nextBoundary, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }, [hasCoordinates, watchedLatitude, watchedLongitude, form]);
 
   const province = regions.find((p) => p.id === watchedProvince);
   const city = province?.cities.find((c) => c.id === watchedCity);

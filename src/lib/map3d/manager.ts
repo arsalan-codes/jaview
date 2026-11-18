@@ -18,6 +18,7 @@ import {
   setCustomBuildingsData,
   setCustomBuildingsVisible,
 } from "./custom-buildings";
+import { applyPropertyFootprint } from "./footprint";
 import { HighlightController } from "./highlight";
 import {
   buildingInfoFromGeoJSONFeature,
@@ -102,6 +103,8 @@ export class MapManager {
   private modelLayer: Model3DLayer | null = null;
   /** Last applied models — re-applied after a style switch. */
   private currentModels: Model3DConfig[] = [];
+  /** Last applied listing footprint — re-applied after a style switch. */
+  private propertyFootprint: LngLat[] | null = null;
   private pinLayer: PinnedLayer | null = null;
   private storedPins: PinnedBuilding[] = [];
   private terrainController: TerrainController | null = null;
@@ -229,6 +232,9 @@ export class MapManager {
       const info = buildingInfoFromGeoJSONFeature(feature, this.heightConfig);
       if (info) this.registry.set(info.id, info);
     }
+
+    // 2b. Listing footprint (when the property page supplied one).
+    applyPropertyFootprint(map, this.propertyFootprint);
 
     // 3. Markers (application data).
     this.markerLayer = new MarkerLayer(map, this.onMarkerActivate);
@@ -388,6 +394,19 @@ export class MapManager {
     if (result.error) this.emitError(result.error);
   }
 
+  /**
+   * Highlight the listing's hand-drawn footprint. The ring is kept and
+   * re-applied after every style switch; `null` clears the highlight.
+   */
+  setPropertyFootprint(ring: readonly LngLat[] | null): void {
+    this.propertyFootprint = ring
+      ? ring.map(([lng, lat]) => [lng, lat] as LngLat)
+      : null;
+    const map = this.mapRef;
+    if (!map) return;
+    applyPropertyFootprint(map, this.propertyFootprint);
+  }
+
   /* -------------------------------- user pins --------------------------- */
 
   /** Restore pins from application storage (no event is emitted). */
@@ -496,8 +515,16 @@ export class MapManager {
     });
   }
 
-  focusBounds(bounds: Bounds): void {
-    this.cameraController?.fitBounds(bounds);
+  focusBounds(
+    bounds: Bounds,
+    options?: {
+      padding?: number;
+      pitch?: number;
+      bearing?: number;
+      maxZoom?: number;
+    },
+  ): void {
+    this.cameraController?.fitBounds(bounds, options);
   }
 
   resetView(): void {

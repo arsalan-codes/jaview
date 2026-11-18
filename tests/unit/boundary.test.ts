@@ -4,8 +4,11 @@ import {
   MAX_BOUNDARY_POINTS,
   boundaryAreaSquareMetres,
   boundaryCentroid,
+  boundaryPin,
   boundaryPolygonFeature,
+  followPinWithBoundary,
   parseBoundary,
+  sameCoordinate,
   translateBoundary,
   type BoundaryPoint,
 } from "@/lib/geo/boundary";
@@ -175,6 +178,105 @@ describe("translateBoundary", () => {
     const after = boundaryCentroid(moved)!;
     expect(after[0]).toBeCloseTo(before[0] + 0.002, 9);
     expect(after[1]).toBeCloseTo(before[1] + 0.001, 9);
+  });
+});
+
+describe("boundaryPin", () => {
+  it("moves the pin to the ring's centroid", () => {
+    const centroid = boundaryCentroid(square)!;
+    expect(boundaryPin(square, 35.1, 51.1)).toEqual({
+      latitude: centroid[1],
+      longitude: centroid[0],
+    });
+  });
+
+  it("derives coordinates for a ring sent without a pin", () => {
+    const pin = boundaryPin(square, null, null);
+    expect(pin.latitude).toBeCloseTo(35.70045, 5);
+    expect(pin.longitude).toBeCloseTo(51.40055, 5);
+  });
+
+  it("leaves the supplied pin alone when there is no ring", () => {
+    expect(boundaryPin(null, 35.7, 51.4)).toEqual({
+      latitude: 35.7,
+      longitude: 51.4,
+    });
+    expect(boundaryPin(undefined, null, null)).toEqual({
+      latitude: null,
+      longitude: null,
+    });
+    expect(boundaryPin([[51.4, 35.7]], 35.7, 51.4)).toEqual({
+      latitude: 35.7,
+      longitude: 51.4,
+    });
+  });
+});
+
+describe("sameCoordinate", () => {
+  it("ignores floating-point noise but sees a real move", () => {
+    expect(sameCoordinate(35.7, 35.7 + 1e-12)).toBe(true);
+    expect(sameCoordinate(35.7, 35.7001)).toBe(false);
+    expect(sameCoordinate(null, null)).toBe(true);
+    expect(sameCoordinate(null, 35.7)).toBe(false);
+  });
+});
+
+describe("followPinWithBoundary", () => {
+  const centroid = boundaryCentroid(square)!;
+  const previousPin = { latitude: centroid[1], longitude: centroid[0] };
+
+  it("translates the ring by the same delta as the pin", () => {
+    const nextPin = {
+      latitude: previousPin.latitude + 0.001,
+      longitude: previousPin.longitude - 0.002,
+    };
+    const moved = followPinWithBoundary(square, previousPin, nextPin);
+    expect(moved).not.toBeNull();
+    expect(moved).toHaveLength(square.length);
+    for (let i = 0; i < square.length; i += 1) {
+      expect(moved![i][0]).toBeCloseTo(square[i][0] - 0.002, 12);
+      expect(moved![i][1]).toBeCloseTo(square[i][1] + 0.001, 12);
+    }
+  });
+
+  it("does nothing when the ring already followed the pin", () => {
+    const nextPin = {
+      latitude: previousPin.latitude + 0.001,
+      longitude: previousPin.longitude - 0.002,
+    };
+    const moved = followPinWithBoundary(square, previousPin, nextPin)!;
+    expect(followPinWithBoundary(moved, previousPin, nextPin)).toBeNull();
+  });
+
+  it("does nothing without a usable ring, anchor or movement", () => {
+    const nextPin = { latitude: 35.701, longitude: 51.401 };
+    expect(followPinWithBoundary(null, previousPin, nextPin)).toBeNull();
+    expect(followPinWithBoundary(undefined, previousPin, nextPin)).toBeNull();
+    expect(
+      followPinWithBoundary(square.slice(0, 2), previousPin, nextPin),
+    ).toBeNull();
+    expect(followPinWithBoundary(square, null, nextPin)).toBeNull();
+    expect(followPinWithBoundary(square, previousPin, previousPin)).toBeNull();
+    expect(
+      followPinWithBoundary(square, previousPin, {
+        latitude: Number.NaN,
+        longitude: nextPin.longitude,
+      }),
+    ).toBeNull();
+  });
+
+  it("does nothing when the ring has no area", () => {
+    const line: BoundaryPoint[] = [
+      [51.4, 35.7],
+      [51.401, 35.7],
+      [51.402, 35.7],
+    ];
+    expect(
+      followPinWithBoundary(line, { latitude: 35.7, longitude: 51.401 }, {
+        latitude: 35.701,
+        longitude: 51.401,
+      }),
+    ).toBeNull();
   });
 });
 

@@ -9,6 +9,11 @@ export { MapManager, type MapManagerOptions } from "./manager";
 export { CameraController } from "./camera";
 export { MarkerLayer } from "./markers";
 export { Model3DLayer } from "./models";
+export {
+  applyPropertyFootprint,
+  buildPropertyFootprintFeature,
+  removePropertyFootprint,
+} from "./footprint";
 export { TerrainController } from "./terrain";
 export { detectWebGLSupport, isAllowedModelUrl, defaultAllowedModelHosts } from "./capabilities";
 export {

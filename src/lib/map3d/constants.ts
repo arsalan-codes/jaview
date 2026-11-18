@@ -18,6 +18,13 @@ export const PINS_PROPERTY_ID = "app-map3d-pins-property";
 export const PINS_BUILDING_OUTLINE_ID = "app-map3d-pins-building-outline";
 export const PINS_PROPERTY_OUTLINE_ID = "app-map3d-pins-property-outline";
 export const MARKER_SOURCE = "app-map3d-markers";
+export const PROPERTY_FOOTPRINT_SOURCE = "app-property-footprint";
+export const PROPERTY_FOOTPRINT_FILL_ID = "app-property-footprint-fill";
+export const PROPERTY_FOOTPRINT_LINE_ID = "app-property-footprint-line";
+
+/** Footprint highlight — same brand blue as the 2D public map. */
+export const PROPERTY_FOOTPRINT_COLOR = "#2563eb";
+export const PROPERTY_FOOTPRINT_OUTLINE = "#1d4ed8";
 
 /** Pinned "ملک" palette — distinct from the transient blue selection. */
 export const PIN_BUILDING_COLOR = "#d97706";
