@@ -28,12 +28,6 @@ type MinimalUser = {
 export const isAdmin = (user?: MinimalUser | null) =>
   user?.role === "ADMIN" && user.status === "ACTIVE";
 
-export const isAgent = (user?: MinimalUser | null) =>
-  user?.role === "AGENT" && user.status === "ACTIVE";
-
-export const isActiveUser = (user?: MinimalUser | null) =>
-  !!user && user.status === "ACTIVE";
-
 /** Property ownership: owner, assigned agent, or admin only (spec §63). */
 export function canManageProperty(
   user: MinimalUser | null,

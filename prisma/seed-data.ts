@@ -351,14 +351,6 @@ export const amenities = [
   { name: "گاز کارشناس", slug: "gas", group: "بخش عمومی" },
 ];
 
-export const unitTypes = [
-  { value: "FULLY", label: "تك کامل" },
-  { value: "SECTION", label: "بخش" },
-  { value: "APARTMENT", label: "آپارتمان" },
-  { value: "VILLA", label: "ویلا" },
-  { value: "HOUSE", label: "خانه" },
-];
-
 /**
  * Cities featured on the home page and the city-map picker.
  * Key: city slug → representative photograph (see scripts/fetch-photos.mjs
@@ -381,13 +373,6 @@ export const POPULAR_CITIES: Record<string, string> = {
   rsht: "/uploads/photos/city-rasht.webp",
   yzd: "/uploads/photos/city-yazd.webp",
 };
-
-/**
- * Historical placeholder — the city table above now carries every
- * county's coordinates; kept as an alias so existing imports keep
- * working with the richer data.
- */
-export { CITY_COORDINATES as SEED_CITY_COORDINATES };
 
 /** Provincial capitals, keyed by the province slug. */
 export const PROVINCE_COORDINATES: Record<string, readonly [number, number]> = {

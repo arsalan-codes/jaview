@@ -7,7 +7,6 @@ import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { transactionBadgeClass } from "@/config/catalog";
 import {
   formatArea,
@@ -239,22 +238,5 @@ export function PropertyCard({
         </div>
       </Link>
     </article>
-  );
-}
-
-export function PropertyCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-card border border-border-soft bg-surface shadow-card">
-      <Skeleton className="aspect-[4/3] rounded-none" />
-      <div className="flex flex-col gap-2 p-3">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="h-3 w-2/3" />
-        <div className="flex items-center justify-between pt-2">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-3 w-12" />
-        </div>
-      </div>
-    </div>
   );
 }

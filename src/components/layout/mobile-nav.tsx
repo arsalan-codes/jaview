@@ -7,7 +7,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { mainNav, site } from "@/config/site";
+import { mainNav } from "@/config/site";
 import type { AuthUser } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 
@@ -86,15 +86,5 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
         ) : null}
       </nav>
     </Sheet>
-  );
-}
-
-export function MobileBrand() {
-  return (
-    <div className="flex items-center justify-center gap-2 lg:hidden">
-      <span className="text-sm font-extrabold text-primary">
-        {site.name}
-      </span>
-    </div>
   );
 }

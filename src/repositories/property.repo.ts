@@ -290,10 +290,6 @@ export async function findAgentProperties(agentId: string, limit = 12) {
   });
 }
 
-export async function countPublishedProperties() {
-  return prisma.property.count({ where: publishedOnly });
-}
-
 /** Increment view count and (optionally) record a view row. */
 export async function recordView(
   propertyId: string,
@@ -313,12 +309,4 @@ export async function recordView(
       },
     }),
   ]);
-}
-
-export async function isFavorited(propertyId: string, userId: string) {
-  const favorite = await prisma.favorite.findUnique({
-    where: { userId_propertyId: { userId, propertyId } },
-    select: { id: true },
-  });
-  return Boolean(favorite);
 }

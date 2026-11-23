@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
-import { RotateCcw, Search } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -443,14 +443,5 @@ export function FilterSidebar({
         </div>
       ) : null}
     </div>
-  );
-}
-
-export function FilterDrawerTrigger() {
-  return (
-    <Button variant="outline" size="sm" aria-label="فیلترها">
-      <Search className="size-4" aria-hidden="true" />
-      فیلترها
-    </Button>
   );
 }

@@ -42,9 +42,6 @@ export class AppError extends Error {
   }
 }
 
-export const badRequest = (message: string, details?: unknown) =>
-  new AppError("BAD_REQUEST", message, details);
-
 export const validationError = (message: string, details?: unknown) =>
   new AppError("VALIDATION_ERROR", message, details);
 
@@ -64,7 +61,3 @@ export const conflict = (message: string) => new AppError("CONFLICT", message);
 export const rateLimited = (
   message = "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
 ) => new AppError("RATE_LIMITED", message);
-
-export const internalError = (
-  message = "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
-) => new AppError("INTERNAL_ERROR", message);
