@@ -13,7 +13,7 @@ import {
  */
 
 export const TRANSACTION_TYPE_VALUES = ["SALE", "RENT", "MORTGAGE"] as const;
-export const PROPERTY_TYPE_VALUES = [
+const PROPERTY_TYPE_VALUES = [
   "APARTMENT",
   "VILLA",
   "HOUSE",

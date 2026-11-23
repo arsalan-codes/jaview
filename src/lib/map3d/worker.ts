@@ -9,7 +9,7 @@ import { setWorkerUrl } from "maplibre-gl";
  * deterministic. The guard makes it idempotent, so every map on the
  * page — manager, location picker, placement editor — can call it.
  */
-export const DEFAULT_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
+const DEFAULT_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 
 let workerUrlApplied = false;
 

@@ -224,7 +224,7 @@ function localContentType(key: string): string {
 // S3 / Cloudflare R2
 // ---------------------------------------------------------------------------
 
-export class S3StorageAdapter implements StorageAdapter {
+class S3StorageAdapter implements StorageAdapter {
   private readonly client: S3Client;
 
   constructor(

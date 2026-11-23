@@ -15,8 +15,6 @@ import {
   verifySessionToken,
 } from "@/lib/session-token";
 
-export { SESSION_COOKIE, SESSION_TTL_SECONDS, verifySessionToken };
-
 /**
  * Session-based authentication.
  *
@@ -92,11 +90,6 @@ export async function destroySession(): Promise<void> {
     }
   }
   store.delete(SESSION_COOKIE);
-}
-
-/** Revoke every session of a user (used after password change / disable). */
-export async function destroyAllSessions(userId: string): Promise<void> {
-  await prisma.session.deleteMany({ where: { userId } });
 }
 
 export async function getSessionUser(): Promise<AuthUser | null> {

@@ -11,7 +11,7 @@ import { logger } from "@/lib/logger";
  * everything else becomes a generic 500 with the details logged server-side.
  */
 
-export function toErrorResponse(error: unknown): Response {
+function toErrorResponse(error: unknown): Response {
   if (error instanceof AppError) {
     if (error.status >= 500) {
       logger.error(error.message, { code: error.code, details: error.details });

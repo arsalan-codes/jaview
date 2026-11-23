@@ -2,7 +2,6 @@ import sharp from "sharp";
 
 import { getStorage } from "@/lib/storage";
 import { assertValidUpload, sanitizeFileName } from "@/lib/upload";
-import { validationError } from "@/lib/errors";
 
 /**
  * Image processing + storage service.
@@ -15,7 +14,7 @@ import { validationError } from "@/lib/errors";
 const MAX_EDGE = 1600;
 const WEBP_QUALITY = 82;
 
-export interface UploadedImage {
+interface UploadedImage {
   url: string;
   key: string;
   size: number;
@@ -60,13 +59,4 @@ export async function uploadImage(file: File): Promise<UploadedImage> {
     width,
     height,
   };
-}
-
-export async function deleteImage(key: string): Promise<void> {
-  await getStorage().delete(key);
-}
-
-export function toValidationError(error: unknown) {
-  const message = error instanceof Error ? error.message : "آپلود فایل ناموفق بود.";
-  return validationError(message);
 }

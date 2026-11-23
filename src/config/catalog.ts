@@ -7,7 +7,7 @@ import type { PropertyStatus, PropertyType, Role, TransactionType } from "@/gene
  * adding a new language later means translating this file, nothing else.
  */
 
-export type Option<T extends string = string> = {
+type Option<T extends string = string> = {
   value: T;
   label: string;
 };
@@ -68,7 +68,7 @@ export const ROLE_VALUES = ROLES.map((option) => option.value) as [
 ];
 
 /** Activity-log action codes with Persian labels (audit trail). */
-export const ACTIVITY_ACTIONS: Option<string>[] = [
+const ACTIVITY_ACTIONS: Option<string>[] = [
   { value: "REGISTER", label: "ثبت‌نام" },
   { value: "LOGIN", label: "ورود به حساب" },
   { value: "LOGOUT", label: "خروج از حساب" },
@@ -87,7 +87,7 @@ export const ACTIVITY_ACTIONS: Option<string>[] = [
 ];
 
 /** Activity-log target types with Persian labels. */
-export const TARGET_TYPES: Option<string>[] = [
+const TARGET_TYPES: Option<string>[] = [
   { value: "USER", label: "کاربر" },
   { value: "PROPERTY", label: "ملک" },
   { value: "SYSTEM", label: "سیستم" },
@@ -121,8 +121,6 @@ export const SORT_OPTIONS = [
   { value: "smallestArea", label: "کمترین متراژ" },
   { value: "mostViewed", label: "پربازدیدترین" },
 ] as const;
-
-export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
 
 export const AREA_OPTIONS = [
   { value: "0-50", label: "تا ۵۰ متر" },

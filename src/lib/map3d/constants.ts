@@ -17,7 +17,6 @@ export const PINS_BUILDING_ID = "app-map3d-pins-building";
 export const PINS_PROPERTY_ID = "app-map3d-pins-property";
 export const PINS_BUILDING_OUTLINE_ID = "app-map3d-pins-building-outline";
 export const PINS_PROPERTY_OUTLINE_ID = "app-map3d-pins-property-outline";
-export const MARKER_SOURCE = "app-map3d-markers";
 export const PROPERTY_FOOTPRINT_SOURCE = "app-property-footprint";
 export const PROPERTY_FOOTPRINT_FILL_ID = "app-property-footprint-fill";
 export const PROPERTY_FOOTPRINT_LINE_ID = "app-property-footprint-line";
@@ -49,10 +48,3 @@ export const HOVER_COLOR = "#7db0f5";
 export const SELECTED_COLOR = "#2563eb";
 export const CUSTOM_BUILDING_COLOR = "#0f766e";
 export const CUSTOM_BUILDING_OUTLINE = "#115e59";
-
-/** Light rig for fill-extrusion depth perception. */
-export const MAP_LIGHT = {
-  anchor: "viewport" as const,
-  color: "#ffffff",
-  intensity: 0.35,
-};

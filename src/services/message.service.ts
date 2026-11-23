@@ -120,28 +120,3 @@ export async function sendMessage(
 
   return message;
 }
-
-/** Total unread across all my conversations. */
-export async function unreadCount(user: AuthUser): Promise<number> {
-  const memberships = await prisma.conversationParticipant.findMany({
-    where: { userId: user.id },
-    select: {
-      conversationId: true,
-      lastReadAt: true,
-    },
-  });
-
-  let total = 0;
-  for (const membership of memberships) {
-    total += await prisma.message.count({
-      where: {
-        conversationId: membership.conversationId,
-        senderId: { not: user.id },
-        createdAt: membership.lastReadAt
-          ? { gt: membership.lastReadAt }
-          : undefined,
-      },
-    });
-  }
-  return total;
-}

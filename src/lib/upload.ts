@@ -2,13 +2,13 @@
  * Upload validation rules (spec §75).
  */
 
-export const ALLOWED_MIME_TYPES = [
+const ALLOWED_MIME_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
 ] as const;
 
-export const ALLOWED_EXTENSIONS = [
+const ALLOWED_EXTENSIONS = [
   "jpg",
   "jpeg",
   "png",
@@ -16,16 +16,16 @@ export const ALLOWED_EXTENSIONS = [
 ] as const;
 
 /** 10 MB */
-export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 /** Up to 10 images per property (spec §15). */
 export const MAX_IMAGES_PER_PROPERTY = 10;
 
-export function isAllowedMime(mimeType: string): boolean {
+function isAllowedMime(mimeType: string): boolean {
   return (ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType);
 }
 
-export function isAllowedExtension(fileName: string): boolean {
+function isAllowedExtension(fileName: string): boolean {
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
   return (ALLOWED_EXTENSIONS as readonly string[]).includes(ext);
 }

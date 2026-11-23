@@ -109,36 +109,3 @@ export async function getAgentProperties(agentId: string) {
 
   return rows.map(toPropertyCard);
 }
-
-/** Register/complete the agent profile for the current user. */
-export async function upsertAgentProfile(
-  userId: string,
-  input: {
-    officeName: string;
-    officeAddress?: string;
-    licenseNumber?: string;
-    bio?: string;
-    whatsapp?: string;
-    website?: string;
-  },
-) {
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { id: true, role: true },
-  });
-
-  if (user.role === "USER") {
-    await prisma.user.update({
-      where: { id: userId },
-      data: { role: "AGENT" },
-    });
-  }
-
-  const profile = await prisma.agentProfile.upsert({
-    where: { userId },
-    update: input,
-    create: { userId, ...input },
-  });
-
-  return profile;
-}

@@ -249,7 +249,7 @@ export async function resetPassword(
 }
 
 /** Map a Prisma user row to the session-safe AuthUser shape. */
-export function toAuthUser(user: {
+function toAuthUser(user: {
   id: string;
   name: string;
   email: string;

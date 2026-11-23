@@ -54,7 +54,7 @@ function buildWhere(input: SearchInput) {
   if (input.type) where.propertyType = input.type;
 
   if (input.province || input.city || input.district || input.neighborhood) {
-    // Resolved by the service layer via resolveLocation().
+    // Resolved to slugs by the service layer before this query.
     if (input.province) {
       where.province = { slug: input.province };
     }

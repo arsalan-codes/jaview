@@ -13,7 +13,7 @@ import { parseBoundary, type BoundaryPoint } from "@/lib/geo/boundary";
 
 type Money = string;
 
-export function toMoney(value: Prisma.Decimal | number | null | undefined): Money | null {
+function toMoney(value: Prisma.Decimal | number | null | undefined): Money | null {
   if (value === null || value === undefined) return null;
   const n = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(n)) return null;

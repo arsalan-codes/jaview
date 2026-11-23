@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -114,60 +112,6 @@ export async function findNeighborhoodsByDistrict(districtSlug: string) {
     orderBy: { name: "asc" },
   });
 }
-
-/** Resolve a slug chain to ids for filtering. */
-export async function resolveLocation(input: {
-  province?: string | null;
-  city?: string | null;
-  district?: string | null;
-  neighborhood?: string | null;
-}) {
-  let provinceId: string | null = null;
-  let cityId: string | null = null;
-  let districtId: string | null = null;
-  let neighborhoodId: string | null = null;
-
-  if (input.province) {
-    const province = await prisma.province.findUnique({
-      where: { slug: input.province },
-      select: { id: true },
-    });
-    provinceId = province?.id ?? null;
-  }
-  if (input.city) {
-    const city = await prisma.city.findFirst({
-      where: { slug: input.city, ...(provinceId ? { provinceId } : {}) },
-      select: { id: true },
-    });
-    cityId = city?.id ?? null;
-  }
-  if (input.district) {
-    const district = await prisma.district.findFirst({
-      where: { slug: input.district, ...(cityId ? { cityId } : {}) },
-      select: { id: true },
-    });
-    districtId = district?.id ?? null;
-  }
-  if (input.neighborhood) {
-    const neighborhood = await prisma.neighborhood.findFirst({
-      where: {
-        slug: input.neighborhood,
-        ...(districtId ? { districtId } : {}),
-      },
-      select: { id: true },
-    });
-    neighborhoodId = neighborhood?.id ?? null;
-  }
-
-  return { provinceId, cityId, districtId, neighborhoodId };
-}
-
-export const locationQuerySchema = z.object({
-  province: z.string().max(80).optional(),
-  city: z.string().max(80).optional(),
-  district: z.string().max(80).optional(),
-  neighborhood: z.string().max(80).optional(),
-});
 
 /** Full nested region tree for the property form. */
 export async function findFullRegionTree() {

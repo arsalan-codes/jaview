@@ -16,7 +16,6 @@ import {
   searchProperties,
   recordView,
 } from "@/repositories/property.repo";
-import { resolveLocation } from "@/repositories/region.repo";
 
 import type {
   CreatePropertyInput,
@@ -527,14 +526,6 @@ export async function listUserProperties(user: AuthUser) {
   return rows.map(toPropertyCard);
 }
 
-export async function getUserPropertyDetail(user: AuthUser, slug: string) {
-  const row = await findPropertyBySlug(slug);
-  if (!row) throw notFound();
-  if (!canManageProperty(user, row)) {
-    throw forbidden("شما به این آگهی دسترسی ندارید.");
-  }
-  return toPropertyDetail(row, 0);
-}
 
 /** Property data shaped for the multi-step edit form. */
 export async function getPropertyForEdit(
@@ -586,14 +577,4 @@ export async function getPropertyForEdit(
     })),
     submitAs: "PENDING" as const,
   };
-}
-
-/** Resolve locations for forms (admin + property form). */
-export async function resolveSearchLocation(input: SearchInput) {
-  return resolveLocation({
-    province: input.province,
-    city: input.city,
-    district: input.district,
-    neighborhood: input.neighborhood,
-  });
 }

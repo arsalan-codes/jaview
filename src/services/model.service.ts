@@ -27,7 +27,7 @@ import {
  */
 
 /** Default 30 MiB, overridable with MODEL_MAX_MB. */
-export function modelSizeLimitBytes(): number {
+function modelSizeLimitBytes(): number {
   const raw = process.env.MODEL_MAX_MB;
   if (raw !== undefined && raw.trim() !== "") {
     const mb = Number(raw);
@@ -316,7 +316,7 @@ export async function confirmModelUpload(
 /* ------------------------------------------------------------------ */
 
 /** 4MiB slices stay well under the ~4.5MB serverless request-body cap. */
-export const MODEL_CHUNK_PART_SIZE = 4 * 1024 * 1024;
+const MODEL_CHUNK_PART_SIZE = 4 * 1024 * 1024;
 
 const MAX_MODEL_PARTS = Math.ceil(32 * 1024 * 1024 / MODEL_CHUNK_PART_SIZE);
 

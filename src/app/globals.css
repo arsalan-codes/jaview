@@ -104,10 +104,6 @@
   font-display: swap;
 }
 
-.font-yekan {
-  font-family: var(--font-yekan);
-}
-
 /* ---------------------------------------------------------------------------
    Semantic (theme-dependent) tokens
 --------------------------------------------------------------------------- */
@@ -178,10 +174,6 @@
   --eyebrow-fg: #1d4ed8;
   --eyebrow-bg: rgb(29 78 216 / 0.08);
   --eyebrow-bd: rgb(29 78 216 / 0.22);
-
-  /* Primary CTA gradient (accent blue — keeps the navy identity) */
-  --cta-grad: linear-gradient(to left, #3b82f6, #2563eb);
-  --cta-grad-hover: linear-gradient(to left, #2563eb, #1d4ed8);
 }
 
 .dark {
@@ -368,9 +360,7 @@ body {
    Marketing primitives (exiramlak-style rhythm, navy identity)
 
    .eyebrow      — rounded-full kicker pill above every section heading
-   .cta-grad     — accent-blue gradient primary button (brand-safe CTA)
    .band         — deep navy marketing band (hero / final CTA / footer)
-   .rule-top     — hairline divider used between light sections
 --------------------------------------------------------------------------- */
 .eyebrow {
   display: inline-flex;
@@ -386,29 +376,6 @@ body {
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0.01em;
-}
-
-.cta-grad {
-  background-image: var(--cta-grad);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.22),
-    0 10px 24px -10px rgb(37 99 235 / 0.7);
-  transition:
-    background-image var(--motion-duration-normal) var(--motion-easing-premium),
-    transform var(--motion-duration-fast) var(--motion-easing-premium),
-    box-shadow var(--motion-duration-normal) var(--motion-easing-premium);
-}
-
-.cta-grad:hover {
-  background-image: var(--cta-grad-hover);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.28),
-    0 14px 30px -10px rgb(37 99 235 / 0.8);
-}
-
-.cta-grad:active {
-  transform: translateY(1px);
 }
 
 /* Dark-band scope: flip the theme tokens so the same utilities
@@ -431,10 +398,6 @@ body {
 
 .band {
   background: var(--band);
-}
-
-.rule-top {
-  border-top: 1px solid var(--border-soft);
 }
 
 /* Respect users who prefer reduced motion */
@@ -525,48 +488,6 @@ body {
 .amlak-pin {
   background: transparent !important;
   border: none !important;
-}
-
-/* Pulsing ring around the selected pin */
-@keyframes amlak-pulse {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.9;
-  }
-  70% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-.amlak-pulse-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 9999px;
-  background: #3b82f6;
-  animation: amlak-pulse 1.9s ease-out infinite;
-}
-
-/* Selected-pin label pill */
-.leaflet-tooltip.amlak-pin-label {
-  background: rgb(6 18 32 / 0.88);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  color: #fff;
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.9;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(12px);
-}
-
-.leaflet-tooltip.amlak-pin-label::before {
-  display: none;
 }
 
 /* Utility: dark glass surface used by map floating panels */

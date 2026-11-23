@@ -76,7 +76,6 @@ function DropdownMenuSeparator({
 }
 
 export {
-  DropdownMenuPrimitive as DropdownMenuPrimitive,
   DropdownMenu,
   DropdownMenuItem,
   DropdownMenuLabel,
