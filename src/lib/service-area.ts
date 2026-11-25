@@ -13,7 +13,7 @@
  *   SERVICE_AREA_MIN_LNG=44  SERVICE_AREA_MAX_LNG=63
  */
 
-export type ServiceAreaBounds = {
+type ServiceAreaBounds = {
   minLat: number;
   maxLat: number;
   minLng: number;

@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * name; stateful toggles expose `aria-pressed`.
  */
 
-export type Map3DControlsProps = {
+type Map3DControlsProps = {
   is3D: boolean;
   buildingsVisible: boolean;
   buildingsAvailable: boolean;

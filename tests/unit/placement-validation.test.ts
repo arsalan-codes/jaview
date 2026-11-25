@@ -7,7 +7,6 @@ import {
   serviceAreaBounds,
 } from "@/lib/service-area";
 import {
-  locationUpdateSchema,
   normalisePlacement,
   placementSchema,
 } from "@/validations/placement";
@@ -63,83 +62,6 @@ describe("service-area", () => {
     resetServiceAreaCache();
     expect(serviceAreaBounds()).toBeNull();
     expect(isServiceAreaCoordinate(35.7, 51.4)).toBe(true);
-  });
-});
-
-/* ------------------------------------------------------------------ */
-
-describe("locationUpdateSchema", () => {
-  it("accepts coordinates with confirmation", () => {
-    const result = locationUpdateSchema.safeParse({
-      latitude: 35.7,
-      longitude: 51.4,
-      locationConfirmed: true,
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("accepts no coordinates when unconfirmed", () => {
-    const result = locationUpdateSchema.safeParse({
-      latitude: null,
-      longitude: null,
-      locationConfirmed: false,
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("rejects confirmation without coordinates", () => {
-    const result = locationUpdateSchema.safeParse({
-      latitude: null,
-      longitude: null,
-      locationConfirmed: true,
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("rejects non-finite coordinates", () => {
-    for (const latitude of [Number.NaN, Number.POSITIVE_INFINITY, -Number.MAX_VALUE * 2]) {
-      const result = locationUpdateSchema.safeParse({
-        latitude,
-        longitude: 51.4,
-        locationConfirmed: false,
-      });
-      expect(result.success).toBe(false);
-    }
-  });
-
-  it("rejects out-of-range coordinates", () => {
-    expect(
-      locationUpdateSchema.safeParse({
-        latitude: 91,
-        longitude: 51.4,
-        locationConfirmed: false,
-      }).success,
-    ).toBe(false);
-    expect(
-      locationUpdateSchema.safeParse({
-        latitude: 35.7,
-        longitude: 181,
-        locationConfirmed: false,
-      }).success,
-    ).toBe(false);
-  });
-
-  it("enforces the configured service area", () => {
-    setBounds(25, 40, 44, 63);
-    expect(
-      locationUpdateSchema.safeParse({
-        latitude: 35.7,
-        longitude: 51.4,
-        locationConfirmed: true,
-      }).success,
-    ).toBe(true);
-    expect(
-      locationUpdateSchema.safeParse({
-        latitude: 48.8,
-        longitude: 2.35,
-        locationConfirmed: true,
-      }).success,
-    ).toBe(false);
   });
 });
 

@@ -5,7 +5,7 @@
  * safe JSON payloads, and unknown errors become a generic 500.
  */
 
-export type ApiErrorCode =
+type ApiErrorCode =
   | "VALIDATION_ERROR"
   | "UNAUTHENTICATED"
   | "FORBIDDEN"

@@ -46,7 +46,7 @@ function liveBucket(key: string, now: number): Bucket | undefined {
   return bucket;
 }
 
-export type RateLimitResult = { remaining: number; resetAt: number };
+type RateLimitResult = { remaining: number; resetAt: number };
 
 /**
  * Throws RATE_LIMITED once `limit` failures have already been recorded for

@@ -8,7 +8,6 @@ import { boundaryPin, parseBoundary, sameCoordinate } from "@/lib/geo/boundary";
 import { AuthUser } from "@/lib/rbac";
 
 import {
-  findAgentProperties,
   findPropertyBySlug,
   findFeaturedProperties,
   findLatestProperties,
@@ -22,7 +21,6 @@ import type {
   SearchInput,
   UpdatePropertyInput,
 } from "@/validations/property";
-import { PropertyStatus } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
 
 /**
@@ -67,11 +65,6 @@ export async function getSimilarProperties(
   limit = 6,
 ) {
   const rows = await findSimilarProperties(input, limit);
-  return rows.map(toPropertyCard);
-}
-
-export async function getPropertiesByAgent(agentId: string) {
-  const rows = await findAgentProperties(agentId, 12);
   return rows.map(toPropertyCard);
 }
 
@@ -413,91 +406,6 @@ export async function deleteProperty(user: AuthUser, slug: string) {
 
   await prisma.property.delete({ where: { id: existing.id } });
   logger.info("Property deleted", { propertyId: existing.id });
-}
-
-/** Owner/agent may toggle DRAFT ↔ PENDING and mark SOLD/RENTED/ARCHIVED. */
-export async function setPropertyStatus(
-  user: AuthUser,
-  slug: string,
-  status: PropertyStatus,
-  rejectReason?: string,
-) {
-  const existing = await findPropertyBySlug(slug);
-  if (!existing) throw notFound();
-
-  const isAdmin = user.role === "ADMIN";
-  const isOwner = canManageProperty(user, existing);
-
-  if (!isOwner && !isAdmin) {
-    throw forbidden("شما اجازه تغییر وضعیت این آگهی را ندارید.");
-  }
-
-  // Only admins may approve/reject other people's listings.
-  if (
-    (status === "PUBLISHED" || status === "REJECTED") &&
-    !isAdmin &&
-    existing.createdById !== user.id
-  ) {
-    throw forbidden("فقط مدیر می‌تواند آگهی را تأیید یا رد کند.");
-  }
-
-  // Publishing requires a confirmed location (spec: publishing is
-  // blocked while the location is unconfirmed). Drafts are exempt —
-  // they are private and never shown to visitors.
-  if (
-    (status === "PENDING" || status === "PUBLISHED") &&
-    !existing.locationConfirmed
-  ) {
-    throw validationError(
-      "برای انتشار آگهی، ابتدا موقعیت ملک را روی نقشه تأیید کنید.",
-      [{ path: "locationConfirmed", message: "موقعیت تأیید نشده است." }],
-    );
-  }
-
-  const property = await prisma.property.update({
-    where: { id: existing.id },
-    data: {
-      status,
-      ...(status === "PUBLISHED" ? { publishedAt: new Date() } : {}),
-      ...(rejectReason ? { description: existing.description } : {}),
-    },
-  });
-
-  if (rejectReason) {
-    await prisma.propertyFeature.create({
-      data: {
-        propertyId: existing.id,
-        key: "rejectReason",
-        value: rejectReason,
-      },
-    });
-  }
-
-  logger.info("Property status changed", {
-    propertyId: existing.id,
-    status,
-    by: user.id,
-  });
-
-  return property;
-}
-
-/** Extend expiry by 90 days (owner/agent action). */
-export async function extendProperty(user: AuthUser, slug: string) {
-  const existing = await findPropertyBySlug(slug);
-  if (!existing) throw notFound();
-  if (!canManageProperty(user, existing)) {
-    throw forbidden("شما اجازه تمدید این آگهی را ندارید.");
-  }
-
-  const newExpiry = new Date(Date.now() + 90 * 86400000);
-  const property = await prisma.property.update({
-    where: { id: existing.id },
-    data: { expiresAt: newExpiry, updatedAt: new Date() },
-  });
-
-  logger.info("Property extended", { propertyId: existing.id });
-  return property;
 }
 
 export async function listUserProperties(user: AuthUser) {

@@ -1,29 +1,24 @@
-import { boundaryPin, sameCoordinate } from "@/lib/geo/boundary";
 import { conflict, forbidden, notFound, validationError } from "@/lib/errors";
 import { PLACE_TRANSFORM_VERSION } from "@/lib/map3d/placement";
 import { logger } from "@/lib/logger";
 import { canManageProperty, isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma/client";
 import {
   toModelAssetDto,
   type ModelAssetDto,
   type ModelAssetRow,
 } from "@/services/model.service";
-import type {
-  LocationUpdateInput,
-  PlacementInput,
-} from "@/validations/placement";
+import type { PlacementInput } from "@/validations/placement";
 import { normalisePlacement } from "@/validations/placement";
 
 /**
- * Location + 3D placement domain service.
+ * 3D placement domain service.
  *
  * Three invariants are enforced here:
  *
  *  1. Ownership always comes from the session (`canManageProperty`).
- *  2. Changing the location, the file or the transform invalidates
- *     any prior placement confirmation.
+ *  2. Changing the file or the transform invalidates any prior
+ *     placement confirmation.
  *  3. Placement saves are optimistic — a save must carry the version
  *     it read, otherwise it is a 409 instead of a silent overwrite.
  */
@@ -32,7 +27,7 @@ import { normalisePlacement } from "@/validations/placement";
 /* DTOs                                                               */
 /* ------------------------------------------------------------------ */
 
-export type ModelPlacementDto = {
+type ModelPlacementDto = {
   id: string;
   propertyId: string;
   assetId: string;
@@ -95,105 +90,6 @@ export function toModelPlacementDto(row: PlacementRow): ModelPlacementDto {
 }
 
 const placementInclude = { asset: true } as const;
-
-/* ------------------------------------------------------------------ */
-/* Location                                                           */
-/* ------------------------------------------------------------------ */
-
-/**
- * Set the property's coordinates and confirmation flag.
- * Moving the pin invalidates any confirmed 3D placement.
- */
-export async function updatePropertyLocation(
-  user: AuthUser,
-  slug: string,
-  input: LocationUpdateInput,
-) {
-  const existing = await prisma.property.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      latitude: true,
-      longitude: true,
-      boundary: true,
-      status: true,
-      createdById: true,
-      agent: { select: { userId: true } },
-    },
-  });
-  if (!existing) throw notFound();
-  if (!canManageProperty(user, existing)) {
-    throw forbidden("شما اجازه ویرایش موقعیت این آگهی را ندارید.");
-  }
-
-  // A supplied ring owns the pin: use its centroid so the stored marker
-  // and highlight can never drift apart.
-  const pin = input.boundary
-    ? boundaryPin(input.boundary, input.latitude, input.longitude)
-    : { latitude: input.latitude, longitude: input.longitude };
-
-  const coordsMoved =
-    !sameCoordinate(pin.latitude, existing.latitude) ||
-    !sameCoordinate(pin.longitude, existing.longitude);
-
-  // Same invariant as the property PATCH: a moved pin without a fresh
-  // ring invalidates the old highlight rather than leaving it detached.
-  const nextBoundary =
-    input.boundary === undefined
-      ? coordsMoved
-        ? Prisma.DbNull
-        : undefined
-      : input.boundary === null
-        ? Prisma.DbNull
-        : input.boundary;
-
-  const nextLocationConfirmed =
-    pin.latitude !== null &&
-    pin.longitude !== null &&
-    input.locationConfirmed;
-
-  // A published/pending row must keep a confirmed location; otherwise
-  // it would stay listed with a marker the uploader never approved.
-  if (
-    (existing.status === "PUBLISHED" || existing.status === "PENDING") &&
-    !nextLocationConfirmed
-  ) {
-    throw validationError(
-      "برای تغییر موقعیت آگهی در صف انتشار، ابتدا موقعیت جدید را تأیید کنید.",
-      [{ path: "locationConfirmed", message: "موقعیت تأیید نشده است." }],
-    );
-  }
-
-  const property = await prisma.property.update({
-    where: { id: existing.id },
-    data: {
-      latitude: pin.latitude,
-      longitude: pin.longitude,
-      boundary: nextBoundary,
-      locationConfirmed: nextLocationConfirmed,
-      ...(coordsMoved ? { placementConfirmed: false } : {}),
-      updatedById: user.id,
-    },
-    select: { id: true, latitude: true, longitude: true, boundary: true, locationConfirmed: true, placementConfirmed: true },
-  });
-
-  if (coordsMoved) {
-    await prisma.modelPlacement
-      .updateMany({
-        where: { propertyId: existing.id, confirmed: true },
-        data: { confirmed: false, confirmedAt: null },
-      })
-      .catch(() => undefined);
-  }
-
-  logger.info("Property location updated", {
-    propertyId: existing.id,
-    userId: user.id,
-    confirmed: property.locationConfirmed,
-  });
-
-  return property;
-}
 
 /* ------------------------------------------------------------------ */
 /* Placement                                                          */
@@ -276,8 +172,8 @@ export async function upsertPlacement(
   }
 
   // File, transform version and every transform field must match for
-  // the save to count as "nothing changed" — mirroring `coordsMoved`
-  // in `updatePropertyLocation`: only a real change revokes trust.
+  // the save to count as "nothing changed": only a real change revokes
+  // trust.
   const unchanged =
     current !== null &&
     current.assetId === asset.id &&

@@ -19,7 +19,7 @@ const faDigits = (value: string): string =>
   value.replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 
 /** Budgets. Every limit is overridable per call (and by config later). */
-export type GltfLimits = {
+type GltfLimits = {
   /** Maximum accepted file size in bytes (default 30 MiB). */
   maxSizeBytes: number;
   /** Maximum number of triangles across all primitives. */
@@ -72,7 +72,7 @@ export type GltfBoundingBox = {
   max: [number, number, number];
 };
 
-export type GltfValidationReport = {
+type GltfValidationReport = {
   valid: boolean;
   /** Persian, user-facing failures. */
   errors: string[];

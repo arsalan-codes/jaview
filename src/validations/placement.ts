@@ -1,24 +1,12 @@
 import { z } from "zod";
 
-import { isServiceAreaCoordinate } from "@/lib/service-area";
 import { clampOffset, clampScale, normaliseHeading } from "@/lib/map3d/placement";
-import { boundarySchema } from "@/validations/property";
 
 /**
- * Validation for the enhanced location step and the 3D placement
- * editor. Every number passes an explicit `Number.isFinite` check
- * and a bounds check (WGS84 hard limits + configurable service
- * area) — the server never trusts a coordinate the client typed.
+ * Validation for the 3D placement editor. Every number passes an
+ * explicit `Number.isFinite` check and a bounds check — the server
+ * never trusts a value the client typed.
  */
-
-/** Tolerates null (no coordinate) but never NaN/Infinity. */
-const coordinate = (label: string, min: number, max: number) =>
-  z
-    .number({ message: `${label} باید عدد باشد.` })
-    .finite(`${label} باید عدد معتبر باشد.`)
-    .min(min, `${label} خارج از محدوده مجاز است.`)
-    .max(max, `${label} خارج از محدوده مجاز است.`)
-    .nullable();
 
 const metres = (label: string, max: number) =>
   z
@@ -26,50 +14,6 @@ const metres = (label: string, max: number) =>
     .finite(`${label} باید عدد معتبر باشد.`)
     .min(-max, `${label} خارج از محدوده مجاز است.`)
     .max(max, `${label} خارج از محدوده مجاز است.`);
-
-/**
- * PUT /api/properties/[slug]/location
- *
- * `locationConfirmed` is the uploader's explicit statement that the
- * map pin is right. Confirming without coordinates is meaningless,
- * so it is rejected; unconfirming with coordinates is allowed (they
- * simply become pending re-confirmation).
- */
-export const locationUpdateSchema = z
-  .object({
-    latitude: coordinate("عرض جغرافیایی", -90, 90),
-    longitude: coordinate("طول جغرافیایی", -180, 180),
-    boundary: boundarySchema.nullable().optional(),
-    locationConfirmed: z.boolean().default(false),
-  })
-  .superRefine((value, ctx) => {
-    const hasCoordinates =
-      value.latitude !== null && value.longitude !== null;
-
-    if (value.locationConfirmed && !hasCoordinates) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["latitude"],
-        message: "برای تأیید موقعیت، ابتدا نقطه را روی نقشه انتخاب کنید.",
-      });
-      return;
-    }
-
-    if (hasCoordinates) {
-      const latitude = value.latitude as number;
-      const longitude = value.longitude as number;
-      if (!isServiceAreaCoordinate(latitude, longitude)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["latitude"],
-          message:
-            "این مختصات خارج از محدوده خدماتی است؛ نقطه‌ای داخل پوشش سرویس انتخاب کنید.",
-        });
-      }
-    }
-  });
-
-export type LocationUpdateInput = z.infer<typeof locationUpdateSchema>;
 
 /**
  * PUT /api/properties/[slug]/placement

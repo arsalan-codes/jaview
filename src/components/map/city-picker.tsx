@@ -16,14 +16,14 @@ import { toPersianDigits } from "@/lib/format";
  * for that city only. Popular cities are one-tap shortcuts.
  */
 
-export type PickerProvince = {
+type PickerProvince = {
   id: string;
   name: string;
   slug: string;
   cities: { id: string; name: string; slug: string; isPopular: boolean }[];
 };
 
-export type PickerPopularCity = {
+type PickerPopularCity = {
   id: string;
   name: string;
   slug: string;

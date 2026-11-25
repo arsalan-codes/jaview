@@ -3,7 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { SearchInput } from "@/validations/property";
 
-export type MapMarkerRow = {
+type MapMarkerRow = {
   id: string;
   slug: string;
   title: string;

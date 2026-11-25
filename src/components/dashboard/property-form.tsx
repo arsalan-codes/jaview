@@ -72,9 +72,9 @@ import { cn } from "@/lib/utils";
  * here and persisted right after the property comes back with a slug.
  */
 
-export type PropertyFormValues = z.infer<typeof createPropertySchema>;
+type PropertyFormValues = z.infer<typeof createPropertySchema>;
 
-export type RegionTree = Array<{
+type RegionTree = Array<{
   id: string;
   name: string;
   slug: string;
@@ -91,9 +91,9 @@ export type RegionTree = Array<{
   }>;
 }>;
 
-export type AmenityOption = { id: string; name: string; icon: string | null };
+type AmenityOption = { id: string; name: string; icon: string | null };
 
-export type FormImage = {
+type FormImage = {
   url: string;
   key?: string;
   alt?: string;

@@ -29,7 +29,7 @@ const listInclude = {
   },
 } satisfies Prisma.PropertyInclude;
 
-export type PropertyListItem = Prisma.PropertyGetPayload<{
+type PropertyListItem = Prisma.PropertyGetPayload<{
   include: typeof listInclude;
 }>;
 
@@ -279,15 +279,6 @@ export async function findSimilarProperties(
     .slice(0, limit - tier1.length - tier2.length);
 
   return [...tier1, ...tier2, ...tier3];
-}
-
-export async function findAgentProperties(agentId: string, limit = 12) {
-  return prisma.property.findMany({
-    where: { ...publishedOnly, agentId },
-    include: listInclude,
-    orderBy: { createdAt: "desc" },
-    take: limit,
-  });
 }
 
 /** Increment view count and (optionally) record a view row. */

@@ -11,7 +11,7 @@ import type { SavedBuildingInput } from "@/validations/saved-building";
  * ("نشان‌کردن به عنوان ملک"), kept in sync across devices.
  */
 
-export type SavedBuildingDto = {
+type SavedBuildingDto = {
   pinId: string;
   kind: "building" | "property";
   name: string;

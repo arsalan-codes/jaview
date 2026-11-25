@@ -17,7 +17,7 @@ import { logger } from "@/lib/logger";
  * Selected with STORAGE_DRIVER=local|s3.
  */
 
-export interface StoredFile {
+interface StoredFile {
   key: string;
   url: string;
   size: number;
@@ -25,13 +25,13 @@ export interface StoredFile {
   height: null | number;
 }
 
-export interface StoredObject {
+interface StoredObject {
   stream: ReadableStream<Uint8Array>;
   contentType: string;
   contentLength: number | null;
 }
 
-export interface StorageAdapter {
+interface StorageAdapter {
   store(
     buffer: Buffer,
     meta: { originalName: string; contentType: string },

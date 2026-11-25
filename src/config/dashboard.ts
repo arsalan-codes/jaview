@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   SURVEYOR: "نقشه‌بردار",
 };
 
-export type DashboardNavItem = {
+type DashboardNavItem = {
   href: string;
   label: string;
   /** Key into the sidebar/bottom-nav icon maps. */

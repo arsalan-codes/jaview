@@ -12,7 +12,7 @@
  * convention, so the value can be dropped straight into an array.
  */
 
-export type MapCenter = { lng: number; lat: number };
+type MapCenter = { lng: number; lat: number };
 
 const SALMAS: MapCenter = { lng: 44.7666, lat: 38.1987 };
 

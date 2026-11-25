@@ -194,7 +194,7 @@ export function translateBoundary(
 /** ~11 cm — closer than any hand edit or GPS drift can be meaningful. */
 const PIN_ALIGN_EPSILON = 1e-6;
 
-export type BoundaryPin = { latitude: number; longitude: number };
+type BoundaryPin = { latitude: number; longitude: number };
 
 /**
  * Keep a footprint glued to a pin edited by hand.

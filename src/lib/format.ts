@@ -208,7 +208,7 @@ export function getTehranGreeting(date: Date = new Date()): string {
   return "شب بخیر";
 }
 
-export type ListingPriceLine = { label: string; value: string };
+type ListingPriceLine = { label: string; value: string };
 
 /**
  * One or two price lines for a listing row: the sale price, or

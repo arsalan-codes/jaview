@@ -3,8 +3,6 @@
 import dynamic from "next/dynamic";
 import * as React from "react";
 
-import type { MapMarker } from "./property-map-browser";
-
 /**
  * Client-only wrapper around PropertyMapBrowser.
  *
@@ -59,5 +57,3 @@ export function PropertyMapBrowser(props: React.ComponentProps<typeof DeferredMa
   if (!mount) return <div ref={gate}><Skeleton /></div>;
   return <DeferredMap {...props} />;
 }
-
-export type { MapMarker };

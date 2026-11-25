@@ -54,7 +54,7 @@ export type Map3DQuickPlace = {
   center: LngLat;
 };
 
-export type Map3DExplorerProps = {
+type Map3DExplorerProps = {
   center: LngLat;
   zoom?: number;
   markers?: Map3DMarkerInput[];

@@ -52,7 +52,7 @@ const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
 });
 
 /** The shape `getPropertyModel(slug)` hands to this component. */
-export type PropertyModelData = {
+type PropertyModelData = {
   latitude: number | null;
   longitude: number | null;
   /** Confirmed placement only — an unconfirmed one never reaches a visitor. */
