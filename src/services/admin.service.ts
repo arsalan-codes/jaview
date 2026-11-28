@@ -95,6 +95,7 @@ export async function changeUserRole(
 
   const target = await prisma.user.findUniqueOrThrow({
     where: { id: targetId },
+    select: { id: true, role: true },
   });
 
   // The system must never be left without an active admin.
@@ -110,6 +111,10 @@ export async function changeUserRole(
   const updated = await prisma.user.update({
     where: { id: targetId },
     data: { role },
+    select: {
+      id: true, name: true, email: true, phone: true, role: true,
+      status: true, avatarUrl: true, createdAt: true, lastLoginAt: true,
+    },
   });
 
   await prisma.activityLog.create({
@@ -136,17 +141,34 @@ export async function setUserStatus(
     throw validationError("وضعیت خودتان را نمی‌توانید تغییر دهید.");
   }
 
+  const target = await prisma.user.findUniqueOrThrow({
+    where: { id: targetId },
+    select: { id: true, role: true, status: true },
+  });
+  if (target.role === "ADMIN" && target.status === "ACTIVE" && status !== "ACTIVE") {
+    const activeAdmins = await prisma.user.count({
+      where: { role: "ADMIN", status: "ACTIVE" },
+    });
+    if (activeAdmins <= 1) {
+      throw validationError("آخرین مدیر فعال سیستم را نمی‌توانید غیرفعال کنید.");
+    }
+  }
+
   const updated = await prisma.user.update({
     where: { id: targetId },
     data: {
       status,
-      ...(status === "DISABLED" ? { sessions: { deleteMany: {} } } : {}),
+      ...(status !== "ACTIVE" ? { sessions: { deleteMany: {} } } : {}),
+    },
+    select: {
+      id: true, name: true, email: true, phone: true, role: true,
+      status: true, avatarUrl: true, createdAt: true, lastLoginAt: true,
     },
   });
 
   await prisma.activityLog.create({
     data: {
-      action: status === "DISABLED" ? "DISABLE_USER" : "ENABLE_USER",
+      action: status === "ACTIVE" ? "ENABLE_USER" : "DISABLE_USER",
       actorId: user.id,
       targetType: "USER",
       targetId,
@@ -315,7 +337,12 @@ export async function moderateProperty(
     });
   }
 
-  await logModeration(user, property, action === "REJECT" ? "REJECT_PROPERTY" : "APPROVE_PROPERTY");
+  const auditAction =
+    action === "REJECT" ? "REJECT_PROPERTY"
+      : action === "ARCHIVE" ? "ARCHIVE_PROPERTY"
+        : action === "PUBLISH" ? "PUBLISH_PROPERTY"
+          : "APPROVE_PROPERTY";
+  await logModeration(user, property, auditAction);
 
   logger.info("Property moderated", { propertyId, action, by: user.id });
   return updated;
