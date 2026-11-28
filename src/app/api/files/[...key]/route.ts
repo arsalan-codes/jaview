@@ -16,7 +16,7 @@ import { logger } from "@/lib/logger";
 export const runtime = "nodejs";
 
 async function serve(
-  _request: Request,
+  request: Request,
   ctx: { params: Promise<{ key: string[] }> },
 ): Promise<Response> {
   const { key: segments } = await ctx.params;
@@ -37,6 +37,13 @@ async function serve(
     });
     if (file.contentLength !== null) {
       headers.set("Content-Length", String(file.contentLength));
+    }
+
+    // HEAD must return the same metadata as GET without a response body.
+    // Cancel the upstream object stream so S3/R2 does not keep a socket open.
+    if (request.method === "HEAD") {
+      await file.stream.cancel().catch(() => undefined);
+      return new Response(null, { headers });
     }
     return new Response(file.stream, { headers });
   } catch (error) {
