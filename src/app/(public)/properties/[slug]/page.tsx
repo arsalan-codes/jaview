@@ -17,6 +17,7 @@ import {
   formatListingPriceSummary,
   formatNumber,
   formatPrice,
+  tomanToRialString,
 } from "@/lib/format";
 import {
   labelOf,
@@ -85,6 +86,9 @@ function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>)
       : property.transactionType === "RENT"
         ? property.rent
         : property.deposit;
+  // Application values are stored and displayed in Tomans, while IRR
+  // is the ISO currency unit expected by Schema.org. Convert losslessly.
+  const offerPriceRials = tomanToRialString(offerAmount);
 
   return {
     "@context": "https://schema.org",
@@ -100,10 +104,10 @@ function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>)
       unitCode: "MTK",
     },
     offers:
-      Number(offerAmount) > 0
+      offerPriceRials !== undefined && BigInt(offerPriceRials) > 0n
         ? {
             "@type": "Offer",
-            price: String(offerAmount),
+            price: offerPriceRials,
             priceCurrency: "IRR",
             availability:
               property.transactionType === "SALE"

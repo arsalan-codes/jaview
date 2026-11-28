@@ -25,7 +25,26 @@ function groupDigits(plain: string): string {
   return plain.replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
 }
 
-/** Format a money amount (Rials or Tomans, as string/number) with Persian digits. */
+/**
+ * Property amounts are stored as whole Tomans. Convert that exact integer
+ * to Rials for ISO-4217/Schema.org output without passing through Number
+ * (which would lose precision for large prices).
+ */
+export function tomanToRialString(
+  amount: string | number | null | undefined,
+): string | undefined {
+  if (amount === null || amount === undefined || amount === "") return undefined;
+  const plain = String(amount).trim();
+  const match = /^(\d+)(?:\.0+)?$/.exec(plain);
+  if (!match) return undefined;
+  try {
+    return (BigInt(match[1]) * 10n).toString();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Format a money amount in Tomans with Persian digits. */
 export function formatPrice(
   amount: string | number | null | undefined,
   options?: { currency?: boolean },

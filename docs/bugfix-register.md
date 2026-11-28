@@ -34,7 +34,7 @@
 |---|---|---|---|
 | MSG-01 | خواندن ۲۰۰ پیام قدیمی به‌جای جدیدترین پیام‌ها | دریافت آخرین ۲۰۰ پیام و بازگرداندن مرتب‌شده زمانی؛ `message.service.ts` | رفع در شاخه؛ تاریخچه قدیمی‌تر هنوز pagination ندارد |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
-| GEO-01 | ناهم‌خوانی واحد پول با ارز IRR در Structured Data | استانداردسازی واحد ذخیره و تبدیل در لایه نمایش/Schema.org | باز |
+| GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق تومان به ریال با BigInt فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | PostgreSQL FTS یا pg_trgm و بررسی Query Plan | باز |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
 | STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | یکسان‌سازی قرارداد URL و سیاست عمومی/خصوصی | باز |
@@ -46,7 +46,7 @@
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تست مرورگر MAP-01 و خطایابی Tile/Style.
 4. Pagination تاریخچه پیام، سپس GEO-01 و SEARCH-01.
-5. FILE-01، STORAGE-01 و PERF-01.
+5. FILE-01 و PERF-01؛ بهینه‌سازی جست‌وجوی متنی و Rate Limit توزیع‌شده.
 
 ## ثبت پیاده‌سازی
 
@@ -58,4 +58,5 @@
 - Commit `0eaf20e`: بازیابی رمز از طریق Resend و مصرف اتمیک توکن.
 - Commit `88326d6`: retry نقشه انتخاب موقعیت.
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
+- اصلاحات بعدی: پشتیبانی واقعی از STORAGE_PUBLIC_URL و تبدیل دقیق مبالغ تومان به ریال برای Structured Data.
 - هنوز CI شاخه، Docker Build واقعی، آزمون E2E و دیپلوی Production تأیید نشده‌اند.
