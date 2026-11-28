@@ -46,7 +46,7 @@
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تست مرورگر MAP-01 و خطایابی Tile/Style.
 4. Pagination تاریخچه پیام، سپس GEO-01 و SEARCH-01.
-5. FILE-01 و PERF-01؛ بهینه‌سازی جست‌وجوی متنی.
+5. FILE-01 و PERF-01؛ بررسی Query Plan جست‌وجو در حجم واقعی داده.
 
 ## ثبت پیاده‌سازی
 
@@ -60,6 +60,7 @@
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
 - Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
 - Commit `a93304d`: تبدیل دقیق رشته‌ای تومان به ریال در Schema.org.
+- Commit بعدی: migration شاخص‌های GIN/pg_trgm برای جست‌وجوی متنی.
 - Commit بعدی: پشتیبانی از Rate Limit مشترک Upstash؛ تنظیم کلیدها در Vercel هنوز باید انجام شود.
 - Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
 - Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.
