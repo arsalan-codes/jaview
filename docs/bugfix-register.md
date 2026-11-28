@@ -35,7 +35,7 @@
 | MSG-01 | خواندن ۲۰۰ پیام قدیمی به‌جای جدیدترین پیام‌ها | دریافت آخرین ۲۰۰ پیام و بازگرداندن مرتب‌شده زمانی؛ `message.service.ts` | رفع در شاخه؛ تاریخچه قدیمی‌تر هنوز pagination ندارد |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
 | GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق رشته‌ای تومان به ریال فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
-| SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | PostgreSQL FTS یا pg_trgm و بررسی Query Plan | باز |
+| SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | افزونه pg_trgm و شاخص GIN برای عنوان/توضیحات/نشانی و نام محدوده‌ها؛ جست‌وجوی ILIKE حفظ شده | رفع در شاخه؛ Query Plan در داده واقعی هنوز بررسی شود |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
 | STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | تولید URL از base URL تنظیم‌شده؛ در باکت خصوصی حفظ file proxy؛ `storage.ts`, `file-url.ts` | رفع در شاخه + تست واحد |
 | PERF-01 | polling هر ۵ ثانیه برای هر اتصال SSE | Pub/Sub یا معماری push مشترک | باز |
@@ -45,7 +45,7 @@
 1. تنظیم متغیرهای Upstash در Production؛ سپس SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تست مرورگر MAP-01 و خطایابی Tile/Style.
-4. Pagination تاریخچه پیام، سپس GEO-01 و SEARCH-01.
+4. Pagination تاریخچه پیام و بررسی Query Plan جست‌وجو روی داده واقعی.
 5. FILE-01 و PERF-01؛ بررسی Query Plan جست‌وجو در حجم واقعی داده.
 
 ## ثبت پیاده‌سازی
