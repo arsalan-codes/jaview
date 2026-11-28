@@ -37,7 +37,7 @@
 | GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق تومان به ریال با BigInt فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | PostgreSQL FTS یا pg_trgm و بررسی Query Plan | باز |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
-| STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | یکسان‌سازی قرارداد URL و سیاست عمومی/خصوصی | باز |
+| STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | تولید URL از base URL تنظیم‌شده؛ در باکت خصوصی حفظ file proxy؛ `storage.ts`, `file-url.ts` | رفع در شاخه + تست واحد |
 | PERF-01 | polling هر ۵ ثانیه برای هر اتصال SSE | Pub/Sub یا معماری push مشترک | باز |
 
 ## ترتیب ادامه کار
@@ -58,5 +58,8 @@
 - Commit `0eaf20e`: بازیابی رمز از طریق Resend و مصرف اتمیک توکن.
 - Commit `88326d6`: retry نقشه انتخاب موقعیت.
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
-- اصلاحات بعدی: پشتیبانی واقعی از STORAGE_PUBLIC_URL و تبدیل دقیق مبالغ تومان به ریال برای Structured Data.
+- Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
+- Commit `a93304d`: تبدیل دقیق تومان به ریال در Schema.org با BigInt.
+- Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
+- Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.
 - هنوز CI شاخه، Docker Build واقعی، آزمون E2E و دیپلوی Production تأیید نشده‌اند.

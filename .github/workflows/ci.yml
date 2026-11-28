@@ -25,6 +25,9 @@ jobs:
       DATABASE_URL: postgresql://amlakplus:amlakplus@localhost:5432/amlakplus?schema=public
       DIRECT_URL: postgresql://amlakplus:amlakplus@localhost:5432/amlakplus?schema=public
       AUTH_SECRET: ci-test-secret-with-32-characters!!
+      POSTGRES_USER: amlakplus
+      POSTGRES_PASSWORD: ci-compose-password
+      POSTGRES_DB: amlakplus
       NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
@@ -40,5 +43,11 @@ jobs:
       - run: npm run test
       - run: npm run db:seed
       - run: npm run build
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Build production Docker targets
+        run: |
+          docker build --target migrator -t jaview-migrator:ci .
+          docker build --target runner -t jaview-app:ci .
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
