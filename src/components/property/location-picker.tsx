@@ -488,7 +488,38 @@ export function LocationPicker({
       "bottom-right",
     );
 
+    let styleLoaded = false;
+    let styleRetryAttempt = 0;
+    let styleRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    map.on("error", (event) => {
+      if (styleLoaded) return;
+      const detail =
+        event.error instanceof Error ? event.error.message : "خطای ارتباط با سرویس نقشه";
+      if (styleRetryTimer !== null) return;
+      if (styleRetryAttempt >= 2) {
+        setError("بارگذاری نقشه انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
+        return;
+      }
+      const delay = styleRetryAttempt === 0 ? 1_000 : 3_000;
+      styleRetryAttempt += 1;
+      setError(`ارتباط با نقشه برقرار نشد؛ تلاش مجدد خودکار انجام می‌شود. (${detail.slice(0, 100)})`);
+      styleRetryTimer = setTimeout(() => {
+        styleRetryTimer = null;
+        if (mapRef.current !== map) return;
+        try {
+          map.setStyle(provider.styleUrl);
+        } catch {
+          setError("تلاش مجدد برای بارگذاری نقشه ناموفق بود.");
+        }
+      }, delay);
+    });
+
     map.on("load", () => {
+      styleLoaded = true;
+      if (styleRetryTimer !== null) clearTimeout(styleRetryTimer);
+      styleRetryTimer = null;
+      setError(null);
       addBoundaryLayers(map);
       setReady(true);
     });
@@ -547,6 +578,7 @@ export function LocationPicker({
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      if (styleRetryTimer !== null) clearTimeout(styleRetryTimer);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       handlesRef.current.forEach((marker) => marker.remove());
       handlesRef.current = [];
@@ -742,6 +774,17 @@ export function LocationPicker({
   }, [ready, hasPoint, latitude, longitude]);
 
   // Fly back to the listing's own point — or frame the whole footprint.
+  const retryMap = React.useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    setError(null);
+    try {
+      map.setStyle(getMapProvider().styleUrl);
+    } catch {
+      setError("تلاش مجدد برای بارگذاری نقشه ناموفق بود.");
+    }
+  }, []);
+
   const flyToPoint = React.useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -939,9 +982,14 @@ export function LocationPicker({
         {hint}
       </p>
       {error ? (
-        <p role="alert" className="text-[11px] font-bold leading-6 text-danger">
-          {error}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-[11px] font-bold leading-6 text-danger">
+          <span>{error}</span>
+          {supported && !ready ? (
+            <Button type="button" size="sm" variant="outline" className="h-9" onClick={retryMap}>
+              تلاش دوباره
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
