@@ -14,7 +14,7 @@
 | SEC-03 | اعطای ADMIN از طریق متغیر ADMIN_EMAILS در ثبت‌نام/ورود عمومی | حذف مسیر HTTP و تعریف CLI اپراتوری با تأیید دوگانه ایمیل؛ `promote-admin.mjs` | رفع در شاخه |
 | SEC-04 | شمارش کمتر مثلث‌های TRIANGLE_STRIP و TRIANGLE_FAN | شمارش indexCount/vertexCount منهای دو؛ `gltf/validate.ts` | رفع در شاخه + تست رگرسیون |
 | SEC-05 | احتمال بازگشت passwordHash و فیلدهای احراز هویت از سرویس تغییر نقش/وضعیت | محدودکردن خروجی به فیلدهای عمومی کاربر؛ `admin.service.ts` | رفع در شاخه |
-| SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند | اتصال ارائه‌دهنده ایمیل، ارسال امن و تست مصرف یک‌باره توکن | باز |
+| SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند و توکن‌ها با bcrypt اسکن می‌شدند | ارسال از طریق Resend، ذخیره SHA-256 و مصرف اتمیک تک‌بار؛ `email.ts`, `auth.service.ts` | رفع در شاخه + تست mailer |
 | SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست | Redis/سرویس مشترک و تست توزیع‌شده | باز |
 | SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
 
@@ -22,9 +22,9 @@
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
-| OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ Migration به Job مستقل پس از healthcheck دیتابیس | باز |
-| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس دارد | اجبار Secret از محیط و bind دیتابیس به loopback؛ پیکربندی hopهای Proxy | باز |
-| MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry محدود با backoff، پیام و دکمه تلاش دوباره | باز |
+| OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه (نیازمند CI Docker) |
+| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس دارد | اجبار POSTGRES_PASSWORD/AUTH_SECRET، bind دیتابیس به loopback و TRUSTED_PROXY_HOPS=0 | رفع در شاخه (نیازمند CI Docker) |
+| MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی و دکمه تلاش مجدد | رفع در شاخه (نیازمند تست مرورگر) |
 | FILE-01 | تحویل فایل‌های بزرگ از File Proxy می‌تواند فشار ایجاد کند | CDN یا تحویل مستقیم امن با کنترل دسترسی | باز |
 | MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | Provider جایگزین و تست خطای شبکه | باز |
 
@@ -32,8 +32,8 @@
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
-| MSG-01 | خواندن ۲۰۰ پیام قدیمی به‌جای جدیدترین پیام‌ها | Cursor pagination و بارگذاری افزایشی | باز |
-| MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | لحاظ آگهی در کلید مکالمه | باز |
+| MSG-01 | خواندن ۲۰۰ پیام قدیمی به‌جای جدیدترین پیام‌ها | دریافت آخرین ۲۰۰ پیام و بازگرداندن مرتب‌شده زمانی؛ `message.service.ts` | رفع در شاخه؛ تاریخچه قدیمی‌تر هنوز pagination ندارد |
+| MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
 | GEO-01 | ناهم‌خوانی واحد پول با ارز IRR در Structured Data | استانداردسازی واحد ذخیره و تبدیل در لایه نمایش/Schema.org | باز |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | PostgreSQL FTS یا pg_trgm و بررسی Query Plan | باز |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
@@ -42,12 +42,11 @@
 
 ## ترتیب ادامه کار
 
-1. تکمیل SEC-06 (بازیابی رمز)، سپس SEC-07 (Rate Limit توزیع‌شده).
-2. OPS-01/02 و اجرای واقعی Docker Compose.
-3. MAP-01 و خطایابی Tile/Style.
-4. MSG-01/02 و تست چند مکالمه برای یک ملک/چند ملک.
-5. GEO-01 و سپس SEARCH-01.
-6. FILE-01، STORAGE-01، CSP و PERF-01.
+1. SEC-07 (Rate Limit توزیع‌شده) و سپس SEC-08 (CSP اجرایی).
+2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
+3. تست مرورگر MAP-01 و خطایابی Tile/Style.
+4. Pagination تاریخچه پیام، سپس GEO-01 و SEARCH-01.
+5. FILE-01، STORAGE-01 و PERF-01.
 
 ## ثبت پیاده‌سازی
 
@@ -55,4 +54,8 @@
 - Commit `598ad74`: رد حساب PENDING و حذف Bootstrap مدیر از ورود/ثبت‌نام.
 - Commit `fbca071`: CLI ارتقای مدیر، امن‌سازی خروجی مدیریت کاربران و رویدادهای Audit.
 - Commit `645385c`: شمارش صحیح مثلث‌ها و تست strip/fan.
-- هنوز CI شاخه، Docker Build، آزمون E2E و دیپلوی Production در این ثبت تأیید نشده‌اند.
+- Commit `e21f182`: جداسازی Docker build و migration و ایمن‌سازی Compose.
+- Commit `0eaf20e`: بازیابی رمز از طریق Resend و مصرف اتمیک توکن.
+- Commit `88326d6`: retry نقشه انتخاب موقعیت.
+- Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
+- هنوز CI شاخه، Docker Build واقعی، آزمون E2E و دیپلوی Production تأیید نشده‌اند.

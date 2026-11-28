@@ -169,6 +169,27 @@ node scripts/harden-demo-accounts.mjs --dry-run  # فقط گزارش
 حساب مشترکِ بی‌محتوا (`agent@example.com`, `user@example.com`) را حذف
 می‌کند. اجرای دوباره بی‌اثر است (idempotent).
 
+### ایمیل‌های تراکنشی و بازیابی رمز
+
+در تنظیمات محیط Production دو مقدار زیر را تنظیم کنید و دامنه فرستنده را در Resend تأیید کنید:
+
+- `RESEND_API_KEY`: کلید API سرویس Resend.
+- `MAIL_FROM`: فرستنده تأییدشده، مانند `Jaview <no-reply@your-domain.example>`.
+
+بدون این دو مقدار، مسیر بازیابی رمز همچنان پاسخ عمومی می‌دهد اما ایمیل ارسال نمی‌شود؛ در Production توکن استفاده‌نشده نیز نگه‌داری نخواهد شد.
+
+### ساخت اولین مدیر سیستم
+
+ابتدا حساب مالک را با ثبت‌نام عمومی بسازید و مالکیت ایمیل را خارج از این مسیر احراز کنید. سپس اپراتور دارای دسترسی مستقیم دیتابیس فرمان زیر را اجرا کند:
+
+```bash
+ADMIN_BOOTSTRAP_EMAIL="owner@example.com" \\
+CONFIRM_ADMIN_BOOTSTRAP_EMAIL="owner@example.com" \\
+DIRECT_URL="<postgres-direct-url>" npm run admin:promote
+```
+
+برای بررسی هدف بدون تغییر دیتابیس، `--dry-run` را به فرمان Node اضافه کنید. ثبت ارتقای مدیر در Activity Log ذخیره می‌شود. متغیر قدیمی `ADMIN_EMAILS` دیگر مسیر اعطای نقش نیست.
+
 ## ۵. دامنه
 
 دامنهٔ تولید **`https://jaview.vercel.app`** است (پروژهٔ Vercel از
