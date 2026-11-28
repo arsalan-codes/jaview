@@ -5,6 +5,7 @@ import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, PutB
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { logger } from "@/lib/logger";
+import { publicStorageUrl } from "@/lib/file-url";
 
 /**
  * Storage abstraction (spec §File Storage).
@@ -272,14 +273,10 @@ class S3StorageAdapter implements StorageAdapter {
   }
 
   publicUrl(key: string): string {
-    // The bucket is PRIVATE (B2 rejects public buckets without billing
-    // history), so direct bucket URLs 401 for visitors. Every object is
-    // served through the same-origin proxy route, which authorizes the
-    // read server-side and streams the bytes with immutable caching.
-    // Relative paths keep next/image and the renderer's model-URL
-    // policy happy (both accept same-origin paths, like the local
-    // driver's /uploads/...).
-    return `/api/files/${key}`;
+    // Private buckets use the authenticated same-origin file proxy.
+    // A configured public CDN/bucket base URL is honored for deployments
+    // that intentionally expose immutable object URLs.
+    return publicStorageUrl(key, this.baseUrl);
   }
 
   async read(key: string): Promise<StoredObject | null> {

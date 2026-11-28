@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FILE_PROXY_PREFIX, isStorableKey, toServingUrl } from "@/lib/file-url";
+import { FILE_PROXY_PREFIX, isStorableKey, publicStorageUrl, toServingUrl } from "@/lib/file-url";
 
 describe("isStorableKey", () => {
   it("accepts upload keys (stamp dir / timestamp-random.ext)", () => {
@@ -17,6 +17,29 @@ describe("isStorableKey", () => {
     expect(isStorableKey("photos/cat-sale.webp")).toBe(false);
     expect(isStorableKey("2026/a/b.webp")).toBe(false);
     expect(isStorableKey("2026666/1.webp")).toBe(false);
+  });
+});
+
+describe("publicStorageUrl", () => {
+  it("uses the private file proxy when no public base is configured", () => {
+    expect(publicStorageUrl("2026/1760000000000-ab12.webp")).toBe(
+      `${FILE_PROXY_PREFIX}2026/1760000000000-ab12.webp`,
+    );
+  });
+
+  it("honors a configured public CDN origin and preserves its path prefix", () => {
+    expect(publicStorageUrl(
+      "2026/1760000000000-ab12.webp",
+      "https://cdn.example.com/assets/",
+    )).toBe("https://cdn.example.com/assets/2026/1760000000000-ab12.webp");
+  });
+
+  it("encodes path segments and rejects non-HTTPS public endpoints", () => {
+    expect(publicStorageUrl(
+      "2026/1760000000000-ab12.webp",
+      "http://cdn.example.com",
+    )).toBe(`${FILE_PROXY_PREFIX}2026/1760000000000-ab12.webp`);
+    expect(publicStorageUrl("../secret", "https://cdn.example.com")).toBe("");
   });
 });
 
