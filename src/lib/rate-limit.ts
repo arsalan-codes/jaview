@@ -1,32 +1,95 @@
+import { createHash } from "node:crypto";
+
 import { rateLimited } from "@/lib/errors";
 
 /**
- * In-memory fixed-window rate limiter.
+ * Fixed-window rate limiting with an optional shared Upstash Redis backend.
  *
- * Two usage patterns, because they protect against different things:
- *
- * - `enforceRateLimit()` — *every* request is an attempt, so it counts and
- *   throws in one step. Used by uploads and by the endpoints that send
- *   email, where simply making the request is the abuse vector.
- *
- * - `checkRateLimit()` + `recordRateLimitFailure()` — only *failed* attempts
- *   count. Login and registration must work this way: counting every request
- *   meant that a handful of successful logins shared between users behind one
- *   NAT address exhausted the budget and locked everybody out of the site —
- *   which is exactly the "cannot log in" symptom this exists to prevent.
- *
- * `checkRateLimit()` is read-only (it never creates a bucket), so probing an
- * endpoint that rejects a request does not itself grow the table.
- *
- * Good enough for a single-instance deployment. When scaling horizontally,
- * swap this module for a Redis-backed implementation — call sites do not
- * change (same key/limit/windowMs contract).
+ * When UPSTASH_REDIS_REST_URL/TOKEN are set, every operation is atomic and
+ * shared across serverless instances. Without them, local development uses
+ * the in-memory fallback. Configure Upstash in production: memory is per
+ * process and cannot enforce a global budget across multiple instances.
  */
 
 type Bucket = { count: number; resetAt: number };
+type RateLimitResult = { remaining: number; resetAt: number };
+type RedisConfig = { url: string; token: string };
 
 const buckets = new Map<string, Bucket>();
 const MAX_BUCKETS = 10_000;
+
+const READ_SCRIPT = `
+local count = tonumber(redis.call('GET', KEYS[1]) or '0')
+local ttl = redis.call('PTTL', KEYS[1])
+return { count, ttl }
+`;
+
+const INCREMENT_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('PTTL', KEYS[1])
+return { count, ttl }
+`;
+
+function redisConfig(): RedisConfig | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (Boolean(url) !== Boolean(token)) {
+    throw new Error("Both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be configured.");
+  }
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+}
+
+function redisKey(key: string): string {
+  // Do not store raw IPs, e-mail addresses or other caller identifiers in Redis.
+  const digest = createHash("sha256").update(key).digest("hex");
+  return `jaview:rate-limit:${digest}`;
+}
+
+async function redisCommand(config: RedisConfig, command: unknown[]): Promise<unknown> {
+  const response = await fetch(`${config.url}/`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(command),
+    signal: AbortSignal.timeout(5_000),
+  });
+  const payload = (await response.json().catch(() => null)) as
+    | { result?: unknown; error?: string }
+    | null;
+  if (!response.ok || payload?.error) {
+    throw new Error("The shared rate-limit store request failed.");
+  }
+  return payload?.result;
+}
+
+async function redisWindow(
+  config: RedisConfig,
+  key: string,
+  script: string,
+  windowMs?: number,
+): Promise<{ count: number; ttl: number }> {
+  const args: unknown[] = ["EVAL", script, "1", redisKey(key)];
+  if (windowMs !== undefined) args.push(String(windowMs));
+  const result = await redisCommand(config, args);
+  if (!Array.isArray(result) || result.length < 2) {
+    throw new Error("The shared rate-limit store returned an invalid result.");
+  }
+  const count = Number(result[0]);
+  const ttl = Number(result[1]);
+  if (!Number.isSafeInteger(count) || !Number.isFinite(ttl)) {
+    throw new Error("The shared rate-limit store returned invalid counters.");
+  }
+  return { count, ttl };
+}
+
+function resetAt(ttl: number, windowMs: number): number {
+  return Date.now() + (ttl >= 0 ? ttl : windowMs);
+}
 
 function sweep(now: number) {
   if (buckets.size < MAX_BUCKETS) return;
@@ -35,7 +98,6 @@ function sweep(now: number) {
   }
 }
 
-/** Returns the bucket only while it is still inside its window. */
 function liveBucket(key: string, now: number): Bucket | undefined {
   const bucket = buckets.get(key);
   if (!bucket) return undefined;
@@ -46,77 +108,80 @@ function liveBucket(key: string, now: number): Bucket | undefined {
   return bucket;
 }
 
-type RateLimitResult = { remaining: number; resetAt: number };
-
-/**
- * Throws RATE_LIMITED once `limit` failures have already been recorded for
- * `key` inside the current window. Counts nothing itself — call
- * `recordRateLimitFailure()` when the attempt actually fails.
- */
-export function checkRateLimit(
+/** Check the current failure budget without consuming it. */
+export async function checkRateLimit(
   key: string,
   limit: number,
   windowMs: number,
-): RateLimitResult {
+): Promise<RateLimitResult> {
+  const config = redisConfig();
+  if (config) {
+    const current = await redisWindow(config, key, READ_SCRIPT);
+    if (current.count >= limit) throw rateLimited();
+    return {
+      remaining: limit - current.count,
+      resetAt: resetAt(current.ttl, windowMs),
+    };
+  }
+
   const now = Date.now();
   sweep(now);
-
   const bucket = liveBucket(key, now);
   if (bucket && bucket.count >= limit) throw rateLimited();
-
   return {
     remaining: limit - (bucket?.count ?? 0),
     resetAt: bucket?.resetAt ?? now + windowMs,
   };
 }
 
-/** Count one failed attempt; throws RATE_LIMITED once the limit is passed. */
-export function recordRateLimitFailure(
+/** Record one failed login attempt; allow up to limit attempts. */
+export async function recordRateLimitFailure(
   key: string,
   limit: number,
   windowMs: number,
-): RateLimitResult {
+): Promise<RateLimitResult> {
+  return incrementRateLimit(key, limit, windowMs);
+}
+
+/** Count every request for endpoints where the request itself is the abuse vector. */
+export async function enforceRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult> {
+  return incrementRateLimit(key, limit, windowMs);
+}
+
+async function incrementRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult> {
+  const config = redisConfig();
+  if (config) {
+    const current = await redisWindow(config, key, INCREMENT_SCRIPT, windowMs);
+    if (current.count > limit) throw rateLimited();
+    return {
+      remaining: Math.max(0, limit - current.count),
+      resetAt: resetAt(current.ttl, windowMs),
+    };
+  }
+
   const now = Date.now();
   sweep(now);
-
   const bucket = liveBucket(key, now) ?? { count: 0, resetAt: now + windowMs };
   bucket.count += 1;
   buckets.set(key, bucket);
-
   if (bucket.count > limit) throw rateLimited();
-  return {
-    remaining: Math.max(0, limit - bucket.count),
-    resetAt: bucket.resetAt,
-  };
+  return { remaining: Math.max(0, limit - bucket.count), resetAt: bucket.resetAt };
 }
 
-/** Forget a bucket — used after a successful attempt proves legitimacy. */
-export function clearRateLimit(key: string): void {
+/** Forget a bucket after a successful credential check. */
+export async function clearRateLimit(key: string): Promise<void> {
+  const config = redisConfig();
+  if (config) {
+    await redisCommand(config, ["DEL", redisKey(key)]);
+    return;
+  }
   buckets.delete(key);
-}
-
-/**
- * Throws RATE_LIMITED when the bucket for `key` is exhausted, counting this
- * request towards the limit. For endpoints where every request is an attempt.
- */
-export function enforceRateLimit(
-  key: string,
-  limit: number,
-  windowMs: number,
-): RateLimitResult {
-  const now = Date.now();
-  sweep(now);
-
-  const existing = liveBucket(key, now);
-  if (!existing) {
-    const bucket = { count: 1, resetAt: now + windowMs };
-    buckets.set(key, bucket);
-    return { remaining: limit - 1, resetAt: bucket.resetAt };
-  }
-
-  existing.count += 1;
-  if (existing.count > limit) {
-    throw rateLimited();
-  }
-  return { remaining: limit - existing.count, resetAt: existing.resetAt };
 }

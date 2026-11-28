@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
 
 export const POST = apiHandler(async (request: Request) => {
   // Every request spends a token comparison, so all of them count.
-  enforceRateLimit(rateLimitKey("reset", request), 10, 60_000);
+  await enforceRateLimit(rateLimitKey("reset", request), 10, 60_000);
   const input = await parseBody(request, resetPasswordSchema);
   const userId = await resetPassword(input);
 

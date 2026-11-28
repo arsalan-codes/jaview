@@ -5,7 +5,7 @@ import { forgotPasswordSchema } from "@/validations/auth";
 
 export const POST = apiHandler(async (request: Request) => {
   // Every request may trigger an email, so all of them count.
-  enforceRateLimit(rateLimitKey("forgot", request), 5, 60_000);
+  await enforceRateLimit(rateLimitKey("forgot", request), 5, 60_000);
   const input = await parseBody(request, forgotPasswordSchema);
   const result = await requestPasswordReset(input);
 
