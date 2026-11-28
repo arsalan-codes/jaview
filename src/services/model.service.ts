@@ -1,4 +1,4 @@
-import { AppError, forbidden, notFound, validationError } from "@/lib/errors";
+import { AppError, conflict, forbidden, notFound, validationError } from "@/lib/errors";
 import {
   DEFAULT_GLT_LIMITS,
   validateGltf,
@@ -9,6 +9,7 @@ import { isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { generateStorageKey, getStorage } from "@/lib/storage";
 import { isStorableKey } from "@/lib/file-url";
+import { createModelUploadToken, verifyModelUploadToken } from "@/lib/model-upload-token";
 import {
   chunkKey,
   chunkPrefix,
@@ -233,12 +234,11 @@ export async function presignModelUpload(
     return { mode: "server" as const };
   }
 
-  logger.info("Model presigned upload issued", {
-    userId: user.id,
-    key,
-    size: input.size,
+  const uploadToken = createModelUploadToken({
+    key, ownerId: user.id, name: input.name, size: input.size, mimeType,
   });
-  return { mode: "direct" as const, key, uploadUrl, contentType: mimeType };
+  logger.info("Model presigned upload issued", { userId: user.id, key, size: input.size });
+  return { mode: "direct" as const, key, uploadUrl, contentType: mimeType, uploadToken };
 }
 
 /**
@@ -250,64 +250,49 @@ export async function presignModelUpload(
  */
 export async function confirmModelUpload(
   user: AuthUser,
-  input: { key: string; name: string; size: number },
+  input: { key: string; name: string; size: number; uploadToken: string },
 ) {
   const key = input.key;
-  if (!isStorableKey(key)) {
-    throw validationError("کلید فایل نامعتبر است.");
-  }
+  const claims = verifyModelUploadToken(input.uploadToken, {
+    key, ownerId: user.id, name: input.name, size: input.size,
+  });
+  // A key is public in the final file URL. It is not proof of upload ownership.
+  if (!claims) throw forbidden("مجوز تأیید این آپلود معتبر نیست یا منقضی شده است.");
+  if (!isStorableKey(key)) throw validationError("کلید فایل نامعتبر است.");
 
-  const bytes = await getStorage().readBuffer(key);
-  if (!bytes) {
-    throw notFound("فایل در انبار پیدا نشد؛ دوباره آپلود کنید.");
-  }
-  if (bytes.length !== input.size) {
-    await getStorage().delete(key);
+  const existing = await prisma.modelAsset.findUnique({ where: { key }, select: { id: true } });
+  if (existing) throw conflict("این فایل قبلاً به‌عنوان مدل ثبت شده است.");
+
+  assertAcceptable({ name: claims.name, type: claims.mimeType, size: claims.size });
+  const storage = getStorage();
+  const bytes = await storage.readBuffer(key);
+  if (!bytes) throw notFound("فایل در انبار پیدا نشد؛ دوباره آپلود کنید.");
+  if (bytes.length !== claims.size) {
+    await storage.delete(key);
     throw validationError("حجم فایل با ثبت اولیه هم‌خوان نیست؛ دوباره آپلود کنید.");
   }
 
   const report = validateGltf(bytes, { maxSizeBytes: modelSizeLimitBytes() });
   if (!report.valid) {
-    await getStorage().delete(key);
-    logger.warn("Direct model validation failed", {
-      userId: user.id,
-      key,
-      errors: report.errors,
-    });
-    throw validationError(
-      "فایل مدل از اعتبارسنجی سرور رد نشد.",
-      report.errors.map((message) => ({ path: "file", message })),
-    );
+    await storage.delete(key);
+    logger.warn("Direct model validation failed", { userId: user.id, key, errors: report.errors });
+    throw validationError("فایل مدل از اعتبارسنجی سرور رد نشد.",
+      report.errors.map((message) => ({ path: "file", message })));
   }
-
-  const name = input.name || "model.glb";
-  const mimeType =
-    name.toLowerCase().endsWith(".gltf") ? "model/gltf+json" : "model/gltf-binary";
 
   const asset = await prisma.modelAsset.create({
     data: {
-      ownerId: user.id,
-      key,
-      name,
-      size: bytes.length,
-      mimeType,
-      checksum: report.checksum,
-      status: "ready",
+      ownerId: user.id, key, name: claims.name, size: bytes.length,
+      mimeType: claims.mimeType, checksum: report.checksum, status: "ready",
       boundingBox: report.boundingBox
         ? (JSON.parse(JSON.stringify(report.boundingBox)) as object)
         : undefined,
-      triangleCount: report.triangles,
-      textureCount: report.textureCount,
+      triangleCount: report.triangles, textureCount: report.textureCount,
     },
   });
-
   logger.info("Model asset confirmed (direct upload)", {
-    assetId: asset.id,
-    userId: user.id,
-    size: bytes.length,
-    triangles: report.triangles,
+    assetId: asset.id, userId: user.id, size: bytes.length, triangles: report.triangles,
   });
-
   return toModelAssetDto(asset);
 }
 
