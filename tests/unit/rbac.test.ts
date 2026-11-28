@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { canCreateProperty, canManageProperty, isAdmin } from "@/lib/rbac";
+import { canCreateProperty, canManageProperty, isActiveUser, isAdmin } from "@/lib/rbac";
 
 const activeUser = { id: "u1", role: "USER" as const, status: "ACTIVE" as const };
 const otherUser = { id: "u2", role: "USER" as const, status: "ACTIVE" as const };
 const admin = { id: "admin1", role: "ADMIN" as const, status: "ACTIVE" as const };
 const disabledAdmin = { id: "admin2", role: "ADMIN" as const, status: "DISABLED" as const };
+const pendingUser = { id: "u3", role: "USER" as const, status: "PENDING" as const };
+
+describe("isActiveUser", () => {
+  it("allows only ACTIVE accounts", () => {
+    expect(isActiveUser(activeUser)).toBe(true);
+    expect(isActiveUser(pendingUser)).toBe(false);
+    expect(isActiveUser(disabledAdmin)).toBe(false);
+    expect(isActiveUser(null)).toBe(false);
+  });
+});
 
 describe("isAdmin", () => {
   it("requires ACTIVE status", () => {
     expect(isAdmin(admin)).toBe(true);
     expect(isAdmin(disabledAdmin)).toBe(false);
+    expect(isAdmin(pendingUser)).toBe(false);
     expect(isAdmin(activeUser)).toBe(false);
     expect(isAdmin(null)).toBe(false);
   });
