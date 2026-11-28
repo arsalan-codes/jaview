@@ -5,10 +5,11 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-amlakplus}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amlakplus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-amlakplus}
+    # Bind to loopback only. The app and migrator use the private Compose network.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - amlakplus_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,19 +18,35 @@ services:
       timeout: 5s
       retries: 12
 
-  app:
+  migrate:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: amlakplus-app
-    restart: unless-stopped
+      target: migrator
+    container_name: amlakplus-migrate
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:-amlakplus}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
-      DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:-amlakplus}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
-      AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me-please-32-chars-minimum}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: amlakplus-app
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       NODE_ENV: production
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}

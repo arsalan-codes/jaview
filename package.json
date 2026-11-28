@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/sync-maplibre-worker.mjs && next dev",
-    "build": "prisma migrate deploy && node scripts/sync-maplibre-worker.mjs && prisma generate && next build",
+    "build": "node scripts/sync-maplibre-worker.mjs && prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

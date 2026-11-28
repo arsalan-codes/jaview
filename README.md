@@ -26,12 +26,14 @@ A production-grade Persian real-estate platform: Next.js 16 (App Router) + React
 ## شروع سریع (Quick Start)
 
 ```bash
-# ۱) راه‌اندازی دیتابیس (Docker)
-docker compose up -d
-
-# ۲) تنظیمات محیطی
+# ۱) تنظیمات محیطی (پیش از Docker Compose)
 cp .env.example .env
-# AUTH_SECRET را مقداردهی کنید
+# POSTGRES_PASSWORD و AUTH_SECRET را با مقادیر تصادفی و قوی جایگزین کنید:
+# openssl rand -hex 24
+# openssl rand -base64 32
+
+# ۲) راه‌اندازی PostgreSQL، اجرای Migration و اجرای اپ
+docker compose up -d --build
 
 # ۳) نصب وابستگی‌ها، مهاجرت و داده نمونه
 npm install
@@ -98,7 +100,7 @@ flake می‌شوند؛ در آن صورت تست را تنها اجرا و دو
 | دستور | کارکرد |
 |---|---|
 | `npm run dev` | سرور توسعه |
-| `npm run build` | `prisma generate` + ساخت production |
+| `npm run build` | ساخت production بدون اتصال به دیتابیس یا اجرای Migration |
 | `npm run start` | سرور production |
 | `npm run lint` | ESLint (flat config) |
 | `npm run typecheck` | TypeScript بدون emit |
