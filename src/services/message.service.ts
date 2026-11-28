@@ -51,6 +51,9 @@ export async function getOrCreateConversation(
   // Find an existing 1:1 conversation between the two.
   const existing = await prisma.conversation.findFirst({
     where: {
+      // A direct conversation about a property is a separate thread.
+      // Treat null as a distinct scope to preserve general-purpose chats.
+      propertyId: propertyId ?? null,
       participants: { every: { userId: { in: [user.id, otherUserId] } } },
       AND: [
         { participants: { some: { userId: user.id } } },
@@ -82,12 +85,17 @@ async function assertParticipant(user: AuthUser, conversationId: string) {
 export async function listMessages(user: AuthUser, conversationId: string) {
   await assertParticipant(user, conversationId);
 
-  const messages = await prisma.message.findMany({
+  // The chat polls this endpoint. Fetching the oldest 200 meant that
+  // every conversation eventually stopped showing new messages once it
+  // grew beyond that limit. Fetch the latest window, then restore
+  // chronological order for the client.
+  const latestMessages = await prisma.message.findMany({
     where: { conversationId },
     include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 200,
   });
+  const messages = latestMessages.reverse();
 
   // Mark as read.
   await prisma.conversationParticipant
