@@ -25,7 +25,7 @@
 | OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه (نیازمند CI Docker) |
 | OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه (نیازمند CI Docker) |
 | MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی و دکمه تلاش مجدد | رفع در شاخه (نیازمند تست مرورگر) |
-| FILE-01 | تحویل فایل‌های بزرگ از File Proxy می‌تواند فشار ایجاد کند | CDN یا تحویل مستقیم امن با کنترل دسترسی | باز |
+| FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | پاسخ HEAD بدون body اصلاح شد؛ Range request و مسیر CDN/private signed URL هنوز باید پیاده شود | بخشی رفع شد؛ ادامه باز |
 | MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | Provider جایگزین و تست خطای شبکه | باز |
 
 ## P2 — منطق و عملکرد
@@ -60,8 +60,11 @@
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
 - Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
 - Commit `a93304d`: تبدیل دقیق رشته‌ای تومان به ریال در Schema.org.
-- Commit بعدی: migration شاخص‌های GIN/pg_trgm برای جست‌وجوی متنی.
-- Commit بعدی: پشتیبانی از Rate Limit مشترک Upstash؛ تنظیم کلیدها در Vercel هنوز باید انجام شود.
+- Commit `4125467`: migration شاخص‌های GIN/pg_trgm برای جست‌وجوی متنی.
+- Commit `9fa3d7a`: Rate Limit مشترک Upstash با Lua اتمیک؛ تنظیم کلیدها در Vercel هنوز لازم است.
+- Commit `39a5b4e`: مستندات و متغیرهای محیطی Redis.
+- Commit `eefbf76`: محدودکردن اپ Docker به loopback پشت reverse proxy.
+- Commit `eafd774`: تبدیل رشته‌ای تومان به ریال سازگار با TS target.
 - Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
 - Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.
-- هنوز CI شاخه، Docker Build واقعی، آزمون E2E و دیپلوی Production تأیید نشده‌اند.
+- CI run قبلی روی snapshot قبل از آخرین اصلاحات، Unit/Build/E2E را موفق گذراند. اجرای جدید شامل Docker image build هنوز در حال انجام است؛ Production deploy انجام نشده است.
