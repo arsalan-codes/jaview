@@ -23,7 +23,7 @@
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
 | OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه (نیازمند CI Docker) |
-| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس دارد | اجبار POSTGRES_PASSWORD/AUTH_SECRET، bind دیتابیس به loopback و TRUSTED_PROXY_HOPS=0 | رفع در شاخه (نیازمند CI Docker) |
+| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه (نیازمند CI Docker) |
 | MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی و دکمه تلاش مجدد | رفع در شاخه (نیازمند تست مرورگر) |
 | FILE-01 | تحویل فایل‌های بزرگ از File Proxy می‌تواند فشار ایجاد کند | CDN یا تحویل مستقیم امن با کنترل دسترسی | باز |
 | MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | Provider جایگزین و تست خطای شبکه | باز |

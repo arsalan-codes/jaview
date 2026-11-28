@@ -46,13 +46,13 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
       DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
-      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       NODE_ENV: production
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       STORAGE_UPLOAD_DIR: /app/uploads
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - amlakplus_uploads:/app/uploads
 
