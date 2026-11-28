@@ -434,8 +434,10 @@ export function validateGltf(
         if (mode === 4 || mode === 5 || mode === 6) {
           if (typeof prim.indices === "number" && accessors[prim.indices]) {
             const indexCount = accessors[prim.indices].count;
-            const faces = typeof indexCount === "number" ? Math.floor(indexCount / 3) : 0;
-            triangles += mode === 4 ? faces : Math.max(0, faces - 2);
+            const elementCount = typeof indexCount === "number" ? indexCount : 0;
+            triangles += mode === 4
+              ? Math.floor(elementCount / 3)
+              : Math.max(0, elementCount - 2);
           } else {
             triangles += mode === 4 ? Math.floor(count / 3) : Math.max(0, count - 2);
           }

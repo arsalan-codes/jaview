@@ -124,6 +124,33 @@ describe("validateGltf", () => {
     expect(report.hasBinaryChunk).toBe(true);
   });
 
+  it.each([5, 6])("counts indexed triangle mode %s using indexCount - 2", (mode) => {
+    const gltf = {
+      ...sampleScene(),
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, mode }] }],
+      accessors: [
+        { componentType: 5126, count: 6, type: "VEC3", min: [0, 0, 0], max: [1, 1, 1] },
+        { componentType: 5125, count: 6, type: "SCALAR" },
+      ],
+    };
+    const report = validateGltf(buildGlb(gltf, PNG_64_32));
+    expect(report.valid).toBe(true);
+    expect(report.triangles).toBe(4);
+  });
+
+  it.each([5, 6])("counts non-indexed triangle mode %s using vertexCount - 2", (mode) => {
+    const gltf = {
+      ...sampleScene(),
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 }, mode }] }],
+      accessors: [
+        { componentType: 5126, count: 6, type: "VEC3", min: [0, 0, 0], max: [1, 1, 1] },
+      ],
+    };
+    const report = validateGltf(buildGlb(gltf, PNG_64_32));
+    expect(report.valid).toBe(true);
+    expect(report.triangles).toBe(4);
+  });
+
   it("computes the model-space bounding box after node transforms", () => {
     const report = validateGltf(buildGlb(sampleScene(), PNG_64_32));
     // Node translation [1,2,3] and scale ×2 applied to the
