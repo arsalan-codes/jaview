@@ -82,21 +82,24 @@ export function SplashGate() {
   // Decide once on mount whether this launch gets the splash.
   React.useEffect(() => {
     const forced = new URLSearchParams(window.location.search).has("splash");
-    if (forced) {
+    if (!forced) {
+      if (!isStandalone()) return;
+      if (prefersReducedMotion()) return;
+      try {
+        if (window.sessionStorage.getItem(SEEN_KEY)) return;
+        window.sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {
+        /* storage unavailable (private mode) — still show the splash */
+      }
+    }
+    // The decision needs the browser (query string, sessionStorage), so
+    // it can only happen after mount. Deferring the state update out of
+    // the effect body keeps React from cascading an extra render pass.
+    const id = window.setTimeout(() => {
       setBg(currentTheme() === "dark" ? "#101F2A" : "#F5F5EE");
       setPhase("showing");
-      return;
-    }
-    if (!isStandalone()) return;
-    if (prefersReducedMotion()) return;
-    try {
-      if (window.sessionStorage.getItem(SEEN_KEY)) return;
-      window.sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* storage unavailable (private mode) — still show the splash */
-    }
-    setBg(currentTheme() === "dark" ? "#101F2A" : "#F5F5EE");
-    setPhase("showing");
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   // Scroll lock + hard fallback while the splash is up.

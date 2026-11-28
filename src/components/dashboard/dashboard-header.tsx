@@ -13,26 +13,11 @@ import { dashboardAccountNav, site } from "@/config/site";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home as HomeIcon,
-  List,
-  Plus,
-  Heart,
-  Mail,
   User,
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/rbac";
-
-const ICONS = {
-  home: HomeIcon,
-  list: List,
-  plus: Plus,
-  heart: Heart,
-  mail: Mail,
-  user: User,
-  settings: Settings,
-} as const;
 
 const ACCOUNT_ICONS = {
   user: User,

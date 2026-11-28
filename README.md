@@ -58,6 +58,41 @@ npm run dev
 به حساب مدیر خطر امنیتی است؛ آن‌ها را دوباره تنها با
 اجرای seed در محیط توسعه ببینید.
 
+## کار مشترک با agentهای هوش مصنوعی (Claude Code و …)
+
+این ریپو برای کار هم‌زمان چند agent آماده است:
+
+- `AGENTS.md` قوانین مشترک پروژه است (ساختار، سبک کد، تست‌ها).
+  `CLAUDE.md` فقط به همین فایل اشاره می‌کند، بنابراین Claude Code هم
+  دقیقاً همان قوانین را می‌خواند.
+- `.github/workflows/ci.yml` روی هر push به `main` و هر PR اجرا می‌شود:
+  lint → typecheck → unit test → seed → build → E2E.
+
+### راه‌اندازی یک agent جدید روی این ریپو
+
+```bash
+git clone git@github.com:arsalan-codes/jaview.git
+cd jaview
+cp .env.example .env          # سپس AUTH_SECRET را بسازید: openssl rand -base64 32
+docker compose up -d          # دیتابیس محلی
+npm ci
+npm run db:migrate && npm run db:seed
+npm run dev
+```
+
+پیش از هر commit:
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+تست‌های E2E (`npm run test:e2e`) به دیتابیس seed‌شده و دسترسی به
+شبکهٔ بیرونی (tileهای نقشه) نیاز دارند و گاهی به‌خاطر کندی شبکه
+flake می‌شوند؛ در آن صورت تست را تنها اجرا و دوباره تکرار کنید.
+
+> متغیرهای محیطی هرگز commit نمی‌شوند (`.env*` در `.gitignore` است)؛
+> تنها مرجع، `.env.example` است.
+
 ## اسکریپت‌ها
 
 | دستور | کارکرد |

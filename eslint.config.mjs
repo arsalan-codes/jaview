@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "public/maplibre/**",
     // Vendored Draco decoder (three.js, copied by hand):
     "public/draco/**",
+    // Local scratch workspace (gitignored, not part of the repo):
+    ".arena/**",
   ]),
 ]);
 

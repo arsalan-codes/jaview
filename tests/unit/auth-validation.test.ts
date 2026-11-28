@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { registerSchema } from "@/validations/auth";
 import {
-  ACCOUNT_TYPES,
   ACCOUNT_TYPE_VALUES,
   ROLE_VALUES,
   ROLES,

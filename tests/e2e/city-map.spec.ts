@@ -14,10 +14,6 @@ import { topmostMarker } from "./helpers";
  */
 test.use({ viewport: { width: 1440, height: 1600 } });
 
-type DebugManager = {
-  map: { loaded: () => boolean };
-};
-
 /** Wait until the 3D engine is ready. The DOM overlays (markers, panels)
  *  exist once ready; tile loading continues in the background and must
  *  never fail a test on a slow network. */
