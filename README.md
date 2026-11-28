@@ -29,7 +29,8 @@ A production-grade Persian real-estate platform: Next.js 16 (App Router) + React
 # ۱) تنظیمات محیطی برای توسعه
 cp .env.example .env
 # POSTGRES_PASSWORD را با رمز URL-safe (مثلاً openssl rand -hex 24)
-# و AUTH_SECRET را با مقدار تصادفی قوی (openssl rand -base64 32) جایگزین کنید.
+# عوض کنید و همان رمز را در DATABASE_URL و DIRECT_URL نیز وارد کنید.
+# AUTH_SECRET را با مقدار تصادفی قوی (openssl rand -base64 32) جایگزین کنید.
 
 # ۲) فقط دیتابیس را برای محیط توسعه بالا بیاورید
 docker compose up -d db
