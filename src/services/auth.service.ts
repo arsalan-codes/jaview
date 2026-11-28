@@ -1,4 +1,7 @@
+import { createHash, randomUUID } from "node:crypto";
+
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import { sendTransactionalEmail } from "@/lib/email";
 import type { Role } from "@/generated/prisma/enums";
 import { conflict, notFound, unauthenticated } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -163,21 +166,51 @@ export async function requestPasswordReset(
 
   await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
 
-  const token = crypto.randomUUID();
-  const tokenHash = await hashPassword(token);
+  const token = randomUUID();
+  const tokenHash = createHash("sha256").update(token).digest("hex");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
 
   await prisma.passwordResetToken.create({
     data: { tokenHash, userId: user.id, expiresAt },
   });
 
-  // In production this would send an email with
-  // `${appUrl}/reset-password?token=${token}`. For local
-  // development we hand the URL back to the API caller so
-  // the flow can be tested without an SMTP server.
-  logger.info("Password reset token created", { userId: user.id });
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return { resetUrl: `${appUrl}/reset-password?token=${token}` };
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  const tokenRecord = await prisma.passwordResetToken.findFirst({
+    where: { tokenHash },
+    select: { id: true },
+  });
+  if (!tokenRecord) throw new Error("Password reset token record was not created.");
+
+  if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) {
+    await prisma.passwordResetToken.delete({ where: { id: tokenRecord.id } });
+    if (process.env.NODE_ENV === "production") {
+      logger.error("Password reset email is not configured", { userId: user.id });
+      return null;
+    }
+    // Local development remains testable without a mail provider.
+    logger.warn("Password reset email provider is not configured; exposing dev URL", { userId: user.id });
+    return { resetUrl };
+  }
+
+  try {
+    await sendTransactionalEmail({
+      to: user.email,
+      subject: "بازیابی رمز عبور جاویو",
+      text: `برای انتخاب رمز جدید، این لینک را باز کنید (اعتبار: ۳۰ دقیقه):\n${resetUrl}\n\nاگر این درخواست را انجام نداده‌اید، این پیام را نادیده بگیرید.`,
+      html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.9"><h2>بازیابی رمز عبور</h2><p>برای انتخاب رمز جدید، روی پیوند زیر بزنید. این پیوند تا ۳۰ دقیقه معتبر است.</p><p><a href="${resetUrl.replace(/&/g, "&amp;")}" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px">تغییر رمز عبور</a></p><p>اگر این درخواست را انجام نداده‌اید، این پیام را نادیده بگیرید.</p></div>`,
+    });
+  } catch (error) {
+    await prisma.passwordResetToken.delete({ where: { id: tokenRecord.id } }).catch(() => undefined);
+    logger.error("Password reset email delivery failed", {
+      userId: user.id,
+      error: error instanceof Error ? error.message : "unknown",
+    });
+    return null;
+  }
+
+  logger.info("Password reset email delivered", { userId: user.id });
+  return process.env.NODE_ENV !== "production" ? { resetUrl } : null;
 }
 
 /**
@@ -189,35 +222,36 @@ export async function requestPasswordReset(
 export async function resetPassword(
   input: ResetPasswordInput,
 ): Promise<string> {
-  const candidates = await prisma.passwordResetToken.findMany({
-    where: { expiresAt: { gt: new Date() }, usedAt: null },
-    include: { user: true },
+  const tokenHash = createHash("sha256").update(input.token).digest("hex");
+  const match = await prisma.passwordResetToken.findFirst({
+    where: {
+      tokenHash,
+      expiresAt: { gt: new Date() },
+      usedAt: null,
+    },
+    select: { id: true, userId: true },
   });
 
-  let match: { id: string; userId: string } | null = null;
-  for (const candidate of candidates) {
-    const valid = await verifyPassword(input.token, candidate.tokenHash);
-    if (valid) {
-      match = candidate;
-      break;
+  if (!match) throw notFound("لینک بازیابی رمز نامعتبر یا منقضی شده است.");
+
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    // Consume with a conditional update so two concurrent requests cannot
+    // both use the same one-time reset link.
+    const consumed = await tx.passwordResetToken.updateMany({
+      where: { id: match.id, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+    });
+    if (consumed.count !== 1) {
+      throw notFound("لینک بازیابی رمز نامعتبر یا منقضی شده است.");
     }
-  }
 
-  if (!match) {
-    throw notFound("لینک بازیابی رمز نامعتبر یا منقضی شده است.");
-  }
-
-  await prisma.$transaction([
-    prisma.user.update({
+    await tx.user.update({
       where: { id: match.userId },
       data: { passwordHash: await hashPassword(input.password) },
-    }),
-    prisma.passwordResetToken.update({
-      where: { id: match.id },
-      data: { usedAt: new Date() },
-    }),
-    prisma.session.deleteMany({ where: { userId: match.userId } }),
-  ]);
+    });
+    await tx.session.deleteMany({ where: { userId: match.userId } });
+  });
 
   logger.info("Password reset completed", { userId: match.userId });
 
