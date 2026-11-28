@@ -15,7 +15,7 @@
 | SEC-04 | شمارش کمتر مثلث‌های TRIANGLE_STRIP و TRIANGLE_FAN | شمارش indexCount/vertexCount منهای دو؛ `gltf/validate.ts` | رفع در شاخه + تست رگرسیون |
 | SEC-05 | احتمال بازگشت passwordHash و فیلدهای احراز هویت از سرویس تغییر نقش/وضعیت | محدودکردن خروجی به فیلدهای عمومی کاربر؛ `admin.service.ts` | رفع در شاخه |
 | SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند و توکن‌ها با bcrypt اسکن می‌شدند | ارسال از طریق Resend، ذخیره SHA-256 و مصرف اتمیک تک‌بار؛ `email.ts`, `auth.service.ts` | رفع در شاخه + تست mailer |
-| SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست | Redis/سرویس مشترک و تست توزیع‌شده | باز |
+| SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست | پیاده‌سازی Upstash با Lua اتمیک و تست چند instance؛ فعال‌سازی با دو متغیر محیطی Production | رفع کد؛ پیکربندی محیط هنوز لازم است |
 | SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
 
 ## P1 — استقرار و پایداری
@@ -42,11 +42,11 @@
 
 ## ترتیب ادامه کار
 
-1. SEC-07 (Rate Limit توزیع‌شده) و سپس SEC-08 (CSP اجرایی).
+1. تنظیم متغیرهای Upstash در Production؛ سپس SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تست مرورگر MAP-01 و خطایابی Tile/Style.
 4. Pagination تاریخچه پیام، سپس GEO-01 و SEARCH-01.
-5. FILE-01 و PERF-01؛ بهینه‌سازی جست‌وجوی متنی و Rate Limit توزیع‌شده.
+5. FILE-01 و PERF-01؛ بهینه‌سازی جست‌وجوی متنی.
 
 ## ثبت پیاده‌سازی
 
@@ -60,6 +60,7 @@
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
 - Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
 - Commit `a93304d`: تبدیل دقیق تومان به ریال در Schema.org با BigInt.
+- Commit بعدی: پشتیبانی از Rate Limit مشترک Upstash؛ تنظیم کلیدها در Vercel هنوز باید انجام شود.
 - Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
 - Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.
 - هنوز CI شاخه، Docker Build واقعی، آزمون E2E و دیپلوی Production تأیید نشده‌اند.

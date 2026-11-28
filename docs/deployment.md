@@ -169,6 +169,15 @@ node scripts/harden-demo-accounts.mjs --dry-run  # فقط گزارش
 حساب مشترکِ بی‌محتوا (`agent@example.com`, `user@example.com`) را حذف
 می‌کند. اجرای دوباره بی‌اثر است (idempotent).
 
+### Rate Limit توزیع‌شده
+
+در اجرای چندنمونه‌ای (مانند Vercel Functions) محدودکننده حافظه‌ای بین instanceها مشترک نیست. برای فعال‌کردن شمارنده اتمیک مشترک، یک دیتابیس Redis در Upstash بسازید و این دو مقدار را در Environment Variables پروژه تعریف کنید:
+
+- `UPSTASH_REDIS_REST_URL`: آدرس REST دیتابیس.
+- `UPSTASH_REDIS_REST_TOKEN`: توکن REST با دسترسی خواندن/نوشتن.
+
+هر دو مقدار باید هم‌زمان تنظیم شوند. اگر فقط یکی تنظیم شود، endpointها fail-closed خواهند شد. اگر هیچ‌کدام تنظیم نشوند، در توسعه از حافظه محلی استفاده می‌شود؛ برای Production چندنمونه‌ای حتماً Redis را فعال کنید.
+
 ### ایمیل‌های تراکنشی و بازیابی رمز
 
 در تنظیمات محیط Production دو مقدار زیر را تنظیم کنید و دامنه فرستنده را در Resend تأیید کنید:
