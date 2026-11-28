@@ -34,7 +34,7 @@
 |---|---|---|---|
 | MSG-01 | خواندن ۲۰۰ پیام قدیمی به‌جای جدیدترین پیام‌ها | دریافت آخرین ۲۰۰ پیام و بازگرداندن مرتب‌شده زمانی؛ `message.service.ts` | رفع در شاخه؛ تاریخچه قدیمی‌تر هنوز pagination ندارد |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
-| GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق تومان به ریال با BigInt فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
+| GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق رشته‌ای تومان به ریال فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | PostgreSQL FTS یا pg_trgm و بررسی Query Plan | باز |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
 | STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | تولید URL از base URL تنظیم‌شده؛ در باکت خصوصی حفظ file proxy؛ `storage.ts`, `file-url.ts` | رفع در شاخه + تست واحد |
@@ -59,7 +59,7 @@
 - Commit `88326d6`: retry نقشه انتخاب موقعیت.
 - Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
 - Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
-- Commit `a93304d`: تبدیل دقیق تومان به ریال در Schema.org با BigInt.
+- Commit `a93304d`: تبدیل دقیق رشته‌ای تومان به ریال در Schema.org.
 - Commit بعدی: پشتیبانی از Rate Limit مشترک Upstash؛ تنظیم کلیدها در Vercel هنوز باید انجام شود.
 - Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
 - Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.

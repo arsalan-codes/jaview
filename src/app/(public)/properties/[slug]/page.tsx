@@ -104,7 +104,7 @@ function structuredData(property: Awaited<ReturnType<typeof getPropertyDetail>>)
       unitCode: "MTK",
     },
     offers:
-      offerPriceRials !== undefined && BigInt(offerPriceRials) > 0n
+      offerPriceRials !== undefined && offerPriceRials !== "0"
         ? {
             "@type": "Offer",
             price: offerPriceRials,

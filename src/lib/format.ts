@@ -38,7 +38,7 @@ export function tomanToRialString(
   const match = /^(\d+)(?:\.0+)?$/.exec(plain);
   if (!match) return undefined;
   try {
-    return (BigInt(match[1]) * 10n).toString();
+    return `${match[1]}0`;
   } catch {
     return undefined;
   }
