@@ -12,7 +12,7 @@ import { storeModelChunk } from "@/services/model.service";
  * A short query keeps the slice parsing trivial at the body cap.
  */
 export const PUT = apiHandler(async (request: Request) => {
-  enforceRateLimit(rateLimitKey("model-chunk-part", request), 60, 60_000);
+  await enforceRateLimit(rateLimitKey("model-chunk-part", request), 60, 60_000);
   const user = await requireUser();
 
   const url = new URL(request.url);

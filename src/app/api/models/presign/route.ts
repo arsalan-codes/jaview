@@ -17,7 +17,7 @@ import { presignModelUpload } from "@/services/model.service";
  * the client falls back to the multipart upload.
  */
 export const POST = apiHandler(async (request: Request) => {
-  enforceRateLimit(rateLimitKey("model-presign", request), 10, 60_000);
+  await enforceRateLimit(rateLimitKey("model-presign", request), 10, 60_000);
   const user = await requireUser();
 
   const input = await parseBody(

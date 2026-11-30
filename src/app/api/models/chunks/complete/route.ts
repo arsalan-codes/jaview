@@ -11,7 +11,7 @@ import { abortChunkedUpload, completeChunkedUpload } from "@/services/model.serv
  * record. `mode: "abort"` instead cancels and cleans up.
  */
 export const POST = apiHandler(async (request: Request) => {
-  enforceRateLimit(rateLimitKey("model-chunk-complete", request), 12, 60_000);
+  await enforceRateLimit(rateLimitKey("model-chunk-complete", request), 12, 60_000);
   const user = await requireUser();
 
   const input = await parseBody(
