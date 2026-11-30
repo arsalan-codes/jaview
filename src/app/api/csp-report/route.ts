@@ -12,7 +12,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
  */
 export const POST = async (request: Request) => {
   try {
-    enforceRateLimit(rateLimitKey("csp-report", request), 60, 60_000);
+    await enforceRateLimit(rateLimitKey("csp-report", request), 60, 60_000);
     const report = (await request.json()) as {
       "document-uri"?: string;
       "violated-directive"?: string;
