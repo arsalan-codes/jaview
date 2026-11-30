@@ -38,7 +38,7 @@ export function canManageProperty(
     agent?: { userId: string | null } | null;
   },
 ): boolean {
-  if (!user) return false;
+  if (!user || !isActiveUser(user)) return false;
   if (isAdmin(user)) return true;
   if (property.createdById === user.id) return true;
   if (user.role === "AGENT" && property.agent?.userId && property.agent.userId === user.id) return true;
@@ -47,8 +47,6 @@ export function canManageProperty(
 
 /** Who is allowed to create listings at all. */
 export function canCreateProperty(user: MinimalUser | null): boolean {
-  if (!user) return false;
-  return (
-    user.role === "ADMIN" || user.role === "AGENT" || user.role === "USER"
-  );
+  if (!user || !isActiveUser(user)) return false;
+  return user.role === "ADMIN" || user.role === "AGENT" || user.role === "USER";
 }
