@@ -228,9 +228,8 @@ export async function presignModelUpload(
       : "model/gltf-binary");
 
   // The browser receives a PUT URL for a temporary staging key only.
-  // The permanent key is separately signed into the token and is never
-  // exposed to the browser, so an unexpired PUT URL cannot mutate a
-  // validated ModelAsset after confirmation.
+  // The permanent key is signed into the token but is never the PUT target,
+  // so an unexpired URL cannot mutate a validated ModelAsset after confirm.
   const key = generateStorageKey(mimeType, input.name);
   const finalKey = generateStorageKey(mimeType, input.name);
   const uploadUrl = await getStorage().presignPut?.(key, mimeType);

@@ -22,6 +22,7 @@ describe("model upload proof token", () => {
   it("accepts exact owner, key and file details", () => {
     const token = createModelUploadToken(upload);
     expect(verifyModelUploadToken(token, upload)).toMatchObject(upload);
+    expect(upload.finalKey).not.toBe(upload.key);
   });
   it.each([
     ["another account", { ...upload, ownerId: "owner-2" }],
