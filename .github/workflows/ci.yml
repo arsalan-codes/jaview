@@ -36,6 +36,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > /tmp/jaview-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/jaview-audit-production.json || true
+          node <<'NODE'
+          const fs = require("node:fs");
+          for (const [label, path] of [
+            ["all dependencies", "/tmp/jaview-audit-all.json"],
+            ["production dependencies", "/tmp/jaview-audit-production.json"],
+          ]) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log(`\n[npm-audit] ${label}: ${counts.total ?? 0} findings`, counts);
+            for (const [name, issue] of Object.entries(report.vulnerabilities ?? {})) {
+              const via = (issue.via ?? []).map((item) =>
+                typeof item === "string" ? item : `${item.name}: ${item.title ?? item.range ?? "advisory"}`,
+              ).join("; ");
+              console.log(
+                `[npm-audit] ${issue.severity.toUpperCase()} ${name} direct=${issue.isDirect} range=${issue.range} fix=${JSON.stringify(issue.fixAvailable)} via=${via}`,
+              );
+            }
+          }
+          NODE
       - run: npx prisma migrate deploy
       - run: npx prisma generate
       - run: npm run lint
