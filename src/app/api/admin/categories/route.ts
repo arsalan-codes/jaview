@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireRole } from "@/lib/auth";
 import { listCategoriesAdmin, upsertCategory } from "@/services/admin.service";
 import { z } from "zod";
@@ -22,6 +23,7 @@ export const GET = apiHandler(async () => {
 
 export const POST = apiHandler(async (request: Request) => {
   const user = await requireRole("ADMIN");
+  await enforceRateLimit(`admin:${user.id}:category-write`, 20, 60_000);
   const input = await parseBody(request, categoryBody);
   const category = await upsertCategory(user, input);
   return jsonOk({ category });
