@@ -1,5 +1,6 @@
 import { getStorage } from "@/lib/storage";
 import { isStorableKey } from "@/lib/file-url";
+import { parseByteRangeHeader } from "@/lib/byte-range";
 import { logger } from "@/lib/logger";
 
 /**
@@ -27,25 +28,61 @@ async function serve(
   }
 
   try {
-    const file = await getStorage().read(key);
-    if (!file) return new Response("Not found", { status: 404 });
+    const storage = getStorage();
+    const metadata = await storage.head(key);
+    if (!metadata) return new Response("Not found", { status: 404 });
 
-    const headers = new Headers({
-      "Content-Type": file.contentType,
+    const baseHeaders = new Headers({
+      "Content-Type": metadata.contentType,
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      "Accept-Ranges": "bytes",
     });
-    if (file.contentLength !== null) {
-      headers.set("Content-Length", String(file.contentLength));
+
+    const rangeHeader = request.headers.get("range");
+    if (rangeHeader) {
+      const range = parseByteRangeHeader(rangeHeader, metadata.contentLength);
+      if (!range) {
+        return new Response(null, {
+          status: 416,
+          headers: {
+            "Content-Range": `bytes */${metadata.contentLength}`,
+            "Accept-Ranges": "bytes",
+          },
+        });
+      }
+
+      const expectedLength = range.end - range.start + 1;
+      baseHeaders.set("Content-Length", String(expectedLength));
+      baseHeaders.set(
+        "Content-Range",
+        `bytes ${range.start}-${range.end}/${metadata.contentLength}`,
+      );
+
+      // HEAD with Range returns the same status/headers as GET, without
+      // opening an object stream.
+      if (request.method === "HEAD") {
+        return new Response(null, { status: 206, headers: baseHeaders });
+      }
+
+      const file = await storage.read(key, range);
+      if (!file) return new Response("Not found", { status: 404 });
+      if (file.contentRange) baseHeaders.set("Content-Range", file.contentRange);
+      if (file.contentLength !== null) {
+        baseHeaders.set("Content-Length", String(file.contentLength));
+      }
+      return new Response(file.stream, { status: 206, headers: baseHeaders });
     }
 
-    // HEAD must return the same metadata as GET without a response body.
-    // Cancel the upstream object stream so S3/R2 does not keep a socket open.
+    baseHeaders.set("Content-Length", String(metadata.contentLength));
     if (request.method === "HEAD") {
-      await file.stream.cancel().catch(() => undefined);
-      return new Response(null, { headers });
+      return new Response(null, { status: 200, headers: baseHeaders });
     }
-    return new Response(file.stream, { headers });
+
+    const file = await storage.read(key);
+    if (!file) return new Response("Not found", { status: 404 });
+    return new Response(file.stream, { status: 200, headers: baseHeaders });
+
   } catch (error) {
     logger.error("File proxy read failed", {
       key,
