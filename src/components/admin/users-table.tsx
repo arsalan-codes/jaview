@@ -33,6 +33,9 @@ type AdminUser = {
   lastLoginAt: Date | string | null;
   listingCount: number;
   isAgent: boolean;
+  agentVerified: boolean;
+  agentLicenseNumber: string | null;
+  agentOfficeName: string | null;
 };
 
 export function UsersTable({
@@ -96,6 +99,9 @@ export function UsersTable({
             </th>
             <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               نقش
+            </th>
+            <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
+              پروفایل مشاور
             </th>
             <th className="h-11 bg-surface-container-low px-3 text-start align-middle text-xs font-bold text-muted">
               وضعیت
@@ -174,6 +180,40 @@ export function UsersTable({
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenu>
+              </td>
+              <td className="px-3 py-2">
+                {user.role === "AGENT" ? (
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="text-[10px] text-muted">
+                      {user.agentOfficeName || "دفتر ثبت نشده"}
+                    </span>
+                    <span className="text-[10px] text-muted" dir="ltr">
+                      {user.agentLicenseNumber || "مجوز ثبت نشده"}
+                    </span>
+                    <span className={cn(
+                      "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                      user.agentVerified ? "bg-success/10 text-success" : "bg-warning/10 text-warning",
+                    )}>
+                      {user.agentVerified ? "تأییدشده" : "در انتظار تأیید"}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={
+                        pendingId === user.id ||
+                        (!user.agentVerified && (user.status !== "ACTIVE" || !user.agentLicenseNumber?.trim()))
+                      }
+                      onClick={() => void mutate(user.id, "agentVerification", {
+                        verified: !user.agentVerified,
+                      })}
+                    >
+                      {user.agentVerified ? "لغو تأیید" : "تأیید پروفایل"}
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted">—</span>
+                )}
               </td>
               <td className="p-3">
                 <DropdownMenu

@@ -50,8 +50,8 @@ export const ROLES: Option<Role>[] = [
 
 /**
  * Roles a visitor may self-select at registration — system admin is
- * never self-assignable (it is granted by an existing admin or through
- * the ADMIN_EMAILS bootstrap list).
+ * never self-assignable; the first administrator is promoted by the
+ * operator-only CLI after account ownership is verified.
  */
 export const ACCOUNT_TYPES = ROLES.filter(
   (role) => role.value !== "ADMIN",
@@ -73,6 +73,7 @@ const ACTIVITY_ACTIONS: Option<string>[] = [
   { value: "LOGIN", label: "ورود به حساب" },
   { value: "LOGOUT", label: "خروج از حساب" },
   { value: "CHANGE_ROLE", label: "تغییر نقش کاربر" },
+  { value: "VERIFY_AGENT", label: "تأیید/لغو تأیید مشاور" },
   { value: "DISABLE_USER", label: "غیرفعال‌سازی کاربر" },
   { value: "ENABLE_USER", label: "فعال‌سازی کاربر" },
   { value: "DELETE_USER", label: "حذف کاربر" },
