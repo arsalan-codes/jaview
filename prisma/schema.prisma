@@ -93,6 +93,7 @@ enum ActivityAction {
   DELETE_USER
   ADMIN_BOOTSTRAP
   UPDATE_SETTINGS
+  VERIFY_AGENT
 }
 
 enum MessageStatus {

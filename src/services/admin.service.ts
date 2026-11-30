@@ -61,7 +61,7 @@ export async function listUsersAdmin(
             properties: true,
           },
         },
-        agentProfile: { select: { id: true } },
+        agentProfile: { select: { id: true, isVerified: true, licenseNumber: true, officeName: true } },
       },
       orderBy: { createdAt: "desc" },
       skip: (input.page - 1) * input.limit,
@@ -75,6 +75,9 @@ export async function listUsersAdmin(
       ...row,
       listingCount: row._count.properties,
       isAgent: Boolean(row.agentProfile),
+      agentVerified: row.agentProfile?.isVerified ?? false,
+      agentLicenseNumber: row.agentProfile?.licenseNumber ?? null,
+      agentOfficeName: row.agentProfile?.officeName ?? null,
     })),
     total,
     page: input.page,
@@ -110,7 +113,12 @@ export async function changeUserRole(
 
   const updated = await prisma.user.update({
     where: { id: targetId },
-    data: { role },
+    data: {
+      role,
+      ...(role === "AGENT"
+        ? { agentProfile: { upsert: { create: {}, update: {} } } }
+        : {}),
+    },
     select: {
       id: true, name: true, email: true, phone: true, role: true,
       status: true, avatarUrl: true, createdAt: true, lastLoginAt: true,

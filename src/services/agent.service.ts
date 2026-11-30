@@ -10,7 +10,8 @@ import { isDemoAccount } from "@/config/demo";
 export async function listAgents(limit = 24) {
   const agents = await prisma.agentProfile.findMany({
     where: {
-      user: { status: "ACTIVE" },
+      isVerified: true,
+      user: { status: "ACTIVE", role: "AGENT" },
     },
     include: {
       user: {
@@ -48,8 +49,12 @@ export async function listAgents(limit = 24) {
 }
 
 export async function getAgentById(id: string) {
-  const agent = await prisma.agentProfile.findUnique({
-    where: { id },
+  const agent = await prisma.agentProfile.findFirst({
+    where: {
+      id,
+      isVerified: true,
+      user: { status: "ACTIVE", role: "AGENT" },
+    },
     include: {
       user: {
         select: { name: true, phone: true, avatarUrl: true, bio: true, email: true },

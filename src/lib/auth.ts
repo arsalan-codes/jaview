@@ -148,7 +148,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
     role: session.user.role as Role,
     status: session.user.status,
     avatarUrl: session.user.avatarUrl,
-    agentProfileId: session.user.agentProfile?.id ?? null,
+    agentProfileId: session.user.role === "AGENT" ? session.user.agentProfile?.id ?? null : null,
   };
 }
 

@@ -54,7 +54,9 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
       passwordHash: await hashPassword(input.password),
       role,
       status: "ACTIVE",
+      ...(role === "AGENT" ? { agentProfile: { create: {} } } : {}),
     },
+    include: { agentProfile: { select: { id: true } } },
   });
 
   await prisma.activityLog.create({
@@ -75,6 +77,7 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
 export async function login(input: LoginInput): Promise<AuthUser> {
   const user = await prisma.user.findUnique({
     where: { email: input.email.toLowerCase() },
+    include: { agentProfile: { select: { id: true } } },
   });
 
   if (!user) {
@@ -100,7 +103,10 @@ export async function login(input: LoginInput): Promise<AuthUser> {
 }
 
 export async function getProfile(userId: string): Promise<AuthUser | null> {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { agentProfile: { select: { id: true } } },
+  });
   return user ? toAuthUser(user) : null;
 }
 
@@ -125,6 +131,7 @@ export async function updateProfile(
       phone: input.phone || null,
       bio: input.bio || null,
     },
+    include: { agentProfile: { select: { id: true } } },
   });
 
   return toAuthUser(user);
@@ -277,6 +284,6 @@ function toAuthUser(user: {
     role: user.role,
     status: user.status,
     avatarUrl: user.avatarUrl,
-    agentProfileId: user.agentProfile?.id ?? null,
+    agentProfileId: user.role === "AGENT" ? user.agentProfile?.id ?? null : null,
   };
 }
