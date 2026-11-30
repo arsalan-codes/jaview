@@ -231,7 +231,8 @@ export async function presignModelUpload(
   // The permanent key is signed into the token but is never the PUT target,
   // so an unexpired URL cannot mutate a validated ModelAsset after confirm.
   const key = generateStorageKey(mimeType, input.name);
-  const finalKey = generateStorageKey(mimeType, input.name);
+  let finalKey = generateStorageKey(mimeType, input.name);
+  while (finalKey === key) finalKey = generateStorageKey(mimeType, input.name);
   const uploadUrl = await getStorage().presignPut?.(key, mimeType);
 
   if (!uploadUrl) {

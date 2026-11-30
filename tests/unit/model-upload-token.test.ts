@@ -32,6 +32,12 @@ describe("model upload proof token", () => {
   ])("rejects %s", (_label, changed) => {
     expect(verifyModelUploadToken(createModelUploadToken(upload), changed)).toBeNull();
   });
+  it("refuses to sign identical staging and final keys", () => {
+    expect(() => createModelUploadToken({ ...upload, finalKey: upload.key })).toThrow(
+      /must be different/,
+    );
+  });
+
   it("rejects a modified token", () => {
     const token = createModelUploadToken(upload);
     expect(verifyModelUploadToken(token.slice(0, -1) + "x", upload)).toBeNull();

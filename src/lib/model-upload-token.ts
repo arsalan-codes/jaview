@@ -16,6 +16,9 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 export function createModelUploadToken(input: ModelUploadTokenInput): string {
+  if (input.key === input.finalKey) {
+    throw new Error("Model upload staging and final keys must be different.");
+  }
   const claims: Claims = { ...input, expiresAt: Date.now() + TOKEN_TTL_MS, nonce: randomBytes(16).toString("base64url") };
   const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
   return `${payload}.${sign(payload)}`;
@@ -34,7 +37,7 @@ export function verifyModelUploadToken(
       typeof c.key !== "string" || typeof c.finalKey !== "string" || typeof c.ownerId !== "string" || typeof c.name !== "string" ||
       typeof c.size !== "number" || !Number.isSafeInteger(c.size) || typeof c.mimeType !== "string" ||
       typeof c.expiresAt !== "number" || !Number.isFinite(c.expiresAt) || c.expiresAt <= Date.now() ||
-      typeof c.nonce !== "string" || c.key !== expected.key || c.ownerId !== expected.ownerId ||
+      typeof c.nonce !== "string" || c.key === c.finalKey || c.key !== expected.key || c.ownerId !== expected.ownerId ||
       c.name !== expected.name || c.size !== expected.size
     ) return null;
     return c as Claims;
