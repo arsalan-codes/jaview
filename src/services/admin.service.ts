@@ -86,6 +86,63 @@ export async function listUsersAdmin(
   };
 }
 
+export async function setAgentVerification(
+  user: AuthUser,
+  targetId: string,
+  verified: boolean,
+) {
+  requireAdmin(user);
+  const target = await prisma.user.findUniqueOrThrow({
+    where: { id: targetId },
+    select: {
+      id: true,
+      role: true,
+      status: true,
+      agentProfile: {
+        select: { id: true, licenseNumber: true },
+      },
+    },
+  });
+
+  if (target.role !== "AGENT" || !target.agentProfile) {
+    throw validationError("این کاربر پروفایل مشاور املاک ندارد.");
+  }
+  if (verified && target.status !== "ACTIVE") {
+    throw validationError("فقط حساب فعال قابل تأیید است.");
+  }
+  if (verified && !target.agentProfile.licenseNumber?.trim()) {
+    throw validationError("پیش از تأیید، شماره مجوز مشاور باید ثبت شده باشد.");
+  }
+
+  const profile = await prisma.agentProfile.update({
+    where: { userId: targetId },
+    data: { isVerified: verified },
+    select: {
+      id: true,
+      isVerified: true,
+      licenseNumber: true,
+      officeName: true,
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      action: "VERIFY_AGENT",
+      actorId: user.id,
+      targetType: "USER",
+      targetId,
+      metadata: { isVerified: verified },
+    },
+  });
+
+  logger.info("Agent verification changed", {
+    targetId,
+    verified,
+    by: user.id,
+  });
+  return profile;
+}
+
 export async function changeUserRole(
   user: AuthUser,
   targetId: string,
