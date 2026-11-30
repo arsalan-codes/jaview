@@ -17,6 +17,7 @@
 | SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند و توکن‌ها با bcrypt اسکن می‌شدند | ارسال از طریق Resend، ذخیره SHA-256 و مصرف اتمیک تک‌بار؛ `email.ts`, `auth.service.ts` | رفع در شاخه + تست mailer |
 | SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست | پیاده‌سازی Upstash با Lua اتمیک و تست چند instance؛ فعال‌سازی با دو متغیر محیطی Production | رفع کد؛ پیکربندی محیط هنوز لازم است |
 | SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
+| SEC-09 | عنوان آگهی کاربر در Leaflet Popup بدون escaping به HTML تزریق می‌شد | استفاده از DOM node و `textContent` به‌جای رشته HTML؛ `map-view.tsx` | رفع در شاخه |
 
 ## P1 — استقرار و پایداری
 

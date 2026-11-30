@@ -88,9 +88,12 @@ export function MapView({
       maxZoom: 19,
     }).addTo(map);
 
-    L.marker(coordinates)
-      .addTo(map)
-      .bindPopup(`<div dir="rtl">${title}</div>`);
+    // Property titles are user-controlled. Pass a DOM node with textContent
+    // instead of an HTML string so markup/script payloads render as text.
+    const popupContent = document.createElement("div");
+    popupContent.dir = "rtl";
+    popupContent.textContent = title;
+    L.marker(coordinates).addTo(map).bindPopup(popupContent);
 
     return () => {
       map.remove();
