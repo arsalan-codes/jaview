@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { forbidden, notFound } from "@/lib/errors";
@@ -54,6 +55,7 @@ export const PUT = apiHandler(
   async (request: Request, ctx: { params: Promise<{ slug: string }> }) => {
     const { slug } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit(`user:${user.id}:placement-update`, 30, 60_000);
     const input = await parseBody(request, placementSchema);
     const placement = await upsertPlacement(user, slug, input);
     return jsonOk({ placement });
