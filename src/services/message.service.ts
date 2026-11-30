@@ -12,7 +12,7 @@ import type { AuthUser } from "@/lib/rbac";
  */
 
 export async function listMyConversations(user: AuthUser) {
-  return prisma.conversation.findMany({
+  const conversations = await prisma.conversation.findMany({
     where: { participants: { some: { userId: user.id } } },
     include: {
       participants: {
@@ -24,13 +24,40 @@ export async function listMyConversations(user: AuthUser) {
         orderBy: { createdAt: "desc" },
         take: 1,
       },
-      _count: {
-        select: { messages: { where: { senderId: { not: user.id } } } },
-      },
     },
     orderBy: { updatedAt: "desc" },
     take: 50,
   });
+
+  if (conversations.length === 0) return [];
+
+  // Count only incoming messages newer than this user's lastReadAt.
+  // Counting all messages from other senders made the badge grow forever,
+  // even after a conversation had already been opened and read.
+  const unreadRows = await prisma.$queryRaw<
+    Array<{ conversationId: string; unread: number }>
+  >`
+    SELECT
+      cp."conversationId" AS "conversationId",
+      COUNT(m."id")::int AS "unread"
+    FROM "ConversationParticipant" cp
+    LEFT JOIN "Message" m
+      ON m."conversationId" = cp."conversationId"
+      AND m."senderId" <> cp."userId"
+      AND (cp."lastReadAt" IS NULL OR m."createdAt" > cp."lastReadAt")
+    WHERE cp."userId" = ${user.id}
+    GROUP BY cp."conversationId"
+  `;
+
+  const unreadByConversation = new Map(
+    unreadRows.map((row) => [row.conversationId, row.unread]),
+  );
+
+  // Keep the existing DTO contract used by the dashboard badge.
+  return conversations.map((conversation) => ({
+    ...conversation,
+    _count: { messages: unreadByConversation.get(conversation.id) ?? 0 },
+  }));
 }
 
 /** Get or create a 1:1 conversation (optionally about a property). */
