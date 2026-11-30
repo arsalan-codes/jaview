@@ -15,7 +15,7 @@
 | SEC-04 | شمارش کمتر مثلث‌های TRIANGLE_STRIP و TRIANGLE_FAN | شمارش indexCount/vertexCount منهای دو؛ `gltf/validate.ts` | رفع در شاخه + تست رگرسیون |
 | SEC-05 | احتمال بازگشت passwordHash و فیلدهای احراز هویت از سرویس تغییر نقش/وضعیت | محدودکردن خروجی به فیلدهای عمومی کاربر؛ `admin.service.ts` | رفع در شاخه |
 | SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند و توکن‌ها با bcrypt اسکن می‌شدند | ارسال از طریق Resend، ذخیره SHA-256 و مصرف اتمیک تک‌بار؛ `email.ts`, `auth.service.ts` | رفع در شاخه + تست mailer |
-| SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست | پیاده‌سازی Upstash با Lua اتمیک و تست چند instance؛ فعال‌سازی با دو متغیر محیطی Production | رفع کد؛ پیکربندی محیط هنوز لازم است |
+| SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست و تعدادی endpoint عملیات async را بدون await فراخوانی می‌کردند | Upstash با Lua اتمیک؛ تمام endpointهای auth، upload/model و CSP اکنون پیش از ادامه درخواست limiter را await می‌کنند | رفع در شاخه؛ کلیدهای Upstash در Production هنوز لازم‌اند |
 | SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
 | SEC-09 | عنوان آگهی کاربر در Leaflet Popup بدون escaping به HTML تزریق می‌شد | استفاده از DOM node و `textContent` به‌جای رشته HTML؛ `map-view.tsx` | رفع در شاخه |
 
@@ -23,17 +23,17 @@
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
-| OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه (نیازمند CI Docker) |
-| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه (نیازمند CI Docker) |
-| MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی و دکمه تلاش مجدد | رفع در شاخه (نیازمند تست مرورگر) |
-| FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | پاسخ HEAD بدون body اصلاح شد؛ Range request و مسیر CDN/private signed URL هنوز باید پیاده شود | بخشی رفع شد؛ ادامه باز |
-| MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | fallback قابل‌تنظیم style/tile با Attribution؛ سوییچ پس از چند خطای شبکه در MapLibre و Leaflet | رفع کد؛ provider دوم در Production باید تنظیم شود |
+| OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه + Docker build CI موفق |
+| OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه + Compose config و image builds موفق |
+| MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی، تلاش مجدد دستی و استفاده از style پشتیبان در صورت تنظیم | رفع کد؛ شبیه‌سازی قطعی provider در مرورگر باقی است |
+| FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | HEAD بدون body، Range تک‌بازه‌ای و stream بازه‌ای در Local و S3/R2؛ CDN عمومی با `STORAGE_PUBLIC_URL` قابل‌تنظیم است | بخشی رفع شد؛ signed URL برای فایل‌های خصوصی و Range چندبازه‌ای باز |
+| MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | fallback قابل‌تنظیم style/tile با Attribution؛ سوییچ پس از چند خطا در MapLibre و Leaflet | رفع کد؛ provider دوم در Production باید تنظیم شود و outage تست شود |
 
 ## P2 — منطق و عملکرد
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
-| MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع در شاخه؛ CI لازم است |
+| MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع کد؛ CI روی آخرین commit لازم است |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
 | GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق رشته‌ای تومان به ریال فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | افزونه pg_trgm و شاخص GIN برای عنوان/توضیحات/نشانی و نام محدوده‌ها؛ جست‌وجوی ILIKE حفظ شده | رفع در شاخه؛ Query Plan در داده واقعی هنوز بررسی شود |
@@ -45,9 +45,9 @@
 
 1. تنظیم متغیرهای Upstash در Production؛ سپس SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
-3. تنظیم provider پشتیبان در Production و تست مرورگر MAP-01/MAP-02.
+3. تنظیم provider پشتیبان در Production و شبیه‌سازی outage برای MAP-01/MAP-02.
 4. بررسی Query Plan جست‌وجو روی داده واقعی.
-5. FILE-01 و PERF-01؛ بررسی Query Plan جست‌وجو در حجم واقعی داده.
+5. signed URL برای فایل‌های خصوصی، CSP اجرایی و Pub/Sub اعلان‌ها.
 
 ## ثبت پیاده‌سازی
 
@@ -67,5 +67,5 @@
 - Commit `eefbf76`: محدودکردن اپ Docker به loopback پشت reverse proxy.
 - Commit `eafd774`: تبدیل رشته‌ای تومان به ریال سازگار با TS target.
 - Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
-- Docker build/compose checks به CI افزوده شده‌اند؛ نتیجه اجرای آن‌ها هنوز مشخص نیست.
-- CI run قبلی روی snapshot قبل از آخرین اصلاحات، Unit/Build/E2E را موفق گذراند. اجرای جدید شامل Docker image build هنوز در حال انجام است؛ Production deploy انجام نشده است.
+- آخرین CI تأییدشده پیش از این سری تغییرات، تمام مراحل از Unit/Typecheck/Build تا Docker image build و Playwright E2E را موفق گذراند: Run 19.
+- تغییرات بعدی (cursor pagination، provider fallback، Range و اصلاح awaitها) باید در اجرای CI جدید تأیید شوند؛ Production deploy انجام نشده است.
