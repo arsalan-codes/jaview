@@ -28,6 +28,7 @@
 | OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه + Compose config و image builds موفق |
 | MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی، تلاش مجدد دستی و استفاده از style پشتیبان در صورت تنظیم | رفع کد؛ شبیه‌سازی قطعی provider در مرورگر باقی است |
 | FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | HEAD بدون body، Range تک‌بازه‌ای و stream بازه‌ای در Local و S3/R2؛ CDN عمومی با `STORAGE_PUBLIC_URL` قابل‌تنظیم است | بخشی رفع شد؛ signed URL برای فایل‌های خصوصی و Range چندبازه‌ای باز |
+| FILE-02 | بررسی مسیر Local Storage با `startsWith(root)` مسیرهای sibling-prefix را به‌درستی رد نمی‌کرد | استفاده از `path.relative` و یک guard مشترک در read/readBuffer/write/delete؛ تست sibling traversal | رفع در شاخه + تست واحد |
 | MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | fallback قابل‌تنظیم style/tile با Attribution؛ سوییچ پس از چند خطا در MapLibre و Leaflet | رفع کد؛ provider دوم در Production باید تنظیم شود و outage تست شود |
 
 ## P2 — منطق و عملکرد
@@ -68,6 +69,14 @@
 - Commit `39a5b4e`: مستندات و متغیرهای محیطی Redis.
 - Commit `eefbf76`: محدودکردن اپ Docker به loopback پشت reverse proxy.
 - Commit `eafd774`: تبدیل رشته‌ای تومان به ریال سازگار با TS target.
-- Commit `b9a958b`: هماهنگی connection string محلی با رمز PostgreSQL نمونه.
-- آخرین CI تأییدشده پیش از این سری تغییرات، تمام مراحل از Unit/Typecheck/Build تا Docker image build و Playwright E2E را موفق گذراند: Run 19.
-- تغییرات بعدی (cursor pagination، provider fallback، Range و اصلاح awaitها) باید در اجرای CI جدید تأیید شوند؛ Production deploy انجام نشده است.
+- Commitهای `35eb45f`, `d710736`, `4122f75`: await صحیح limiter در CSP، مدل‌ها، chunkها و آپلود تصویر.
+- Commitهای `81bf7a8`, `84359d6`: cursor pagination، polling افزایشی گفتگو و تکمیل نوع‌گذاری API.
+- Commit `408c526`: جلوگیری از XSS در popup نقشه.
+- Commitهای `6248f26`, `b018844`, `21f1873`, `b1ee554`, `725d45e`, `fa20be3`: fallback نقشه با Attribution قابل‌تنظیم و اعتبارسنجی URL.
+- Commitهای `4fe8c41`, `b9279f0`, `48dc66f`, `1a03585`: Range parser، stream بازه‌ای Local/S3/R2، File Proxy و تست‌ها.
+- Commit `48a8325`: کاهش بار polling اعلان‌های SSE.
+- Commitهای `4b66dd7`, `82fdca3`: اصلاح شمارنده پیام‌های unread بر اساس lastReadAt و تست.
+- Commit `9248636`: بستن شکاف path traversal در Local Storage.
+- Commitهای `1f92079`, `bb9e8e2`: جداسازی کلیدهای staging/final در آپلود مستقیم مدل و تست توکن.
+- اجرای CI شماره ۳۸ روی snapshot با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` با موفقیت کامل تمام شد (Unit، Build، Docker targets و E2E).
+- تغییرات پس از آن commit هنوز نیازمند اجرای CI تازه هستند؛ Production deploy انجام نشده است.
