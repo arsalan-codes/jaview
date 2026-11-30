@@ -1,10 +1,12 @@
-import { mkdirSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { createReadStream, mkdirSync, rmSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
 
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand, DeleteObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { logger } from "@/lib/logger";
+import type { StorageByteRange } from "@/lib/byte-range";
 import { publicStorageUrl } from "@/lib/file-url";
 
 /**
@@ -30,6 +32,12 @@ interface StoredObject {
   stream: ReadableStream<Uint8Array>;
   contentType: string;
   contentLength: number | null;
+  contentRange: string | null;
+}
+
+interface StorageMetadata {
+  contentType: string;
+  contentLength: number;
 }
 
 interface StorageAdapter {
@@ -41,7 +49,8 @@ interface StorageAdapter {
   /** Public URL for a key previously returned by `store`. */
   publicUrl(key: string): string;
   /** Read an object back for serving. Returns null when it is missing. */
-  read(key: string): Promise<StoredObject | null>;
+  head(key: string): Promise<StorageMetadata | null>;
+  read(key: string, range?: StorageByteRange): Promise<StoredObject | null>;
   /** Read an object back as bytes. Returns null when it is missing. */
   readBuffer(key: string): Promise<Buffer | null>;
   /**
@@ -165,17 +174,54 @@ export class LocalStorageAdapter implements StorageAdapter {
     return `/uploads/${key}`;
   }
 
-  async read(key: string): Promise<StoredObject | null> {
-    // Traversal guard: the resolved path must stay inside the upload dir.
-    const absolute = resolve(join(this.uploadDir, key));
-    if (!absolute.startsWith(resolve(this.uploadDir))) return null;
+  private resolveKey(key: string): string | null {
+    const root = resolve(this.uploadDir);
+    const absolute = resolve(root, key);
+    const fromRoot = relative(root, absolute);
+    if (!fromRoot || fromRoot === ".." || fromRoot.startsWith(`..${sep}`) || absolute === root) {
+      return null;
+    }
+    return absolute;
+  }
+
+  async head(key: string): Promise<StorageMetadata | null> {
+    const absolute = this.resolveKey(key);
+    if (!absolute) return null;
     try {
-      const { readFile } = await import("node:fs/promises");
-      const data = await readFile(absolute);
+      const { stat } = await import("node:fs/promises");
+      const info = await stat(absolute);
+      if (!info.isFile()) return null;
+      return { contentType: localContentType(key), contentLength: info.size };
+    } catch {
+      return null;
+    }
+  }
+
+  async read(key: string, range?: StorageByteRange): Promise<StoredObject | null> {
+    const absolute = this.resolveKey(key);
+    if (!absolute) return null;
+    try {
+      const { stat } = await import("node:fs/promises");
+      const info = await stat(absolute);
+      if (!info.isFile()) return null;
+      if (info.size === 0) {
+        return {
+          stream: new Blob([]).stream(),
+          contentType: localContentType(key),
+          contentLength: 0,
+          contentRange: null,
+        };
+      }
+
+      const start = range?.start ?? 0;
+      const end = Math.min(range?.end ?? info.size - 1, info.size - 1);
+      if (start < 0 || start >= info.size || end < start) return null;
+      const nodeStream = createReadStream(absolute, { start, end });
       return {
-        stream: new Blob([new Uint8Array(data)]).stream(),
+        stream: Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>,
         contentType: localContentType(key),
-        contentLength: data.length,
+        contentLength: end - start + 1,
+        contentRange: range ? `bytes ${start}-${end}/${info.size}` : null,
       };
     } catch {
       return null;
@@ -279,16 +325,39 @@ class S3StorageAdapter implements StorageAdapter {
     return publicStorageUrl(key, this.baseUrl);
   }
 
-  async read(key: string): Promise<StoredObject | null> {
+  async head(key: string): Promise<StorageMetadata | null> {
     try {
       const out = await this.client.send(
-        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      if (out.ContentLength === undefined) return null;
+      return {
+        contentType: out.ContentType ?? "application/octet-stream",
+        contentLength: out.ContentLength,
+      };
+    } catch (error) {
+      const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+      const name = (error as { name?: string })?.name;
+      if (status === 404 || name === "NoSuchKey" || name === "NotFound") return null;
+      throw error;
+    }
+  }
+
+  async read(key: string, range?: StorageByteRange): Promise<StoredObject | null> {
+    try {
+      const out = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}),
+        }),
       );
       if (!out.Body) return null;
       return {
         stream: out.Body.transformToWebStream(),
         contentType: out.ContentType ?? "application/octet-stream",
         contentLength: out.ContentLength ?? null,
+        contentRange: out.ContentRange ?? null,
       };
     } catch (error) {
       const status = (error as { $metadata?: { httpStatusCode?: number } })
