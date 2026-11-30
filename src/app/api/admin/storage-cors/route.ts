@@ -1,4 +1,5 @@
-import { apiHandler, jsonOk } from "@/lib/api";
+import { apiHandler, jsonOk, rateLimitKey } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/rbac";
 import { forbidden } from "@/lib/errors";
@@ -17,6 +18,7 @@ import { applyStorageCorsPolicy, storageCorsOrigins } from "@/lib/storage-cors";
  * admin credentials are at hand; the token lives only in server env).
  */
 export const POST = apiHandler(async (request: Request) => {
+  await enforceRateLimit(rateLimitKey("cors-repair", request), 3, 10 * 60_000);
   const repairToken = process.env.CORS_REPAIR_TOKEN;
   const provided = request.headers.get("x-repair-token");
   if (!(repairToken && provided && provided === repairToken)) {

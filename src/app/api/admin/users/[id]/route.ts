@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireRole } from "@/lib/auth";
 import {
   changeUserRole,
@@ -15,6 +16,7 @@ export const POST = apiHandler(
     ctx: { params: Promise<{ id: string }> },
   ) => {
     const user = await requireRole("ADMIN");
+    await enforceRateLimit(`admin:${user.id}:user-write`, 30, 60_000);
     const { id } = await ctx.params;
     const body = await parseBody(
       request,
@@ -45,6 +47,7 @@ export const POST = apiHandler(
 export const DELETE = apiHandler(
   async (_request: Request, ctx: { params: Promise<{ id: string }> }) => {
     const user = await requireRole("ADMIN");
+    await enforceRateLimit(`admin:${user.id}:user-delete`, 10, 60_000);
     const { id } = await ctx.params;
     await deleteUser(user, id);
     return jsonOk({ success: true });
