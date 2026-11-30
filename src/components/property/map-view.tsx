@@ -8,6 +8,10 @@ import * as React from "react";
 import { boundaryPolygonFeature, type BoundaryPoint } from "@/lib/geo/boundary";
 import { cn } from "@/lib/utils";
 
+const FALLBACK_TILE_URL = process.env.NEXT_PUBLIC_MAP_FALLBACK_TILE_URL ?? "";
+const FALLBACK_TILE_ATTRIBUTION =
+  process.env.NEXT_PUBLIC_MAP_FALLBACK_TILE_ATTRIBUTION ?? "";
+
 /**
  * Map abstraction (spec §10).
  *
@@ -64,6 +68,7 @@ export function MapView({
 }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<L.Map | null>(null);
+  const [usingFallback, setUsingFallback] = React.useState(false);
   const polygonRef = React.useRef<L.Polygon | null>(null);
 
   const coordinates = React.useMemo<[number, number]>(() => {
@@ -83,10 +88,31 @@ export function MapView({
     });
     mapRef.current = map;
 
-    L.tileLayer(tileUrl(), {
+    const primaryTiles = L.tileLayer(tileUrl(), {
       attribution: tileAttribution(),
       maxZoom: 19,
-    }).addTo(map);
+    });
+    let fallbackActivated = false;
+    let tileErrors = 0;
+
+    primaryTiles.on("tileerror", () => {
+      tileErrors += 1;
+      if (
+        fallbackActivated ||
+        tileErrors < 3 ||
+        !FALLBACK_TILE_URL.trim() ||
+        !FALLBACK_TILE_ATTRIBUTION.trim()
+      ) return;
+
+      fallbackActivated = true;
+      map.removeLayer(primaryTiles);
+      L.tileLayer(FALLBACK_TILE_URL, {
+        attribution: FALLBACK_TILE_ATTRIBUTION,
+        maxZoom: 19,
+      }).addTo(map);
+      setUsingFallback(true);
+    });
+    primaryTiles.addTo(map);
 
     // Property titles are user-controlled. Pass a DOM node with textContent
     // instead of an HTML string so markup/script payloads render as text.
@@ -155,11 +181,22 @@ export function MapView({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("amlak-map h-64 w-full rounded-card overflow-hidden", className)}
-      role="application"
-      aria-label={`نقشه موقعیت ملک: ${title}`}
-    />
+    <div className={cn("relative h-64 w-full overflow-hidden rounded-card", className)}>
+      <div
+        ref={containerRef}
+        className="amlak-map h-full w-full"
+        role="application"
+        aria-label={`نقشه موقعیت ملک: ${title}`}
+      />
+      {usingFallback ? (
+        <div
+          className="absolute bottom-2 start-2 z-[1000] rounded-md bg-surface/95 px-2 py-1 text-[10px] text-muted shadow"
+          role="status"
+          aria-live="polite"
+        >
+          استفاده از نقشه پشتیبان
+        </div>
+      ) : null}
+    </div>
   );
 }
