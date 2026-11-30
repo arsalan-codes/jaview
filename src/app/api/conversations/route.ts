@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import {
   getOrCreateConversation,
@@ -22,6 +23,7 @@ export const GET = apiHandler(async () => {
 /** POST /api/conversations { userId, propertyId? } — get-or-create. */
 export const POST = apiHandler(async (request: Request) => {
   const user = await requireUser();
+  await enforceRateLimit("conversation:" + user.id, 20, 60_000);
   const input = await parseBody(request, createSchema);
   const conversation = await getOrCreateConversation(
     user,

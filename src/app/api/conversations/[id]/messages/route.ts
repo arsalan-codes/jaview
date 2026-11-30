@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { apiHandler, jsonOk, parseBody, parseQuery } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { listMessages, sendMessage } from "@/services/message.service";
 
@@ -37,6 +38,7 @@ export const POST = apiHandler(
   async (request: Request, ctx: { params: Promise<{ id: string }> }) => {
     const { id } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit("message:" + user.id, 30, 60_000);
     const input = await parseBody(request, sendSchema);
     const message = await sendMessage(user, id, input.body);
     return jsonOk({ message }, 201);
