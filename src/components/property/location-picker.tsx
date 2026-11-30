@@ -480,15 +480,14 @@ export function LocationPicker({
       new ScaleControl({ maxWidth: 80, unit: "metric" }),
       "bottom-left",
     );
-    map.addControl(
-      new AttributionControl({
-        compact: true,
-        customAttribution: provider.attribution,
-      }),
-      "bottom-right",
-    );
+    let attributionControl = new AttributionControl({
+      compact: true,
+      customAttribution: provider.attribution,
+    });
+    map.addControl(attributionControl, "bottom-right");
 
     let styleLoaded = false;
+    let fallbackAttempted = false;
     let styleRetryAttempt = 0;
     let styleRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -498,6 +497,22 @@ export function LocationPicker({
         event.error instanceof Error ? event.error.message : "خطای ارتباط با سرویس نقشه";
       if (styleRetryTimer !== null) return;
       if (styleRetryAttempt >= 2) {
+        if (!fallbackAttempted && provider.fallback) {
+          fallbackAttempted = true;
+          setError("نقشه اصلی در دسترس نیست؛ نقشه پشتیبان بارگذاری می‌شود.");
+          try {
+            map.removeControl(attributionControl);
+            attributionControl = new AttributionControl({
+              compact: true,
+              customAttribution: provider.fallback.attribution,
+            });
+            map.addControl(attributionControl, "bottom-right");
+            map.setStyle(provider.fallback.styleUrl);
+          } catch {
+            setError("بارگذاری نقشه پشتیبان ناموفق بود. اتصال اینترنت را بررسی کنید.");
+          }
+          return;
+        }
         setError("بارگذاری نقشه انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
         return;
       }
