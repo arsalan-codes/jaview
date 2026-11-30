@@ -24,6 +24,10 @@ describe("local storage", () => {
       expect(object?.contentLength).toBe(4);
       expect(object?.contentRange).toBe("bytes 2-5/10");
       await expect(new Response(object!.stream).text()).resolves.toBe("2345");
+
+      await expect(adapter.readBuffer(key, { start: 4, end: 7 })).resolves.toEqual(
+        Buffer.from("4567"),
+      );
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

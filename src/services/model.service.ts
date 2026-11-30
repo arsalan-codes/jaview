@@ -273,7 +273,17 @@ export async function confirmModelUpload(
 
   assertAcceptable({ name: claims.name, type: claims.mimeType, size: claims.size });
   const storage = getStorage();
-  const bytes = await storage.readBuffer(key);
+  const metadata = await storage.head(key);
+  if (!metadata) throw notFound("فایل موقت آپلود پیدا نشد؛ دوباره آپلود کنید.");
+  if (metadata.contentLength !== claims.size) {
+    await storage.delete(key);
+    throw validationError("حجم فایل با ثبت اولیه هم‌خوانی ندارد؛ دوباره آپلود کنید.");
+  }
+
+  // Read at most the declared size plus one byte. If the still-valid PUT
+  // URL replaced the staging object with a larger file after HEAD, this
+  // bounded range catches it without buffering an unbounded object.
+  const bytes = await storage.readBuffer(key, { start: 0, end: claims.size });
   if (!bytes) throw notFound("فایل موقت آپلود پیدا نشد؛ دوباره آپلود کنید.");
   if (bytes.length !== claims.size) {
     await storage.delete(key);

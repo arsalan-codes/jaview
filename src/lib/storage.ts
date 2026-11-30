@@ -52,7 +52,7 @@ interface StorageAdapter {
   head(key: string): Promise<StorageMetadata | null>;
   read(key: string, range?: StorageByteRange): Promise<StoredObject | null>;
   /** Read an object back as bytes. Returns null when it is missing. */
-  readBuffer(key: string): Promise<Buffer | null>;
+  readBuffer(key: string, range?: StorageByteRange): Promise<Buffer | null>;
   /**
    * Write bytes at an exact server-chosen key (temporary chunk objects
    * for the chunked upload path). Unlike `store`, the key is given, not
@@ -230,14 +230,20 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
-  async readBuffer(key: string): Promise<Buffer | null> {
-    const absolute = this.resolveKey(key);
-    if (!absolute) return null;
+  async readBuffer(key: string, range?: StorageByteRange): Promise<Buffer | null> {
+    const object = await this.read(key, range);
+    if (!object) return null;
+    const chunks: Buffer[] = [];
+    const reader = object.stream.getReader();
     try {
-      const { readFile } = await import("node:fs/promises");
-      return await readFile(absolute);
-    } catch {
-      return null;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) chunks.push(Buffer.from(value));
+      }
+      return Buffer.concat(chunks);
+    } finally {
+      reader.releaseLock();
     }
   }
 
@@ -370,17 +376,21 @@ class S3StorageAdapter implements StorageAdapter {
     }
   }
 
-  async readBuffer(key: string): Promise<Buffer | null> {
-    const object = await this.read(key);
+  async readBuffer(key: string, range?: StorageByteRange): Promise<Buffer | null> {
+    const object = await this.read(key, range);
     if (!object) return null;
     const chunks: Buffer[] = [];
     const reader = object.stream.getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value) chunks.push(Buffer.from(value));
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) chunks.push(Buffer.from(value));
+      }
+      return Buffer.concat(chunks);
+    } finally {
+      reader.releaseLock();
     }
-    return Buffer.concat(chunks);
   }
 
   async put(key: string, buffer: Buffer, contentType: string): Promise<void> {
