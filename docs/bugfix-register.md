@@ -16,10 +16,13 @@
 | SEC-05 | احتمال بازگشت passwordHash و فیلدهای احراز هویت از سرویس تغییر نقش/وضعیت | محدودکردن خروجی به فیلدهای عمومی کاربر؛ `admin.service.ts` | رفع در شاخه |
 | SEC-06 | بازیابی رمز در Production لینک ایمیل ارسال نمی‌کند و توکن‌ها با bcrypt اسکن می‌شدند | ارسال از طریق Resend، ذخیره SHA-256 و مصرف اتمیک تک‌بار؛ `email.ts`, `auth.service.ts` | رفع در شاخه + تست mailer |
 | SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست و تعدادی endpoint عملیات async را بدون await فراخوانی می‌کردند | Upstash با Lua اتمیک؛ تمام endpointهای auth، upload/model و CSP اکنون پیش از ادامه درخواست limiter را await می‌کنند | رفع در شاخه؛ کلیدهای Upstash در Production هنوز لازم‌اند |
-| SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
+| SEC-08 | CSP فقط در حالت Report-Only | collector گزارش CSP اصلاح شده؛ مرحله بعد nonce/hash و انتقال کنترل‌شده به CSP اجرایی است | باز؛ نیازمند آزمون سازگاری و بررسی هزینه dynamic rendering |
 | SEC-09 | عنوان آگهی کاربر در Leaflet Popup بدون escaping به HTML تزریق می‌شد | استفاده از DOM node و `textContent` به‌جای رشته HTML؛ `map-view.tsx` | رفع در شاخه |
 | SEC-10 | URL امضاشده PUT پس از تأیید همچنان می‌توانست محتوای کلید دائمی مدل را تغییر دهد و تأیید فایل بزرگ می‌توانست حافظه را پر کند | جداسازی staging/final key، metadata قبل از خواندن و Range حداکثر size+1 برای جلوگیری از دانلود بدون سقف؛ `model.service.ts`, `model-upload-token.ts`, `storage.ts` | رفع در شاخه + تست توکن/Range |
 | SEC-11 | ارسال انبوه پیام و ساخت گفتگوی متعدد بدون محدودیت per-user | Rate Limit مشترک روی POST پیام و ایجاد گفتگو، پیش از نوشتن DB | رفع در شاخه؛ کلید Upstash در Production لازم است |
+| SEC-12 | تغییر هم‌زمان نقش/وضعیت یا حذف چند مدیر می‌توانست آخرین مدیر فعال را حذف کند | قفل تراکنشی PostgreSQL مشترک برای role/status/delete و تست رقابت منطقی؛ `admin.service.ts`, `admin-service.test.ts` | رفع در شاخه؛ CI جدید در حال اجرا |
+| SEC-13 | CSP report collector قالب‌های رایج مرورگر را درست parse نمی‌کرد و بدنه بدون سقف خوانده می‌شد | پشتیبانی از legacy و Reporting API، سقف ۸KiB، حذف query/payload حساس و تست parser؛ `csp-report.ts`, route | رفع در شاخه + تست واحد |
+
 
 ## P1 — استقرار و پایداری
 
@@ -81,5 +84,8 @@
 - Commitهای `4b66dd7`, `82fdca3`: اصلاح شمارنده پیام‌های unread بر اساس lastReadAt و تست.
 - Commit `9248636`: بستن شکاف path traversal در Local Storage.
 - Commitهای `1f92079`, `bb9e8e2`: جداسازی کلیدهای staging/final در آپلود مستقیم مدل و تست توکن.
-- اجرای CI شماره ۳۸ روی snapshot با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` با موفقیت کامل تمام شد (Unit، Build، Docker targets و E2E).
-- تغییرات پس از آن commit هنوز نیازمند اجرای CI تازه هستند؛ Production deploy انجام نشده است.
+- CI شماره ۳۸ روی snapshot قدیمی با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` موفق بود (Unit، Build، Docker targets و E2E).
+- CI روی snapshot `a10ec98` مراحل تا Compose config را گذرانده و Docker/E2E هنوز در حال اجرا بود.
+- CI روی head فعلی `bd78b41` در حال اجراست؛ تا سبزشدن همه مراحل، وضعیت این commit تأییدشده نیست.
+- برای dependency audit، مرحله جداگانه all/production-only افزوده شده؛ فهرست advisoryها هنوز استخراج و triage نشده است.
+- Production deploy انجام نشده است.
