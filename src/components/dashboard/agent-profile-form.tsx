@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { agentProfileSchema, type AgentProfileInput } from "@/validations/agent";
+import { agentProfileSchema, type AgentProfileFormInput, type AgentProfileInput } from "@/validations/agent";
 import { useRouter } from "next/navigation";
 
 type AgentInitial = AgentProfileInput & { isVerified: boolean };
@@ -18,7 +18,7 @@ type AgentInitial = AgentProfileInput & { isVerified: boolean };
 export function AgentProfileForm({ initial }: { initial: AgentInitial }) {
   const router = useRouter();
   const [pending, setPending] = React.useState(false);
-  const form = useForm<AgentProfileInput>({
+  const form = useForm<AgentProfileFormInput, unknown, AgentProfileInput>({
     resolver: zodResolver(agentProfileSchema),
     defaultValues: {
       officeName: initial.officeName,

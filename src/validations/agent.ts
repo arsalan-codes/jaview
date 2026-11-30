@@ -16,4 +16,7 @@ export const agentProfileSchema = z.object({
   bio: z.string().trim().max(2000).default(""),
 });
 
-export type AgentProfileInput = z.infer<typeof agentProfileSchema>;
+/** Values before Zod applies defaults (form fields can start empty). */
+export type AgentProfileFormInput = z.input<typeof agentProfileSchema>;
+/** Normalized values after the schema has supplied its defaults. */
+export type AgentProfileInput = z.output<typeof agentProfileSchema>;
