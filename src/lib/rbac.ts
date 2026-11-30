@@ -41,7 +41,7 @@ export function canManageProperty(
   if (!user) return false;
   if (isAdmin(user)) return true;
   if (property.createdById === user.id) return true;
-  if (property.agent?.userId && property.agent.userId === user.id) return true;
+  if (user.role === "AGENT" && property.agent?.userId && property.agent.userId === user.id) return true;
   return false;
 }
 
