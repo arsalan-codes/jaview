@@ -20,11 +20,11 @@
 | SEC-09 | عنوان آگهی کاربر در Leaflet Popup بدون escaping به HTML تزریق می‌شد | استفاده از DOM node و `textContent` به‌جای رشته HTML؛ `map-view.tsx` | رفع در شاخه |
 | SEC-10 | URL امضاشده PUT پس از تأیید همچنان می‌توانست محتوای کلید دائمی مدل را تغییر دهد و تأیید فایل بزرگ می‌توانست حافظه را پر کند | جداسازی staging/final key، metadata قبل از خواندن و Range حداکثر size+1 برای جلوگیری از دانلود بدون سقف؛ `model.service.ts`, `model-upload-token.ts`, `storage.ts` | رفع در شاخه + تست توکن/Range |
 | SEC-11 | ارسال انبوه پیام و ساخت گفتگوی متعدد بدون محدودیت per-user | Rate Limit مشترک روی POST پیام و ایجاد گفتگو، پیش از نوشتن DB | رفع در شاخه؛ کلید Upstash در Production لازم است |
-| SEC-12 | تغییر هم‌زمان نقش/وضعیت یا حذف چند مدیر می‌توانست آخرین مدیر فعال را حذف کند | قفل تراکنشی PostgreSQL مشترک برای role/status/delete و تست رقابت منطقی؛ `admin.service.ts`, `admin-service.test.ts` | رفع در شاخه؛ CI جدید در حال اجرا |
+| SEC-12 | تغییر هم‌زمان نقش/وضعیت یا حذف چند مدیر می‌توانست آخرین مدیر فعال را حذف کند | قفل تراکنشی PostgreSQL مشترک برای role/status/delete و تست رگرسیون؛ `admin.service.ts`, `admin-service.test.ts` | رفع در شاخه + CI کامل موفق |
 | SEC-13 | CSP report collector قالب‌های رایج مرورگر را درست parse نمی‌کرد و بدنه بدون سقف خوانده می‌شد | پشتیبانی از legacy و Reporting API، سقف ۸KiB، حذف query/payload حساس و تست parser؛ `csp-report.ts`, route | رفع در شاخه + تست واحد |
-| SEC-14 | چند endpoint نوشتن دادهٔ کاربر/مدیر بدون محدودیت per-user بودند | محدودیت Upstash مستقل برای تغییر رمز، پروفایل، علاقه‌مندی، اعلان، آگهی، جای‌گذاری سه‌بعدی، ساختمان ذخیره‌شده، مدیریت دسته/کاربر/آگهی و حذف asset مدل | رفع در شاخه؛ CI آخرین commit در حال اجرا |
+| SEC-14 | چند endpoint نوشتن دادهٔ کاربر/مدیر بدون محدودیت per-user بودند | محدودیت Upstash مستقل برای تغییر رمز، پروفایل، علاقه‌مندی، اعلان، آگهی، جای‌گذاری سه‌بعدی، ساختمان ذخیره‌شده، مدیریت دسته/کاربر/آگهی، تعمیر CORS و حذف asset مدل | رفع در شاخه + CI کامل موفق |
 
-| DEP-01 | npm audit در Next/Prisma/Zod/Vitest و وابستگی Effect هشدارهای Critical/High نشان می‌داد | ارتقای Next 16.4.6، Prisma 7.10.1، Zod 4.6.7، Vitest 5.1.2؛ override محدود برای @prisma/config → effect 3.22.1؛ lockfile از npm بازتولید شد | audit نهایی all و production: صفر هشدار؛ CI نهایی لازم است |
+| DEP-01 | npm audit در Next/Prisma/Zod/Vitest و وابستگی Effect هشدارهای Critical/High نشان می‌داد | ارتقای Next 16.4.6، Prisma 7.10.1، Zod 4.6.7، Vitest 5.1.2؛ override محدود برای @prisma/config → effect 3.22.1؛ lockfile از npm بازتولید شد | audit all و production: صفر هشدار + CI کامل موفق |
 
 
 
@@ -41,11 +41,11 @@
 
 ## P2 — منطق و عملکرد
 
-| AGENT-01 | ثبت‌نام با نقش AGENT بدون ساخت AgentProfile انجام می‌شد و تأیید پروفایل مسیر مدیریتی نداشت | ساخت پروفایل خالی/تأییدنشده هنگام ثبت‌نام یا تغییر نقش، تکمیل اطلاعات در داشبورد و تأیید/لغو تأیید توسط مدیر فعال؛ دایرکتوری فقط مشاوران فعال و تأییدشده را نمایش می‌دهد | رفع در شاخه؛ CI لازم است |
+| AGENT-01 | ثبت‌نام با نقش AGENT بدون ساخت AgentProfile انجام می‌شد و تأیید پروفایل مسیر مدیریتی نداشت | ساخت پروفایل خالی/تأییدنشده هنگام ثبت‌نام یا تغییر نقش، تکمیل اطلاعات در داشبورد و تأیید/لغو تأیید توسط مدیر فعال؛ دایرکتوری فقط مشاوران فعال و تأییدشده را نمایش می‌دهد | رفع در شاخه + CI کامل موفق |
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
 |---|---|---|---|
-| MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع کد؛ CI روی آخرین commit لازم است |
+| MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع در شاخه + CI کامل موفق |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
 | MSG-03 | badge پیام‌ها تعداد کل پیام‌های طرف مقابل را unread نشان می‌داد | شمارش فقط پیام‌های ورودی بعد از `ConversationParticipant.lastReadAt`؛ `message.service.ts` | رفع در شاخه + تست واحد |
 | GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق رشته‌ای تومان به ریال فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
@@ -90,7 +90,7 @@
 - Commitهای `1f92079`, `bb9e8e2`: جداسازی کلیدهای staging/final در آپلود مستقیم مدل و تست توکن.
 - CI شماره ۳۸ روی snapshot قدیمی با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` موفق بود (Unit، Build، Docker targets و E2E).
 - CI روی snapshot `a10ec98` مراحل تا Compose config را گذرانده و Docker/E2E هنوز در حال اجرا بود.
-- CI روی head `bd78b41` همه مراحل تا Seed را گذراند؛ Build و Docker/E2E برای snapshotهای قبلی نیز موفق بوده‌اند.
-- Lockfile روی head `79e4aeb` بازتولید و npm audit نهایی روی runner برای all/production برابر صفر شد.
-- اجرای PR روی commit bot نیازمند approval شد؛ CI عادی روی commit بعدی باید Next/Vitest جدید و lockfile نهایی را تأیید کند.
+- CI شماره ۸۴ روی head `67aea8481026a0d272fbd4e18e99b49999cfe96a` با موفقیت کامل تمام شد: ۳۱ فایل تست، ۳۴۴ تست واحد، ۳۶ تست E2E، Next build، Compose validation و هر دو Docker production target.
+- در همان CI، npm audit برای کل وابستگی‌ها و وابستگی‌های Production هر دو صفر vulnerability گزارش کردند.
+- commit شامل rate limit endpointهای نوشتن و اصلاح locator تست نقشه بود؛ هیچ مرحله‌ای شکست نخورد.
 - Production deploy انجام نشده است.
