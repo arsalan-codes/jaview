@@ -1,10 +1,44 @@
 import { join } from "node:path";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 
 import { describe, expect, it } from "vitest";
 
 import { LocalStorageAdapter, localUploadDir } from "@/lib/storage";
 
 describe("local storage", () => {
+  it("supports metadata and streamed byte ranges", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "jaview-storage-range-"));
+    const adapter = new LocalStorageAdapter(directory);
+    const key = "2026/1760000000000-ab12cd34.bin";
+    try {
+      await adapter.put(key, Buffer.from("0123456789"), "application/octet-stream");
+
+      await expect(adapter.head(key)).resolves.toMatchObject({
+        contentType: "application/octet-stream",
+        contentLength: 10,
+      });
+
+      const object = await adapter.read(key, { start: 2, end: 5 });
+      expect(object).not.toBeNull();
+      expect(object?.contentLength).toBe(4);
+      expect(object?.contentRange).toBe("bytes 2-5/10");
+      await expect(new Response(object!.stream).text()).resolves.toBe("2345");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("returns null metadata and content for missing keys", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "jaview-storage-missing-"));
+    const adapter = new LocalStorageAdapter(directory);
+    try {
+      await expect(adapter.head("2026/1760000000000-missing.bin")).resolves.toBeNull();
+      await expect(adapter.read("2026/1760000000000-missing.bin")).resolves.toBeNull();
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
   it("hands out same-origin paths, not absolute URLs", () => {
     const adapter = new LocalStorageAdapter("/srv/uploads");
 
