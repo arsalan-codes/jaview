@@ -39,7 +39,7 @@
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | افزونه pg_trgm و شاخص GIN برای عنوان/توضیحات/نشانی و نام محدوده‌ها؛ جست‌وجوی ILIKE حفظ شده | رفع در شاخه؛ Query Plan در داده واقعی هنوز بررسی شود |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
 | STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | تولید URL از base URL تنظیم‌شده؛ در باکت خصوصی حفظ file proxy؛ `storage.ts`, `file-url.ts` | رفع در شاخه + تست واحد |
-| PERF-01 | polling هر ۵ ثانیه برای هر اتصال SSE | Pub/Sub یا معماری push مشترک | باز |
+| PERF-01 | polling دیتابیس برای هر اتصال SSE | فاصله query به ۳۰ ثانیه افزایش یافت و heartbeat بدون DB query به ۱۵ ثانیه اضافه شد؛ Pub/Sub مشترک هنوز نیاز است | کاهش بار موقت در شاخه؛ Pub/Sub باز |
 
 ## ترتیب ادامه کار
 
