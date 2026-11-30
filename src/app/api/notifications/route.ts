@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseQuery } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -41,6 +42,7 @@ export const GET = apiHandler(async (request: Request) => {
 
 export const PATCH = apiHandler(async () => {
   const user = await requireUser();
+  await enforceRateLimit(`user:${user.id}:notifications-mark-read`, 20, 60_000);
   await prisma.notification.updateMany({
     where: { userId: user.id, readAt: null },
     data: { readAt: new Date() },
