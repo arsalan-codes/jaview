@@ -21,6 +21,15 @@ serverless) + **Cloudflare R2 یا AWS S3** (فایل‌های آپلودی — 
 می‌شود؛ با connection string پُل‌شده Neon سازگار است و نیازی به
 درایور جداگانه نیست.
 
+## پیکربندی نقشه پشتیبان
+
+برای سوییچ خودکار هنگام اختلال سرویس اصلی، یک tile/style provider دوم (ترجیحاً self-hosted یا سرویسی با مجوز مناسب استفاده تجاری) انتخاب کنید و URL و Attribution رسمی آن را در تنظیمات محیط وارد کنید:
+
+- `NEXT_PUBLIC_MAP_FALLBACK_STYLE_URL` و `NEXT_PUBLIC_MAP_FALLBACK_ATTRIBUTION` برای MapLibre، نقشه انتخاب موقعیت و نقشه سه‌بعدی.
+- `NEXT_PUBLIC_MAP_FALLBACK_TILE_URL` و `NEXT_PUBLIC_MAP_FALLBACK_TILE_ATTRIBUTION` برای نقشه دوبعدی Leaflet.
+
+هر جفت باید هم‌زمان تنظیم شود. پس از چند خطای بارگذاری استایل یا tile، نقشه به provider دوم سوییچ می‌کند. Attribution سرویس پشتیبان باید همیشه قابل‌مشاهده باشد. مقدارهای `NEXT_PUBLIC_*` در زمان Build وارد bundle می‌شوند؛ پس از تغییرشان Redeploy لازم است.
+
 ## دسترسی عمومی Docker و Reverse Proxy
 
 سرویس اپ در Compose فقط روی `127.0.0.1` منتشر می‌شود تا مستقیم در اینترنت در دسترس نباشد. Nginx/Caddy یا Reverse Proxy معادل را روی همان میزبان قرار دهید و هدر `X-Forwarded-For` را با IP واقعی client به upstream ارسال کنید. مقدار پیش‌فرض `TRUSTED_PROXY_HOPS=1` برای یک proxy است؛ اگر زنجیره چند hop دارد، تعداد proxyهای واقعاً مورداعتماد را تنظیم کنید. اپ نباید هدرهای forwarding ارسالی مستقیم از اینترنت را بدون proxy مورداعتماد بپذیرد.

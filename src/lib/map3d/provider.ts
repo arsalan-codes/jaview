@@ -100,6 +100,7 @@ export const SATELLITE_IMAGERY: MapProvider = {
   name: "ماهواره‌ای",
   styleUrl: "/styles/satellite.json",
   attribution: OSM_ATTRIBUTION,
+  fallback: CONFIGURED_FALLBACK,
   terrain: null,
 };
 

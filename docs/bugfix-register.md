@@ -27,7 +27,7 @@
 | OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه (نیازمند CI Docker) |
 | MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی و دکمه تلاش مجدد | رفع در شاخه (نیازمند تست مرورگر) |
 | FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | پاسخ HEAD بدون body اصلاح شد؛ Range request و مسیر CDN/private signed URL هنوز باید پیاده شود | بخشی رفع شد؛ ادامه باز |
-| MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | Provider جایگزین و تست خطای شبکه | باز |
+| MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | fallback قابل‌تنظیم style/tile با Attribution؛ سوییچ پس از چند خطای شبکه در MapLibre و Leaflet | رفع کد؛ provider دوم در Production باید تنظیم شود |
 
 ## P2 — منطق و عملکرد
 
@@ -45,7 +45,7 @@
 
 1. تنظیم متغیرهای Upstash در Production؛ سپس SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
-3. تست مرورگر MAP-01 و خطایابی Tile/Style.
+3. تنظیم provider پشتیبان در Production و تست مرورگر MAP-01/MAP-02.
 4. بررسی Query Plan جست‌وجو روی داده واقعی.
 5. FILE-01 و PERF-01؛ بررسی Query Plan جست‌وجو در حجم واقعی داده.
 
