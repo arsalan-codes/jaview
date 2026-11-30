@@ -82,30 +82,85 @@ async function assertParticipant(user: AuthUser, conversationId: string) {
   if (!participant) throw forbidden("شما عضوی از این گفتگو نیستید.");
 }
 
-export async function listMessages(user: AuthUser, conversationId: string) {
+export type MessagePageOptions = {
+  limit?: number;
+  beforeId?: string;
+  afterId?: string;
+};
+
+export type MessagePage = {
+  messages: Awaited<ReturnType<typeof prisma.message.findMany>>;
+  hasMore: boolean;
+  nextCursor: string | null;
+};
+
+export async function listMessages(
+  user: AuthUser,
+  conversationId: string,
+  options: MessagePageOptions = {},
+): Promise<MessagePage> {
   await assertParticipant(user, conversationId);
 
-  // The chat polls this endpoint. Fetching the oldest 200 meant that
-  // every conversation eventually stopped showing new messages once it
-  // grew beyond that limit. Fetch the latest window, then restore
-  // chronological order for the client.
-  const latestMessages = await prisma.message.findMany({
-    where: { conversationId },
+  const limit = Math.max(1, Math.min(options.limit ?? 100, 100));
+  if (options.beforeId && options.afterId) {
+    throw forbidden("نشانگر صفحه‌بندی پیام نامعتبر است.");
+  }
+
+  const cursorId = options.beforeId ?? options.afterId;
+  const cursor = cursorId
+    ? await prisma.message.findFirst({
+        where: { id: cursorId, conversationId },
+        select: { id: true, createdAt: true },
+      })
+    : null;
+  if (cursorId && !cursor) throw notFound("نشانگر پیام پیدا نشد.");
+
+  const direction = options.afterId ? "asc" : "desc";
+  const where: {
+    conversationId: string;
+    OR?: Array<Record<string, unknown>>;
+  } = { conversationId };
+
+  if (cursor) {
+    const operator = options.afterId ? "gt" : "lt";
+    where.OR = [
+      { createdAt: { [operator]: cursor.createdAt } },
+      { createdAt: cursor.createdAt, id: { [operator]: cursor.id } },
+    ];
+  }
+
+  const rows = await prisma.message.findMany({
+    where,
     include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 200,
+    orderBy: [{ createdAt: direction }, { id: direction }],
+    take: limit + 1,
   });
-  const messages = latestMessages.reverse();
 
-  // Mark as read.
-  await prisma.conversationParticipant
-    .update({
-      where: { conversationId_userId: { conversationId, userId: user.id } },
-      data: { lastReadAt: new Date() },
-    })
-    .catch(() => undefined);
+  const hasMore = rows.length > limit;
+  const pageRows = rows.slice(0, limit);
+  const messages = options.beforeId || (!options.afterId && !cursor)
+    ? pageRows.reverse()
+    : pageRows;
 
-  return messages;
+  // Reading the latest thread (including the polling path) marks it read.
+  // Fetching older history alone must not clear unread state for messages
+  // the user has not yet reached.
+  if (!options.beforeId) {
+    await prisma.conversationParticipant
+      .update({
+        where: { conversationId_userId: { conversationId, userId: user.id } },
+        data: { lastReadAt: new Date() },
+      })
+      .catch(() => undefined);
+  }
+
+  return {
+    messages,
+    hasMore,
+    nextCursor: options.beforeId
+      ? messages[0]?.id ?? null
+      : messages[messages.length - 1]?.id ?? null,
+  };
 }
 
 export async function sendMessage(

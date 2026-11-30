@@ -35,7 +35,7 @@ export default async function ConversationPage({
     notFound();
   }
 
-  const messages = await listMessages(user, id);
+  const messagePage = await listMessages(user, id, { limit: 100 });
   const other = conversation.participants
     .map((p) => p.user)
     .find((u) => u.id !== user.id);
@@ -67,8 +67,9 @@ export default async function ConversationPage({
 
       <ChatRoom
         conversationId={id}
+        initialHasMore={messagePage.hasMore}
         currentUserId={user.id}
-        initialMessages={messages.map((message) => ({
+        initialMessages={messagePage.messages.map((message) => ({
           id: message.id,
           body: message.body,
           createdAt: message.createdAt,
