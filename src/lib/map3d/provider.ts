@@ -45,7 +45,8 @@ export function createMapStyleFallback(
   const candidate = styleUrl?.trim();
   const credit = attribution?.trim();
   if (!candidate || !credit) return undefined;
-  if (!candidate.startsWith("/")) {
+  const sameOriginPath = candidate.startsWith("/") && !candidate.startsWith("//");
+  if (!sameOriginPath) {
     try {
       if (new URL(candidate).protocol !== "https:") return undefined;
     } catch {
