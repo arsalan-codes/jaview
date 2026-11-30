@@ -22,6 +22,8 @@
 | SEC-11 | ارسال انبوه پیام و ساخت گفتگوی متعدد بدون محدودیت per-user | Rate Limit مشترک روی POST پیام و ایجاد گفتگو، پیش از نوشتن DB | رفع در شاخه؛ کلید Upstash در Production لازم است |
 | SEC-12 | تغییر هم‌زمان نقش/وضعیت یا حذف چند مدیر می‌توانست آخرین مدیر فعال را حذف کند | قفل تراکنشی PostgreSQL مشترک برای role/status/delete و تست رقابت منطقی؛ `admin.service.ts`, `admin-service.test.ts` | رفع در شاخه؛ CI جدید در حال اجرا |
 | SEC-13 | CSP report collector قالب‌های رایج مرورگر را درست parse نمی‌کرد و بدنه بدون سقف خوانده می‌شد | پشتیبانی از legacy و Reporting API، سقف ۸KiB، حذف query/payload حساس و تست parser؛ `csp-report.ts`, route | رفع در شاخه + تست واحد |
+| DEP-01 | npm audit در Next/Prisma/Zod/Vitest و وابستگی Effect هشدارهای Critical/High نشان می‌داد | ارتقای Next 16.4.6، Prisma 7.10.1، Zod 4.6.7، Vitest 5.1.2؛ override محدود برای @prisma/config → effect 3.22.1؛ lockfile از npm بازتولید شد | audit نهایی all و production: صفر هشدار؛ CI نهایی لازم است |
+
 
 
 ## P1 — استقرار و پایداری
@@ -52,7 +54,7 @@
 
 ## ترتیب ادامه کار
 
-1. تنظیم متغیرهای Upstash در Production؛ سپس SEC-08 (CSP اجرایی).
+1. اجرای CI کامل روی lockfile جدید و تست Vitest 5؛ سپس تنظیم متغیرهای Upstash در Production و SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تنظیم provider پشتیبان در Production و شبیه‌سازی outage برای MAP-01/MAP-02.
 4. بررسی Query Plan جست‌وجو روی داده واقعی.
@@ -86,6 +88,7 @@
 - Commitهای `1f92079`, `bb9e8e2`: جداسازی کلیدهای staging/final در آپلود مستقیم مدل و تست توکن.
 - CI شماره ۳۸ روی snapshot قدیمی با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` موفق بود (Unit، Build، Docker targets و E2E).
 - CI روی snapshot `a10ec98` مراحل تا Compose config را گذرانده و Docker/E2E هنوز در حال اجرا بود.
-- CI روی head فعلی `bd78b41` در حال اجراست؛ تا سبزشدن همه مراحل، وضعیت این commit تأییدشده نیست.
-- برای dependency audit، مرحله جداگانه all/production-only افزوده شده؛ فهرست advisoryها هنوز استخراج و triage نشده است.
+- CI روی head `bd78b41` همه مراحل تا Seed را گذراند؛ Build و Docker/E2E برای snapshotهای قبلی نیز موفق بوده‌اند.
+- Lockfile روی head `79e4aeb` بازتولید و npm audit نهایی روی runner برای all/production برابر صفر شد.
+- اجرای PR روی commit bot نیازمند approval شد؛ CI عادی روی commit بعدی باید Next/Vitest جدید و lockfile نهایی را تأیید کند.
 - Production deploy انجام نشده است.
