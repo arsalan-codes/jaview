@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 import { forbidden, notFound } from "@/lib/errors";
 import type { AuthUser } from "@/lib/rbac";
 
@@ -89,7 +90,9 @@ export type MessagePageOptions = {
 };
 
 export type MessagePage = {
-  messages: Awaited<ReturnType<typeof prisma.message.findMany>>;
+  messages: Prisma.MessageGetPayload<{
+    include: { sender: { select: { id: true; name: true; avatarUrl: true } } };
+  }>[];
   hasMore: boolean;
   nextCursor: string | null;
 };
@@ -116,17 +119,18 @@ export async function listMessages(
   if (cursorId && !cursor) throw notFound("نشانگر پیام پیدا نشد.");
 
   const direction = options.afterId ? "asc" : "desc";
-  const where: {
-    conversationId: string;
-    OR?: Array<Record<string, unknown>>;
-  } = { conversationId };
+  const where: Prisma.MessageWhereInput = { conversationId };
 
   if (cursor) {
-    const operator = options.afterId ? "gt" : "lt";
-    where.OR = [
-      { createdAt: { [operator]: cursor.createdAt } },
-      { createdAt: cursor.createdAt, id: { [operator]: cursor.id } },
-    ];
+    where.OR = options.afterId
+      ? [
+          { createdAt: { gt: cursor.createdAt } },
+          { createdAt: cursor.createdAt, id: { gt: cursor.id } },
+        ]
+      : [
+          { createdAt: { lt: cursor.createdAt } },
+          { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+        ];
   }
 
   const rows = await prisma.message.findMany({
