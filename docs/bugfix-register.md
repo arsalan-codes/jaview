@@ -22,6 +22,8 @@
 | SEC-11 | ارسال انبوه پیام و ساخت گفتگوی متعدد بدون محدودیت per-user | Rate Limit مشترک روی POST پیام و ایجاد گفتگو، پیش از نوشتن DB | رفع در شاخه؛ کلید Upstash در Production لازم است |
 | SEC-12 | تغییر هم‌زمان نقش/وضعیت یا حذف چند مدیر می‌توانست آخرین مدیر فعال را حذف کند | قفل تراکنشی PostgreSQL مشترک برای role/status/delete و تست رقابت منطقی؛ `admin.service.ts`, `admin-service.test.ts` | رفع در شاخه؛ CI جدید در حال اجرا |
 | SEC-13 | CSP report collector قالب‌های رایج مرورگر را درست parse نمی‌کرد و بدنه بدون سقف خوانده می‌شد | پشتیبانی از legacy و Reporting API، سقف ۸KiB، حذف query/payload حساس و تست parser؛ `csp-report.ts`, route | رفع در شاخه + تست واحد |
+| SEC-14 | چند endpoint نوشتن دادهٔ کاربر/مدیر بدون محدودیت per-user بودند | محدودیت Upstash مستقل برای تغییر رمز، پروفایل، علاقه‌مندی، اعلان، آگهی، جای‌گذاری سه‌بعدی، ساختمان ذخیره‌شده، مدیریت دسته/کاربر/آگهی و حذف asset مدل | رفع در شاخه؛ CI آخرین commit در حال اجرا |
+
 | DEP-01 | npm audit در Next/Prisma/Zod/Vitest و وابستگی Effect هشدارهای Critical/High نشان می‌داد | ارتقای Next 16.4.6، Prisma 7.10.1، Zod 4.6.7، Vitest 5.1.2؛ override محدود برای @prisma/config → effect 3.22.1؛ lockfile از npm بازتولید شد | audit نهایی all و production: صفر هشدار؛ CI نهایی لازم است |
 
 
@@ -54,7 +56,7 @@
 
 ## ترتیب ادامه کار
 
-1. اجرای CI کامل روی lockfile جدید و تست Vitest 5؛ سپس تنظیم متغیرهای Upstash در Production و SEC-08 (CSP اجرایی).
+1. اجرای CI کامل روی lockfile جدید، endpoint limiterها و E2E نقشه؛ سپس تنظیم متغیرهای Upstash در Production و SEC-08 (CSP اجرایی).
 2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
 3. تنظیم provider پشتیبان در Production و شبیه‌سازی outage برای MAP-01/MAP-02.
 4. بررسی Query Plan جست‌وجو روی داده واقعی.
