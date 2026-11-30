@@ -227,7 +227,12 @@ export async function presignModelUpload(
       ? "model/gltf+json"
       : "model/gltf-binary");
 
+  // The browser receives a PUT URL for a temporary staging key only.
+  // The permanent key is separately signed into the token and is never
+  // exposed to the browser, so an unexpired PUT URL cannot mutate a
+  // validated ModelAsset after confirmation.
   const key = generateStorageKey(mimeType, input.name);
+  const finalKey = generateStorageKey(mimeType, input.name);
   const uploadUrl = await getStorage().presignPut?.(key, mimeType);
 
   if (!uploadUrl) {
@@ -235,18 +240,16 @@ export async function presignModelUpload(
   }
 
   const uploadToken = createModelUploadToken({
-    key, ownerId: user.id, name: input.name, size: input.size, mimeType,
+    key, finalKey, ownerId: user.id, name: input.name, size: input.size, mimeType,
   });
   logger.info("Model presigned upload issued", { userId: user.id, key, size: input.size });
   return { mode: "direct" as const, key, uploadUrl, contentType: mimeType, uploadToken };
 }
 
 /**
- * Step 2 of the direct flow: the bytes are already in the bucket under
- * `key` (placed via the pre-authorized PUT). Download them, run the
- * exact same server validation as the multipart path, and only then
- * create the record. A rejected confirm deletes the stored object —
- * rejected uploads leave nothing behind.
+ * Step 2 of the direct flow: bytes arrive at a temporary key. The server
+ * validates the bytes and copies them into a different, server-only final
+ * key before the database record is created.
  */
 export async function confirmModelUpload(
   user: AuthUser,
@@ -256,40 +259,74 @@ export async function confirmModelUpload(
   const claims = verifyModelUploadToken(input.uploadToken, {
     key, ownerId: user.id, name: input.name, size: input.size,
   });
-  // A key is public in the final file URL. It is not proof of upload ownership.
   if (!claims) throw forbidden("مجوز تأیید این آپلود معتبر نیست یا منقضی شده است.");
-  if (!isStorableKey(key)) throw validationError("کلید فایل نامعتبر است.");
+  if (!isStorableKey(key) || !isStorableKey(claims.finalKey)) {
+    throw validationError("کلید فایل آپلود نامعتبر است.");
+  }
 
-  const existing = await prisma.modelAsset.findUnique({ where: { key }, select: { id: true } });
-  if (existing) throw conflict("این فایل قبلاً به‌عنوان مدل ثبت شده است.");
+  const finalKey = claims.finalKey;
+  const existing = await prisma.modelAsset.findUnique({
+    where: { key: finalKey },
+    select: { id: true },
+  });
+  if (existing) throw conflict("این آپلود قبلاً تأیید شده است.");
 
   assertAcceptable({ name: claims.name, type: claims.mimeType, size: claims.size });
   const storage = getStorage();
   const bytes = await storage.readBuffer(key);
-  if (!bytes) throw notFound("فایل در انبار پیدا نشد؛ دوباره آپلود کنید.");
+  if (!bytes) throw notFound("فایل موقت آپلود پیدا نشد؛ دوباره آپلود کنید.");
   if (bytes.length !== claims.size) {
     await storage.delete(key);
-    throw validationError("حجم فایل با ثبت اولیه هم‌خوان نیست؛ دوباره آپلود کنید.");
+    throw validationError("حجم فایل با ثبت اولیه هم‌خوانی ندارد؛ دوباره آپلود کنید.");
   }
 
   const report = validateGltf(bytes, { maxSizeBytes: modelSizeLimitBytes() });
   if (!report.valid) {
     await storage.delete(key);
     logger.warn("Direct model validation failed", { userId: user.id, key, errors: report.errors });
-    throw validationError("فایل مدل از اعتبارسنجی سرور رد نشد.",
-      report.errors.map((message) => ({ path: "file", message })));
+    throw validationError(
+      "فایل مدل از اعتبارسنجی سرور رد نشد.",
+      report.errors.map((message) => ({ path: "file", message })),
+    );
   }
 
-  const asset = await prisma.modelAsset.create({
-    data: {
-      ownerId: user.id, key, name: claims.name, size: bytes.length,
-      mimeType: claims.mimeType, checksum: report.checksum, status: "ready",
-      boundingBox: report.boundingBox
-        ? (JSON.parse(JSON.stringify(report.boundingBox)) as object)
-        : undefined,
-      triangleCount: report.triangles, textureCount: report.textureCount,
-    },
+  // The presigned URL can only mutate the staging key. The final key is
+  // written server-side after validation and never exposed to the browser.
+  await storage.put(finalKey, bytes, claims.mimeType);
+
+  let asset;
+  try {
+    asset = await prisma.modelAsset.create({
+      data: {
+        ownerId: user.id, key: finalKey, name: claims.name, size: bytes.length,
+        mimeType: claims.mimeType, checksum: report.checksum, status: "ready",
+        boundingBox: report.boundingBox
+          ? (JSON.parse(JSON.stringify(report.boundingBox)) as object)
+          : undefined,
+        triangleCount: report.triangles, textureCount: report.textureCount,
+      },
+    });
+  } catch (error) {
+    // Concurrent confirmation can race on the same unique final key.
+    // Keep the object if another request successfully registered it.
+    const committed = await prisma.modelAsset.findUnique({
+      where: { key: finalKey },
+      select: { id: true },
+    }).catch(() => null);
+    if (!committed) await storage.delete(finalKey).catch(() => undefined);
+    throw error;
+  }
+
+  // The URL remains valid only for the staging key. Delete its object after
+  // registration; a late PUT can recreate only an unreferenced temp object.
+  await storage.delete(key).catch((error) => {
+    logger.warn("Temporary model upload cleanup failed", {
+      userId: user.id,
+      key,
+      message: error instanceof Error ? error.message : String(error),
+    });
   });
+
   logger.info("Model asset confirmed (direct upload)", {
     assetId: asset.id, userId: user.id, size: bytes.length, triangles: report.triangles,
   });

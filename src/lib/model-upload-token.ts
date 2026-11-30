@@ -3,7 +3,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 /** Short-lived proof for one direct-to-storage model upload. */
 const TOKEN_TTL_MS = 15 * 60 * 1000;
 export type ModelUploadTokenInput = {
-  key: string; ownerId: string; name: string; size: number; mimeType: string;
+  key: string; finalKey: string; ownerId: string; name: string; size: number; mimeType: string;
 };
 type Claims = ModelUploadTokenInput & { expiresAt: number; nonce: string };
 
@@ -31,7 +31,7 @@ export function verifyModelUploadToken(
     if (wanted.length !== actual.length || !timingSafeEqual(wanted, actual)) return null;
     const c = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<Claims>;
     if (
-      typeof c.key !== "string" || typeof c.ownerId !== "string" || typeof c.name !== "string" ||
+      typeof c.key !== "string" || typeof c.finalKey !== "string" || typeof c.ownerId !== "string" || typeof c.name !== "string" ||
       typeof c.size !== "number" || !Number.isSafeInteger(c.size) || typeof c.mimeType !== "string" ||
       typeof c.expiresAt !== "number" || !Number.isFinite(c.expiresAt) || c.expiresAt <= Date.now() ||
       typeof c.nonce !== "string" || c.key !== expected.key || c.ownerId !== expected.ownerId ||

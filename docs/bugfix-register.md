@@ -18,6 +18,7 @@
 | SEC-07 | Rate Limit حافظه‌ای بین Function Instanceها مشترک نیست و تعدادی endpoint عملیات async را بدون await فراخوانی می‌کردند | Upstash با Lua اتمیک؛ تمام endpointهای auth، upload/model و CSP اکنون پیش از ادامه درخواست limiter را await می‌کنند | رفع در شاخه؛ کلیدهای Upstash در Production هنوز لازم‌اند |
 | SEC-08 | CSP فقط در حالت Report-Only | تحلیل گزارش، nonce/hash و انتقال کنترل‌شده به CSP اجرایی | باز |
 | SEC-09 | عنوان آگهی کاربر در Leaflet Popup بدون escaping به HTML تزریق می‌شد | استفاده از DOM node و `textContent` به‌جای رشته HTML؛ `map-view.tsx` | رفع در شاخه |
+| SEC-10 | URL امضاشده PUT پس از تأیید همچنان می‌توانست محتوای کلید دائمی مدل را تغییر دهد | جداسازی staging/final key؛ URL فقط staging را می‌نویسد و سرور پس از اعتبارسنجی bytes را به final key کپی می‌کند؛ `model.service.ts`, `model-upload-token.ts` | رفع در شاخه + تست توکن |
 
 ## P1 — استقرار و پایداری
 

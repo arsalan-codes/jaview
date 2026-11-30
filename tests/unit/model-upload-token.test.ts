@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelUploadToken, verifyModelUploadToken } from "@/lib/model-upload-token";
 
 const upload = {
-  key: "2026/1790000000000-a1b2c3d4.glb",
+  key: "2026/1790000000000-staging.glb",
+  finalKey: "2026/1790000000001-final.glb",
   ownerId: "owner-1", name: "building.glb", size: 1024, mimeType: "model/gltf-binary",
 };
 
