@@ -29,6 +29,29 @@ describe("local storage", () => {
     }
   });
 
+  it("rejects sibling-prefix traversal for read, write and delete", async () => {
+    const parent = await mkdtemp(join(tmpdir(), "jaview-storage-root-"));
+    const root = join(parent, "uploads");
+    const sibling = join(parent, "uploads-evil");
+    const secretPath = join(sibling, "secret.bin");
+    const { mkdir, readFile, writeFile } = await import("node:fs/promises");
+    const adapter = new LocalStorageAdapter(root);
+    try {
+      await mkdir(sibling, { recursive: true });
+      await writeFile(secretPath, "secret");
+
+      await expect(adapter.readBuffer("../uploads-evil/secret.bin")).resolves.toBeNull();
+      await expect(adapter.read("../uploads-evil/secret.bin")).resolves.toBeNull();
+      await expect(adapter.put("../uploads-evil/new.bin", Buffer.from("pwned"), "application/octet-stream"))
+        .rejects.toThrow(/outside the upload dir/);
+
+      await adapter.delete("../uploads-evil/secret.bin");
+      await expect(readFile(secretPath, "utf8")).resolves.toBe("secret");
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  });
+
   it("returns null metadata and content for missing keys", async () => {
     const directory = await mkdtemp(join(tmpdir(), "jaview-storage-missing-"));
     const adapter = new LocalStorageAdapter(directory);

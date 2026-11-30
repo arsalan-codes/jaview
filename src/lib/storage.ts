@@ -156,8 +156,10 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   async delete(key: string): Promise<void> {
+    const absolute = this.resolveKey(key);
+    if (!absolute) return;
     try {
-      rmSync(join(this.uploadDir, key), { force: true });
+      rmSync(absolute, { force: true });
     } catch (error) {
       logger.warn("Local file delete failed", {
         key,
@@ -229,9 +231,8 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   async readBuffer(key: string): Promise<Buffer | null> {
-    // Traversal guard: the resolved path must stay inside the upload dir.
-    const absolute = resolve(join(this.uploadDir, key));
-    if (!absolute.startsWith(resolve(this.uploadDir))) return null;
+    const absolute = this.resolveKey(key);
+    if (!absolute) return null;
     try {
       const { readFile } = await import("node:fs/promises");
       return await readFile(absolute);
@@ -241,9 +242,8 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   async put(key: string, buffer: Buffer, contentType: string): Promise<void> {
-    // Traversal guard: the resolved path must stay inside the upload dir.
-    const absolute = resolve(join(this.uploadDir, key));
-    if (!absolute.startsWith(resolve(this.uploadDir))) {
+    const absolute = this.resolveKey(key);
+    if (!absolute) {
       throw new Error(`refusing to write outside the upload dir: ${key}`);
     }
     mkdirSync(join(absolute, ".."), { recursive: true });
