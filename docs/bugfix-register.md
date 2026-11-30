@@ -35,6 +35,7 @@
 |---|---|---|---|
 | MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع کد؛ CI روی آخرین commit لازم است |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
+| MSG-03 | badge پیام‌ها تعداد کل پیام‌های طرف مقابل را unread نشان می‌داد | شمارش فقط پیام‌های ورودی بعد از `ConversationParticipant.lastReadAt`؛ `message.service.ts` | رفع در شاخه + تست واحد |
 | GEO-01 | مبالغ در برنامه تومان‌اند اما Structured Data مقدار خام را IRR معرفی می‌کرد | تبدیل دقیق رشته‌ای تومان به ریال فقط در Schema.org؛ `format.ts`, صفحه جزئیات و توضیح schema | رفع در شاخه + تست واحد |
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | افزونه pg_trgm و شاخص GIN برای عنوان/توضیحات/نشانی و نام محدوده‌ها؛ جست‌وجوی ILIKE حفظ شده | رفع در شاخه؛ Query Plan در داده واقعی هنوز بررسی شود |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
