@@ -26,8 +26,6 @@
 
 | DEP-01 | npm audit در Next/Prisma/Zod/Vitest و وابستگی Effect هشدارهای Critical/High نشان می‌داد | ارتقای Next 16.4.6، Prisma 7.10.1، Zod 4.6.7، Vitest 5.1.2؛ override محدود برای @prisma/config → effect 3.22.1؛ lockfile از npm بازتولید شد | audit all و production: صفر هشدار + CI کامل موفق |
 
-
-
 ## P1 — استقرار و پایداری
 
 | شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
@@ -41,10 +39,9 @@
 
 ## P2 — منطق و عملکرد
 
-| AGENT-01 | ثبت‌نام با نقش AGENT بدون ساخت AgentProfile انجام می‌شد و تأیید پروفایل مسیر مدیریتی نداشت | ساخت پروفایل خالی/تأییدنشده هنگام ثبت‌نام یا تغییر نقش، تکمیل اطلاعات در داشبورد و تأیید/لغو تأیید توسط مدیر فعال؛ دایرکتوری فقط مشاوران فعال و تأییدشده را نمایش می‌دهد | رفع در شاخه + CI کامل موفق |
-
-| شناسه | مسئله | اصلاح پیشنهادی | وضعیت |
+| شناسه | مسئله | اصلاح / فایل‌ها | وضعیت |
 |---|---|---|---|
+| AGENT-01 | ثبت‌نام با نقش AGENT بدون ساخت AgentProfile انجام می‌شد و تأیید پروفایل مسیر مدیریتی نداشت | ساخت پروفایل خالی/تأییدنشده هنگام ثبت‌نام یا تغییر نقش، تکمیل اطلاعات در داشبورد و تأیید/لغو تأیید توسط مدیر فعال؛ دایرکتوری فقط مشاوران فعال و تأییدشده را نمایش می‌دهد | رفع در شاخه + CI کامل موفق |
 | MSG-01 | تاریخچه پیام با سقف ثابت و polling تمام پنجره پیام‌ها | cursor pagination قبل/بعد، بارگذاری پیام‌های قدیمی‌تر و polling فقط بعد از آخرین شناسه؛ `message.service.ts`, API و ChatRoom | رفع در شاخه + CI کامل موفق |
 | MSG-02 | نادیده‌گرفتن propertyId در یافتن گفت‌وگوی قبلی | محدودکردن جست‌وجوی مکالمه به همان propertyId یا null | رفع در شاخه |
 | MSG-03 | badge پیام‌ها تعداد کل پیام‌های طرف مقابل را unread نشان می‌داد | شمارش فقط پیام‌های ورودی بعد از `ConversationParticipant.lastReadAt`؛ `message.service.ts` | رفع در شاخه + تست واحد |
@@ -52,45 +49,20 @@
 | SEARCH-01 | contains روی چند ستون متنی بدون شاخص متن مناسب | افزونه pg_trgm و شاخص GIN برای عنوان/توضیحات/نشانی و نام محدوده‌ها؛ جست‌وجوی ILIKE حفظ شده | رفع در شاخه؛ Query Plan در داده واقعی هنوز بررسی شود |
 | AUDIT-01 | ثبت APPROVE برای عملیات ARCHIVE/PUBLISH | نگاشت مجزای enumهای ARCHIVE_PROPERTY و PUBLISH_PROPERTY | رفع در شاخه |
 | STORAGE-01 | رفتار STORAGE_PUBLIC_URL با متن مستندات هماهنگ نیست | تولید URL از base URL تنظیم‌شده؛ در باکت خصوصی حفظ file proxy؛ `storage.ts`, `file-url.ts` | رفع در شاخه + تست واحد |
-| PERF-01 | polling دیتابیس برای هر اتصال SSE | فاصله query به ۳۰ ثانیه افزایش یافت و heartbeat بدون DB query به ۱۵ ثانیه اضافه شد؛ Pub/Sub مشترک هنوز نیاز است | کاهش بار موقت در شاخه؛ Pub/Sub باز |
+| PERF-01 | polling دیتابیس برای هر اتصال SSE | PostgreSQL `LISTEN/NOTIFY` با یک اتصال direct مشترک در هر Node process؛ trigger روی درج/خوانده‌شدن اعلان فقط userId را منتشر می‌کند؛ polling تطبیقی ۱۲۰ ثانیه‌ای به‌عنوان fallback و ۳۰ ثانیه در نبود اتصال Pub/Sub | پیاده‌سازی در این commit؛ CI و تنظیم direct connection لازم است |
 
-## ترتیب ادامه کار
+## موارد باقی‌مانده
 
-1. اجرای CI کامل روی lockfile جدید، endpoint limiterها و E2E نقشه؛ سپس تنظیم متغیرهای Upstash در Production و SEC-08 (CSP اجرایی).
-2. اجرای CI و Docker Compose برای تأیید OPS-01/02.
-3. تنظیم provider پشتیبان در Production و شبیه‌سازی outage برای MAP-01/MAP-02.
-4. بررسی Query Plan جست‌وجو روی داده واقعی.
-5. signed URL برای فایل‌های خصوصی، CSP اجرایی و Pub/Sub اعلان‌ها.
+1. **SEC-08 / CSP اجرایی:** CSP هنوز Report-Only است. قبل از enforce باید nonce/hash با MapLibre و PWA و هزینه dynamic rendering بررسی شود؛ این تغییر عمداً بدون آزمون مرورگری فعال نمی‌شود.
+2. **تنظیمات Production:** کلیدهای واقعی Upstash و Resend، provider پشتیبان نقشه و اتصال direct PostgreSQL برای اعلان‌ها باید در محیط Production تنظیم شوند. این مخزن secrets محیط را تغییر نمی‌دهد.
+3. **FILE-01:** signed URL و کنترل دسترسی فایل خصوصی و پشتیبانی Range چندبازه‌ای همچنان باز است.
+4. **SEARCH-01:** Query Plan باید روی دادهٔ واقعی و با حجم نزدیک Production بررسی شود.
 
 ## ثبت پیاده‌سازی
 
-- Commit `b664c91`: مجوز امضاشده برای تأیید آپلود مدل.
-- Commit `598ad74`: رد حساب PENDING و حذف Bootstrap مدیر از ورود/ثبت‌نام.
-- Commit `fbca071`: CLI ارتقای مدیر، امن‌سازی خروجی مدیریت کاربران و رویدادهای Audit.
-- Commit `645385c`: شمارش صحیح مثلث‌ها و تست strip/fan.
-- Commit `e21f182`: جداسازی Docker build و migration و ایمن‌سازی Compose.
-- Commit `0eaf20e`: بازیابی رمز از طریق Resend و مصرف اتمیک توکن.
-- Commit `88326d6`: retry نقشه انتخاب موقعیت.
-- Commit `92405ca`: تفکیک گفتگو بر اساس ملک و دریافت آخرین ۲۰۰ پیام.
-- Commit `35e666c`: احترام به STORAGE_PUBLIC_URL و تست CDN/private proxy.
-- Commit `a93304d`: تبدیل دقیق رشته‌ای تومان به ریال در Schema.org.
-- Commit `4125467`: migration شاخص‌های GIN/pg_trgm برای جست‌وجوی متنی.
-- Commit `9fa3d7a`: Rate Limit مشترک Upstash با Lua اتمیک؛ تنظیم کلیدها در Vercel هنوز لازم است.
-- Commit `39a5b4e`: مستندات و متغیرهای محیطی Redis.
-- Commit `eefbf76`: محدودکردن اپ Docker به loopback پشت reverse proxy.
-- Commit `eafd774`: تبدیل رشته‌ای تومان به ریال سازگار با TS target.
-- Commitهای `35eb45f`, `d710736`, `4122f75`: await صحیح limiter در CSP، مدل‌ها، chunkها و آپلود تصویر.
-- Commitهای `81bf7a8`, `84359d6`: cursor pagination، polling افزایشی گفتگو و تکمیل نوع‌گذاری API.
-- Commit `408c526`: جلوگیری از XSS در popup نقشه.
-- Commitهای `6248f26`, `b018844`, `21f1873`, `b1ee554`, `725d45e`, `fa20be3`: fallback نقشه با Attribution قابل‌تنظیم و اعتبارسنجی URL.
-- Commitهای `4fe8c41`, `b9279f0`, `48dc66f`, `1a03585`: Range parser، stream بازه‌ای Local/S3/R2، File Proxy و تست‌ها.
-- Commit `48a8325`: کاهش بار polling اعلان‌های SSE.
-- Commitهای `4b66dd7`, `82fdca3`: اصلاح شمارنده پیام‌های unread بر اساس lastReadAt و تست.
-- Commit `9248636`: بستن شکاف path traversal در Local Storage.
-- Commitهای `1f92079`, `bb9e8e2`: جداسازی کلیدهای staging/final در آپلود مستقیم مدل و تست توکن.
-- CI شماره ۳۸ روی snapshot قدیمی با head برابر `48a8325111a63fa2a509e80427a4cc66d9eae43f` موفق بود (Unit، Build، Docker targets و E2E).
-- CI روی snapshot `a10ec98` مراحل تا Compose config را گذرانده و Docker/E2E هنوز در حال اجرا بود.
-- CI شماره ۸۴ روی head `67aea8481026a0d272fbd4e18e99b49999cfe96a` با موفقیت کامل تمام شد: ۳۱ فایل تست، ۳۴۴ تست واحد، ۳۶ تست E2E، Next build، Compose validation و هر دو Docker production target.
-- در همان CI، npm audit برای کل وابستگی‌ها و وابستگی‌های Production هر دو صفر vulnerability گزارش کردند.
-- commit شامل rate limit endpointهای نوشتن و اصلاح locator تست نقشه بود؛ هیچ مرحله‌ای شکست نخورد.
+- Commitهای قبلی و اصلاحات امنیتی در تاریخچه شاخه موجودند.
+- CI شماره ۸۴ روی commit `67aea8481026a0d272fbd4e18e99b49999cfe96a` با موفقیت کامل تمام شد: ۳۱ فایل تست، ۳۴۴ تست واحد، ۳۶ تست E2E، Next build، Compose validation و هر دو Docker production target.
+- npm audit در همان CI برای کل وابستگی‌ها و وابستگی‌های Production هر دو صفر آسیب‌پذیری گزارش کرد.
+- CI شماره ۸۵ روی commit مستندات `759bd50fab1ba0cc4dee4e87adfd8d55bd0a4ee6` نیز موفق شد.
+- این تغییر Pub/Sub نیازمند اجرای مجدد CI و تنظیم optional direct connection در Production است.
 - Production deploy انجام نشده است.
