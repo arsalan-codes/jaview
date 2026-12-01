@@ -269,11 +269,23 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   async put(key: string, buffer: Buffer, contentType: string): Promise<void> {
+    const privateModel = isPrivateModelKey(key);
     const absolute = this.resolveKey(key);
     if (!absolute) {
       throw new Error(`refusing to write outside the upload dir: ${key}`);
     }
-    mkdirSync(join(absolute, ".."), { recursive: true });
+
+    if (privateModel) {
+      mkdirSync(this.modelUploadDir, { recursive: true, mode: 0o700 });
+      chmodSync(this.modelUploadDir, 0o700);
+    }
+    const parentDirectory = join(absolute, "..");
+    mkdirSync(parentDirectory, {
+      recursive: true,
+      mode: privateModel ? 0o700 : 0o755,
+    });
+    if (privateModel) chmodSync(parentDirectory, 0o700);
+
     const { writeFile } = await import("node:fs/promises");
     await writeFile(absolute, buffer, { mode: 0o600 });
     void contentType;

@@ -51,6 +51,15 @@ describe("local storage", () => {
       const modelDirectory = await stat(join(privateDir, stored.key.split("/")[0]));
       expect(modelFile.mode & 0o777).toBe(0o600);
       expect(modelDirectory.mode & 0o777).toBe(0o700);
+
+      // Chunk assembly writes the final key through put(), so that path
+      // must apply the same private directory permissions as store().
+      const assembledKey = "202612/1790000000001-assembled.glb";
+      await adapter.put(assembledKey, Buffer.from("assembled-model"), "model/gltf-binary");
+      const assembledFile = await stat(join(privateDir, assembledKey));
+      const assembledDirectory = await stat(join(privateDir, "202612"));
+      expect(assembledFile.mode & 0o777).toBe(0o600);
+      expect(assembledDirectory.mode & 0o777).toBe(0o700);
       await expect(adapter.readBuffer(stored.key)).resolves.toEqual(Buffer.from("private-model"));
     } finally {
       await rm(parent, { recursive: true, force: true });
