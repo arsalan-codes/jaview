@@ -9,6 +9,7 @@ import { isAdmin, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { generateStorageKey, getStorage } from "@/lib/storage";
 import { isStorableKey } from "@/lib/file-url";
+import { createPrivateFileUrl } from "@/lib/private-file-token";
 import { createModelUploadToken, verifyModelUploadToken } from "@/lib/model-upload-token";
 import {
   chunkKey,
@@ -98,6 +99,7 @@ export type ModelAssetDto = {
 
 export type ModelAssetRow = {
   id: string;
+  ownerId: string;
   key: string;
   name: string;
   size: number;
@@ -117,7 +119,9 @@ export function toModelAssetDto(row: ModelAssetRow): ModelAssetDto {
   return {
     id: row.id,
     name: row.name,
-    url: getStorage().publicUrl(row.key),
+    // Models always use the authenticated same-origin proxy, even when
+    // image uploads are configured with a public CDN base URL.
+    url: createPrivateFileUrl(row.key, row.ownerId),
     key: row.key,
     size: row.size,
     mimeType: row.mimeType,

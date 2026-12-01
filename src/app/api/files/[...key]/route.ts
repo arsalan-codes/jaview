@@ -1,7 +1,11 @@
 import { randomBytes } from "node:crypto";
 
-import { getStorage } from "@/lib/storage";
+import { getSessionUser } from "@/lib/auth";
+import { canReadModelFile } from "@/lib/file-access";
 import { isStorableKey } from "@/lib/file-url";
+import { verifyPrivateFileToken } from "@/lib/private-file-token";
+import { prisma } from "@/lib/prisma";
+import { getStorage } from "@/lib/storage";
 import { parseByteRangesHeader, type StorageByteRange } from "@/lib/byte-range";
 import { logger } from "@/lib/logger";
 
@@ -52,12 +56,57 @@ async function serve(
 
   try {
     const storage = getStorage();
+    const isModelFile = /\.(?:glb|gltf)$/i.test(key);
+    const modelAsset = isModelFile
+      ? await prisma.modelAsset.findUnique({
+          where: { key },
+          select: {
+            ownerId: true,
+            status: true,
+            properties: {
+              where: { status: "PUBLISHED" },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        })
+      : null;
+
+    // Model objects must have a live database record. Never expose an
+    // orphaned/staging GLB merely because its storage key is well-formed.
+    if (isModelFile && (!modelAsset || modelAsset.status !== "ready")) {
+      return new Response("Not found", { status: 404 });
+    }
+
+    const publishedModel = Boolean(modelAsset?.properties.length);
+    if (modelAsset && !publishedModel) {
+      const token = verifyPrivateFileToken(
+        new URL(request.url).searchParams.get("token"),
+        key,
+      );
+      const user = token?.ownerId === modelAsset.ownerId
+        ? null
+        : await getSessionUser();
+
+      if (!canReadModelFile({
+        ownerId: modelAsset.ownerId,
+        published: false,
+        signedOwnerId: token?.ownerId ?? null,
+        user: user ? { id: user.id, role: user.role } : null,
+      })) {
+        // Conceal whether a private model key exists.
+        return new Response("Not found", { status: 404 });
+      }
+    }
+
     const metadata = await storage.head(key);
     if (!metadata) return new Response("Not found", { status: 404 });
 
     const baseHeaders = new Headers({
       "Content-Type": metadata.contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": modelAsset && !publishedModel
+        ? "private, no-store"
+        : "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
       "Accept-Ranges": "bytes",
     });

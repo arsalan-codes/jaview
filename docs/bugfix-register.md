@@ -33,7 +33,7 @@
 | OPS-01 | Migration در Docker Build اجرا می‌شود، درحالی‌که DB زمان Build در دسترس نیست | Build بدون اتصال DB؛ سرویس `migrate` پس از healthcheck دیتابیس | رفع در شاخه + Docker build CI موفق |
 | OPS-02 | Docker Compose مقادیر پیش‌فرض ضعیف و انتشار پورت دیتابیس/اپ دارد و IP client مبهم است | الزام Secret، bind دیتابیس و اپ به loopback و اعتماد به یک Reverse Proxy مشخص | رفع در شاخه + Compose config و image builds موفق |
 | MAP-01 | LocationPicker در شکست Style مسیر Retry/خطا ندارد | Retry با backoff، پیام فارسی، تلاش مجدد دستی و استفاده از style پشتیبان در صورت تنظیم | رفع کد؛ شبیه‌سازی قطعی provider در مرورگر باقی است |
-| FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | HEAD بدون body، Range تک‌بازه‌ای و stream بازه‌ای در Local و S3/R2؛ CDN عمومی با `STORAGE_PUBLIC_URL` قابل‌تنظیم است | Range تک‌بازه‌ای و چندبازه‌ای با stream، HEAD و cache پیاده‌سازی شد؛ کنترل دسترسی/URL امضاشده برای فایل‌های خصوصی هنوز باز است |
+| FILE-01 | فایل‌ها از File Proxy می‌گذرند و Range/CDN برای فایل‌های حجیم کامل نیست | HEAD بدون body، Range تک‌بازه‌ای و stream بازه‌ای در Local و S3/R2؛ CDN عمومی با `STORAGE_PUBLIC_URL` قابل‌تنظیم است | Range تک‌بازه‌ای و چندبازه‌ای با stream و HEAD؛ مدل‌های 3D منتشرنشده فقط با HMAC token وابسته به owner/key یا نشست owner/admin و با cache خصوصی/no-store تحویل می‌شوند؛ مدل متصل به آگهی منتشرشده عمومی است؛ مدل‌ها همیشه از proxy عبور می‌کنند حتی اگر CDN عمومی تنظیم شده باشد |
 | FILE-02 | بررسی مسیر Local Storage با `startsWith(root)` مسیرهای sibling-prefix را به‌درستی رد نمی‌کرد | استفاده از `path.relative` و یک guard مشترک در read/readBuffer/write/delete؛ تست sibling traversal | رفع در شاخه + تست واحد |
 | MAP-02 | نبود Tile Provider پشتیبان در شبکه ناپایدار | fallback قابل‌تنظیم style/tile با Attribution؛ سوییچ پس از چند خطا در MapLibre و Leaflet | رفع کد؛ provider دوم در Production باید تنظیم شود و outage تست شود |
 
@@ -55,7 +55,7 @@
 
 1. **SEC-08 / CSP اجرایی:** CSP هنوز Report-Only است. قبل از enforce باید nonce/hash با MapLibre و PWA و هزینه dynamic rendering بررسی شود؛ این تغییر عمداً بدون آزمون مرورگری فعال نمی‌شود.
 2. **تنظیمات Production:** کلیدهای واقعی Upstash و Resend، provider پشتیبان نقشه و اتصال direct PostgreSQL برای اعلان‌ها باید در محیط Production تنظیم شوند. این مخزن secrets محیط را تغییر نمی‌دهد.
-3. **FILE-01:** کنترل دسترسی فایل خصوصی و URL امضاشده همچنان باز است؛ Range چندبازه‌ای در File Proxy پیاده‌سازی و در CI در حال تأیید است.
+3. **FILE-01:** کنترل دسترسی signed برای مدل‌های 3D در شاخه پیاده‌سازی شده است؛ تصاویر آگهی مطابق رفتار فعلی رسانهٔ عمومی‌اند. آزمون E2E دسترسی owner/visitor به مدل‌ها و CI کامل این commit باید تأیید شود.
 4. **SEARCH-01:** Query Plan باید روی دادهٔ واقعی و با حجم نزدیک Production بررسی شود.
 
 ## ثبت پیاده‌سازی
@@ -64,5 +64,6 @@
 - CI شماره ۸۴ روی commit `67aea8481026a0d272fbd4e18e99b49999cfe96a` با موفقیت کامل تمام شد: ۳۱ فایل تست، ۳۴۴ تست واحد، ۳۶ تست E2E، Next build، Compose validation و هر دو Docker production target.
 - npm audit در همان CI برای کل وابستگی‌ها و وابستگی‌های Production هر دو صفر آسیب‌پذیری گزارش کرد.
 - CI شماره ۸۵ روی commit مستندات `759bd50fab1ba0cc4dee4e87adfd8d55bd0a4ee6` نیز موفق شد.
-- این تغییر Pub/Sub نیازمند اجرای مجدد CI و تنظیم optional direct connection در Production است.
+- Pub/Sub از اتصال direct PostgreSQL استفاده می‌کند؛ `NOTIFICATION_PUBSUB_DATABASE_URL` اختیاری است و در صورت نبود به `DIRECT_URL` برمی‌گردد.
+- URL مدل‌های 3D با HMAC یک‌ساعته به کلید و مالک قفل شده‌اند؛ `FILE_PROXY_SECRET` مستقل اختیاری است و در نبود از `AUTH_SECRET` استفاده می‌شود.
 - Production deploy انجام نشده است.
