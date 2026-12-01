@@ -1,6 +1,8 @@
+import { randomBytes } from "node:crypto";
+
 import { getStorage } from "@/lib/storage";
 import { isStorableKey } from "@/lib/file-url";
-import { parseByteRangeHeader } from "@/lib/byte-range";
+import { parseByteRangesHeader, type StorageByteRange } from "@/lib/byte-range";
 import { logger } from "@/lib/logger";
 
 /**
@@ -10,11 +12,32 @@ import { logger } from "@/lib/logger";
  * The bucket is not publicly readable, so raw bucket URLs 401 for
  * visitors. This route authorizes the read with the server's own
  * credentials and streams the bytes. Upload keys are unique per object
- * (`<year>/<timestamp>-<random>.<ext>`), so responses are safe to cache
- * immutably. The key grammar is validated before any storage call —
- * no traversal, no bucket listing, nothing beyond our own uploads.
+ * (<year>/<timestamp>-<random>.<ext>), so responses are safe to cache
+ * immutably. The key grammar is validated before any storage call — no
+ * traversal, no bucket listing, nothing beyond our own uploads.
  */
 export const runtime = "nodejs";
+
+function multipartContentLength(
+  boundary: string,
+  contentType: string,
+  ranges: StorageByteRange[],
+  totalSize: number,
+): number {
+  const encoder = new TextEncoder();
+  let length = 0;
+  for (const range of ranges) {
+    const header =
+      `--${boundary}\r\n` +
+      `Content-Type: ${contentType}\r\n` +
+      `Content-Range: bytes ${range.start}-${range.end}/${totalSize}\r\n\r\n`;
+    length += encoder.encode(header).byteLength;
+    length += range.end - range.start + 1;
+    length += 2; // CRLF after each range body.
+  }
+  length += encoder.encode(`--${boundary}--\r\n`).byteLength;
+  return length;
+}
 
 async function serve(
   request: Request,
@@ -41,8 +64,8 @@ async function serve(
 
     const rangeHeader = request.headers.get("range");
     if (rangeHeader) {
-      const range = parseByteRangeHeader(rangeHeader, metadata.contentLength);
-      if (!range) {
+      const ranges = parseByteRangesHeader(rangeHeader, metadata.contentLength);
+      if (!ranges) {
         return new Response(null, {
           status: 416,
           headers: {
@@ -52,6 +75,78 @@ async function serve(
         });
       }
 
+      if (ranges.length > 1) {
+        const boundary = randomBytes(12).toString("hex");
+        const rangeHeaders = new Headers(baseHeaders);
+        rangeHeaders.set(
+          "Content-Type",
+          `multipart/byteranges; boundary=${boundary}`,
+        );
+        rangeHeaders.set(
+          "Content-Length",
+          String(
+            multipartContentLength(
+              boundary,
+              metadata.contentType,
+              ranges,
+              metadata.contentLength,
+            ),
+          ),
+        );
+
+        // HEAD mirrors the multipart GET metadata without opening storage streams.
+        if (request.method === "HEAD") {
+          return new Response(null, { status: 206, headers: rangeHeaders });
+        }
+
+        const encoder = new TextEncoder();
+        async function* multipartBody(): AsyncGenerator<Uint8Array> {
+          for (const range of ranges) {
+            const file = await storage.read(key, range);
+            if (!file) throw new Error("A requested file range could not be read.");
+
+            const partHeader =
+              `--${boundary}\r\n` +
+              `Content-Type: ${metadata.contentType}\r\n` +
+              `Content-Range: bytes ${range.start}-${range.end}/${metadata.contentLength}\r\n\r\n`;
+            yield encoder.encode(partHeader);
+
+            const reader = file.stream.getReader();
+            try {
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) yield value;
+              }
+            } finally {
+              await reader.cancel().catch(() => undefined);
+              reader.releaseLock();
+            }
+            yield encoder.encode("\r\n");
+          }
+          yield encoder.encode(`--${boundary}--\r\n`);
+        }
+
+        const iterator = multipartBody();
+        const body = new ReadableStream<Uint8Array>({
+          async pull(controller) {
+            try {
+              const next = await iterator.next();
+              if (next.done) controller.close();
+              else controller.enqueue(next.value);
+            } catch (error) {
+              controller.error(error);
+            }
+          },
+          async cancel() {
+            await iterator.return(undefined);
+          },
+        });
+
+        return new Response(body, { status: 206, headers: rangeHeaders });
+      }
+
+      const range = ranges[0];
       const expectedLength = range.end - range.start + 1;
       baseHeaders.set("Content-Length", String(expectedLength));
       baseHeaders.set(
