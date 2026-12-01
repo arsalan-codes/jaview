@@ -7,13 +7,9 @@ import type { NextConfig } from "next";
  * Docker build sets DOCKER_BUILD=1.
  */
 const config: NextConfig = {
-  // Do not advertise the stack via `X-Powered-By` (SEC-07).
   poweredByHeader: false,
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   experimental: {
-    // Compile lucide's per-icon imports to direct module imports — the app
-    // imports icons in ~30 files; this keeps them tree-shaken and the
-    // client bundle lean.
     optimizePackageImports: ["lucide-react"],
   },
   images: {
@@ -22,8 +18,6 @@ const config: NextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "fastly.picsum.photos" },
       { protocol: "https", hostname: "images.pexels.com" },
-      // Object storage (S3 / Cloudflare R2) when configured — the host is
-      // only known at deploy time, so it comes from the environment.
       ...(process.env.STORAGE_PUBLIC_URL
         ? [
             {
@@ -34,9 +28,6 @@ const config: NextConfig = {
         : []),
     ],
   },
-  // The credits page reads this generated file at request time with
-  // readFileSync; the trace must carry it into the serverless bundle
-  // (public/ assets are served by the CDN, not present in the lambda FS).
   outputFileTracingIncludes: {
     "/credits": ["./public/uploads/photos/credits.json"],
   },
@@ -46,8 +37,6 @@ const config: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          // SAMEORIGIN (not DENY): the PWA entry splash (/pwa-start.html)
-          // is framed by our own origin; cross-origin framing stays blocked.
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
@@ -55,12 +44,8 @@ const config: NextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
           {
-            // SEC-07: the CSP ships in Report-Only mode first — browsers
-            // report what it *would* block to /api/csp-report without
-            // anything breaking. Once the report is clean, this becomes
-            // an enforcing Content-Security-Policy (and 'unsafe-inline'
-            // scripts move to nonces). frame-ancestors mirrors the
-            // X-Frame-Options SAMEORIGIN choice: our own splash iframe.
+            // Keep CSP in Report-Only until nonce/hash support is verified
+            // against MapLibre, the PWA and static/dynamic rendering behavior.
             key: "Content-Security-Policy-Report-Only",
             value: [
               "default-src 'self'",
@@ -84,18 +69,8 @@ const config: NextConfig = {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
-      // File proxy cache policy is selected per object in the route handler:
-      // private model assets are no-store, while public media may be immutable.
-      {
-        // Locally-served uploads use content-stamped filenames.
-        source: "/uploads/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
+      // Do not define a blanket /uploads cache policy: proxy rewrites private
+      // models to /api/files, whose per-object headers control private caching.
     ];
   },
 };

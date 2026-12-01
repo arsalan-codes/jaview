@@ -55,7 +55,7 @@
 
 1. **SEC-08 / CSP اجرایی:** CSP هنوز Report-Only است. قبل از enforce باید nonce/hash با MapLibre و PWA و هزینه dynamic rendering بررسی شود؛ این تغییر عمداً بدون آزمون مرورگری فعال نمی‌شود.
 2. **تنظیمات Production:** کلیدهای واقعی Upstash و Resend، provider پشتیبان نقشه و اتصال direct PostgreSQL برای اعلان‌ها باید در محیط Production تنظیم شوند. این مخزن secrets محیط را تغییر نمی‌دهد.
-3. **FILE-01:** کنترل دسترسی signed برای مدل‌های 3D در شاخه پیاده‌سازی شده است؛ تصاویر آگهی مطابق رفتار فعلی رسانهٔ عمومی‌اند. آزمون E2E دسترسی owner/visitor به مدل‌ها و CI کامل این commit باید تأیید شود.
+3. **FILE-01:** اصلاح ذخیره‌سازی محلی و بازنویسی مسیر قدیمی `/uploads/*.glb` در شاخه اضافه شده است؛ آزمون CI نهایی باید تأیید کند. مدل‌های محلی قدیمی از public directory فقط از طریق پراکسی و پس از بررسی مالکیت خوانده می‌شوند.
 4. **SEARCH-01:** Query Plan باید روی دادهٔ واقعی و با حجم نزدیک Production بررسی شود.
 
 ## ثبت پیاده‌سازی
@@ -66,4 +66,5 @@
 - CI شماره ۸۵ روی commit مستندات `759bd50fab1ba0cc4dee4e87adfd8d55bd0a4ee6` نیز موفق شد.
 - Pub/Sub از اتصال direct PostgreSQL استفاده می‌کند؛ `NOTIFICATION_PUBSUB_DATABASE_URL` اختیاری است و در صورت نبود به `DIRECT_URL` برمی‌گردد.
 - URL مدل‌های 3D با HMAC یک‌ساعته به کلید و مالک قفل شده‌اند؛ `FILE_PROXY_SECRET` مستقل اختیاری است و در نبود از `AUTH_SECRET` استفاده می‌شود.
+- در Local/Docker، فایل‌های مدل جدید به volume مستقل خارج از `public/` می‌روند؛ برای مدل‌های قدیمی، fallback خواندن legacy در Storage فقط از مسیر API مجازشده باقی می‌ماند.
 - Production deploy انجام نشده است.

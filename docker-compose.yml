@@ -7,7 +7,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-amlakplus}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-amlakplus}
-    # Bind to loopback only. The app and migrator use the private Compose network.
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -53,11 +52,14 @@ services:
       NODE_ENV: production
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       STORAGE_UPLOAD_DIR: /app/uploads
+      MODEL_STORAGE_UPLOAD_DIR: /app/model-uploads
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - amlakplus_uploads:/app/uploads
+      - amlakplus_model_uploads:/app/model-uploads
 
 volumes:
   amlakplus_pgdata:
   amlakplus_uploads:
+  amlakplus_model_uploads:
