@@ -148,13 +148,10 @@ test.describe("3D model listing", () => {
     /* 3) visitor — the model on a street-level 3D canvas                */
     /* ---------------------------------------------------------------- */
 
-    // A fresh, cookie-less context — and with the service worker off.
-    // The agent's context has already run sw.js, whose /uploads rule is
-    // cache-first: the preview above put this very GLB into Cache
-    // Storage, so a visitor sharing that context would be served from
-    // cache with no request at all — nothing to slow down and no
-    // observable loading state. Block the SW and the file must take the
-    // network like it would for a first-time visitor.
+    // A fresh, cookie-less context with the service worker disabled.
+    // The model is now fetched through /api/files with an owner-bound
+    // token query, so match the pathname rather than assuming the URL
+    // ends in ".glb" (the signed URL has a query string).
     const visitorContext = await browser.newContext({
       baseURL: "http://localhost:3000",
       serviceWorkers: "block",
@@ -163,13 +160,16 @@ test.describe("3D model listing", () => {
 
     // Slow the file in flight: without it the 2 KB fixture is parsed
     // before any assertion could ever observe its loading state.
-    await visitorPage.route("**/*.glb", async (route) => {
+    const isModelFileUrl = (url: URL) =>
+      url.pathname.toLowerCase().endsWith(".glb");
+    await visitorPage.route((url) => isModelFileUrl(url), async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1_500));
       await route.continue();
     });
-    const firstModelRequest = visitorPage.waitForResponse((response) =>
-      response.url().endsWith(".glb"),
-    );
+    const firstModelRequest = visitorPage.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname.startsWith("/api/files/") && isModelFileUrl(url);
+    });
 
     await visitorPage.goto(`/properties/${slug}`);
     // level 1: the related-properties grid links back to this listing

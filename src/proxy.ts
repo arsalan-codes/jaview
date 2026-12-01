@@ -1,27 +1,52 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { FILE_PROXY_PREFIX, isPrivateModelKey, isStorableKey } from "@/lib/file-url";
 import { verifySessionToken } from "@/lib/session-token";
 
 /**
- * Edge proxy (spec §62): first line of defense for
- * protected areas. Performs a stateless JWT check only —
- * the dashboard/admin layouts re-verify against the DB
- * (session revoked / user disabled still redirected).
+ * Edge proxy (spec §62): first line of defense for protected areas.
+ * Dashboard/admin layouts re-verify the session against the database.
  *
- * The auth pages (/login, /register, /forgot-password) are deliberately
- * NOT redirected here. A stateless JWT survives session revocation
- * (password change/reset revoke DB rows but the cookie stays valid for
- * its full TTL), so redirecting them from the JWT would make
- * `/dashboard` → 307 `/login` → 307 `/dashboard` loop forever for a
- * user whose session no longer exists. Those pages do their own
- * authoritative `getSessionUser()` check and render the form when the
- * session is gone, which is what actually terminates the loop.
+ * The uploads branch runs before Next's public-file/static handling:
+ * - committed seed/photos are intentionally public;
+ * - ordinary generated media is served from public/uploads;
+ * - GLB/glTF URLs are rewritten to the owner/published-state-aware API;
+ * - malformed and nested temporary-chunk paths are rejected.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get("jaview_session")?.value;
 
+  if (pathname.startsWith("/uploads/")) {
+    const key = pathname.slice("/uploads/".length);
+
+    // Curated, committed site assets are intentionally public.
+    if (
+      key === "seed" ||
+      key.startsWith("seed/") ||
+      key === "photos" ||
+      key.startsWith("photos/")
+    ) {
+      return NextResponse.next();
+    }
+
+    // Reject temporary nested chunks and paths that are not generated upload keys.
+    if (!isStorableKey(key)) {
+      return new NextResponse(null, { status: 404 });
+    }
+
+    if (isPrivateModelKey(key)) {
+      // Preserve query params (including the signed file token) while
+      // intercepting legacy /uploads/... model URLs before static serving.
+      const target = request.nextUrl.clone();
+      target.pathname = `${FILE_PROXY_PREFIX}${key}`;
+      return NextResponse.rewrite(target);
+    }
+
+    return NextResponse.next();
+  }
+
+  const token = request.cookies.get("jaview_session")?.value;
   const session = token ? await verifySessionToken(token) : null;
 
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
@@ -36,5 +61,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/uploads/:path*"],
 };

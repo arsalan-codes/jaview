@@ -95,6 +95,8 @@ export class MapManager {
 
   private mapRef: MapLibreMap | null = null;
   private provider: MapProvider;
+  private attributionControl: AttributionControl | null = null;
+  private fallbackAttempted = false;
   private heightConfig: HeightConfig;
   private cameraController: CameraController | null = null;
   private interactionManager: MapInteractionManager | null = null;
@@ -161,13 +163,11 @@ export class MapManager {
       canvasContextAttributes: { antialias: true },
       attributionControl: false,
     });
-    map.addControl(
-      new AttributionControl({
-        compact: true,
-        customAttribution: this.provider.attribution,
-      }),
-      "top-left",
-    );
+    this.attributionControl = new AttributionControl({
+      compact: true,
+      customAttribution: this.provider.attribution,
+    });
+    map.addControl(this.attributionControl, "top-left");
     this.mapRef = map;
     this.cameraController = new CameraController(map, {
       center: this.options.center,
@@ -284,6 +284,7 @@ export class MapManager {
   };
 
   private handleMapError = (event: { error?: unknown }): void => {
+    if (this.styleFailed) return;
     const error = event.error as { message?: string; status?: number } | null;
     const message = error?.message ?? "خطای نامشخص نقشه";
     // A style failure shows up before any style was ever loaded AND while
@@ -311,10 +312,28 @@ export class MapManager {
         }, STYLE_RETRY_DELAYS[attempt] ?? STYLE_RETRY_DELAYS[STYLE_RETRY_DELAYS.length - 1]);
         return;
       }
+      if (!this.fallbackAttempted && this.provider.fallback) {
+        this.fallbackAttempted = true;
+        this.styleRetryCount = 0;
+        this.provider = {
+          ...this.provider,
+          styleUrl: this.provider.fallback.styleUrl,
+          attribution: this.provider.fallback.attribution,
+        };
+        this.replaceAttribution(this.provider.attribution);
+        this.styleSwitching = true;
+        try {
+          this.mapRef?.setStyle(this.provider.styleUrl);
+          return;
+        } catch {
+          // Surface the original style failure below when setStyle itself fails.
+        }
+      }
+
       this.styleFailed = true;
       this.emitError({
         code: "style-failed",
-        message: `بارگذاری استایل نقشه ناموفق بود: ${message}`,
+        message: `بارگذاری نقشه اصلی و نسخه پشتیبان ناموفق بود: ${message}`,
         cause: event.error,
       });
       return;
@@ -324,6 +343,17 @@ export class MapManager {
       console.warn("[map3d] non-fatal map error:", message);
     }
   };
+
+  private replaceAttribution(attribution: string): void {
+    const map = this.mapRef;
+    if (!map) return;
+    if (this.attributionControl) map.removeControl(this.attributionControl);
+    this.attributionControl = new AttributionControl({
+      compact: true,
+      customAttribution: attribution,
+    });
+    map.addControl(this.attributionControl, "top-left");
+  }
 
   private emitError(error: Map3DError): void {
     this.options.onEvent({ type: "error", error });
@@ -355,6 +385,8 @@ export class MapManager {
     const map = this.mapRef;
     if (!map || provider.id === this.provider.id) return false;
     this.provider = provider;
+    this.fallbackAttempted = false;
+    this.replaceAttribution(provider.attribution);
     this.styleFailed = false;
     // Track the switch so a failed load is retried/surfaced instead of
     // stranding the map on the old style with `ready` stuck at false.

@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { confirmPlacement } from "@/services/placement.service";
 
@@ -13,6 +14,7 @@ export const POST = apiHandler(
   async (_request: Request, ctx: { params: Promise<{ slug: string }> }) => {
     const { slug } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit(`user:${user.id}:placement-confirm`, 20, 60_000);
     const placement = await confirmPlacement(user, slug);
     return jsonOk({ placement });
   },

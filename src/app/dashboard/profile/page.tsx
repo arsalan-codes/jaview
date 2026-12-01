@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getSessionUser } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/dashboard/profile-form";
+import { AgentProfileForm } from "@/components/dashboard/agent-profile-form";
+import { getOwnAgentProfile } from "@/services/agent.service";
 import { SessionProvider } from "@/hooks/use-session";
 
 export const metadata: Metadata = {
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 export default async function ProfilePage() {
   const user = await getSessionUser();
   if (!user) return null;
+  const agentProfile = user.role === "AGENT" ? await getOwnAgentProfile(user) : null;
 
   return (
     <SessionProvider>
@@ -37,6 +40,21 @@ export default async function ProfilePage() {
             }}
           />
         </Card>
+        {user.role === "AGENT" && agentProfile ? (
+          <Card className="p-5 shadow-card">
+            <AgentProfileForm
+              initial={{
+                officeName: agentProfile.officeName ?? "",
+                officeAddress: agentProfile.officeAddress ?? "",
+                licenseNumber: agentProfile.licenseNumber ?? "",
+                whatsapp: agentProfile.whatsapp ?? "",
+                website: agentProfile.website ?? "",
+                bio: agentProfile.bio ?? "",
+                isVerified: agentProfile.isVerified,
+              }}
+            />
+          </Card>
+        ) : null}
       </div>
     </SessionProvider>
   );

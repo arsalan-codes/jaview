@@ -1,10 +1,15 @@
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  isNotificationPubSubConfigured,
+  subscribeToUserNotifications,
+} from "@/lib/notification-pubsub";
 
 /**
  * Server-Sent Events stream of the user's notification count.
- * The bell falls back to 60s polling if EventSource is
- * unavailable (e.g. some proxies).
+ * PostgreSQL LISTEN/NOTIFY wakes the stream promptly when configured.
+ * A slow reconciliation poll remains as a safety net; without a direct
+ * listener connection the route retains its original 30s polling behavior.
  */
 export async function GET(request: Request) {
   const user = await getSessionUser();
@@ -14,38 +19,69 @@ export async function GET(request: Request) {
 
   const encoder = new TextEncoder();
   let interval: ReturnType<typeof setInterval> | undefined;
+  let heartbeat: ReturnType<typeof setInterval> | undefined;
+  let unsubscribe: (() => void) | undefined;
   let closed = false;
+
+  const stop = () => {
+    if (closed) return;
+    closed = true;
+    if (interval) clearInterval(interval);
+    if (heartbeat) clearInterval(heartbeat);
+    unsubscribe?.();
+  };
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
+      let sending = false;
       const send = async () => {
-        if (closed) return;
+        if (closed || sending) return;
+        sending = true;
         try {
           const unreadCount = await prisma.notification.count({
             where: { userId: user.id, readAt: null },
           });
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify({ unreadCount })}\n\n`),
-          );
+          if (!closed) {
+            controller.enqueue(
+              encoder.encode(`data: ${JSON.stringify({ unreadCount })}\n\n`),
+            );
+          }
         } catch {
-          // DB hiccup — the client retries on the next tick.
+          // A DB hiccup or disconnected stream is retried by the next event/poll.
+        } finally {
+          sending = false;
         }
       };
 
+      const ping = () => {
+        if (closed) return;
+        try {
+          // SSE comments keep proxies alive without another database query.
+          controller.enqueue(encoder.encode(": keep-alive\n\n"));
+        } catch {
+          stop();
+        }
+      };
+
+      unsubscribe = subscribeToUserNotifications(user.id, () => {
+        void send();
+      });
       void send();
-      interval = setInterval(send, 5000);
+
+      const pollInterval = isNotificationPubSubConfigured()
+        ? 120_000
+        : 30_000;
+      interval = setInterval(() => void send(), pollInterval);
+      heartbeat = setInterval(ping, 15_000);
     },
     cancel() {
-      closed = true;
-      if (interval) clearInterval(interval);
+      stop();
     },
   });
 
   // Abort wiring (client disconnected mid-stream).
-  request.signal.addEventListener("abort", () => {
-    closed = true;
-    if (interval) clearInterval(interval);
-  });
+  request.signal.addEventListener("abort", stop, { once: true });
+  if (request.signal.aborted) stop();
 
   return new Response(stream, {
     headers: {

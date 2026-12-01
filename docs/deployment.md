@@ -21,6 +21,19 @@ serverless) + **Cloudflare R2 یا AWS S3** (فایل‌های آپلودی — 
 می‌شود؛ با connection string پُل‌شده Neon سازگار است و نیازی به
 درایور جداگانه نیست.
 
+## پیکربندی نقشه پشتیبان
+
+برای سوییچ خودکار هنگام اختلال سرویس اصلی، یک tile/style provider دوم (ترجیحاً self-hosted یا سرویسی با مجوز مناسب استفاده تجاری) انتخاب کنید و URL و Attribution رسمی آن را در تنظیمات محیط وارد کنید:
+
+- `NEXT_PUBLIC_MAP_FALLBACK_STYLE_URL` و `NEXT_PUBLIC_MAP_FALLBACK_ATTRIBUTION` برای MapLibre، نقشه انتخاب موقعیت و نقشه سه‌بعدی.
+- `NEXT_PUBLIC_MAP_FALLBACK_TILE_URL` و `NEXT_PUBLIC_MAP_FALLBACK_TILE_ATTRIBUTION` برای نقشه دوبعدی Leaflet.
+
+هر جفت باید هم‌زمان تنظیم شود. پس از چند خطای بارگذاری استایل یا tile، نقشه به provider دوم سوییچ می‌کند. Attribution سرویس پشتیبان باید همیشه قابل‌مشاهده باشد. مقدارهای `NEXT_PUBLIC_*` در زمان Build وارد bundle می‌شوند؛ پس از تغییرشان Redeploy لازم است.
+
+## دسترسی عمومی Docker و Reverse Proxy
+
+سرویس اپ در Compose فقط روی `127.0.0.1` منتشر می‌شود تا مستقیم در اینترنت در دسترس نباشد. Nginx/Caddy یا Reverse Proxy معادل را روی همان میزبان قرار دهید و هدر `X-Forwarded-For` را با IP واقعی client به upstream ارسال کنید. مقدار پیش‌فرض `TRUSTED_PROXY_HOPS=1` برای یک proxy است؛ اگر زنجیره چند hop دارد، تعداد proxyهای واقعاً مورداعتماد را تنظیم کنید. اپ نباید هدرهای forwarding ارسالی مستقیم از اینترنت را بدون proxy مورداعتماد بپذیرد.
+
 ## ۲. مهاجرت دیتابیس
 
 قبل از اولین دیپلوی، اسکیمارا روی Neon اجرا کنید:
@@ -168,6 +181,36 @@ node scripts/harden-demo-accounts.mjs --dry-run  # فقط گزارش
 ناشناخته می‌سازد، سشن‌ها و توکن‌های بازیابی آن را باطل می‌کند و دو
 حساب مشترکِ بی‌محتوا (`agent@example.com`, `user@example.com`) را حذف
 می‌کند. اجرای دوباره بی‌اثر است (idempotent).
+
+### Rate Limit توزیع‌شده
+
+در اجرای چندنمونه‌ای (مانند Vercel Functions) محدودکننده حافظه‌ای بین instanceها مشترک نیست. برای فعال‌کردن شمارنده اتمیک مشترک، یک دیتابیس Redis در Upstash بسازید و این دو مقدار را در Environment Variables پروژه تعریف کنید:
+
+- `UPSTASH_REDIS_REST_URL`: آدرس REST دیتابیس.
+- `UPSTASH_REDIS_REST_TOKEN`: توکن REST با دسترسی خواندن/نوشتن.
+
+هر دو مقدار باید هم‌زمان تنظیم شوند. اگر فقط یکی تنظیم شود، endpointها fail-closed خواهند شد. اگر هیچ‌کدام تنظیم نشوند، در توسعه از حافظه محلی استفاده می‌شود؛ برای Production چندنمونه‌ای حتماً Redis را فعال کنید.
+
+### ایمیل‌های تراکنشی و بازیابی رمز
+
+در تنظیمات محیط Production دو مقدار زیر را تنظیم کنید و دامنه فرستنده را در Resend تأیید کنید:
+
+- `RESEND_API_KEY`: کلید API سرویس Resend.
+- `MAIL_FROM`: فرستنده تأییدشده، مانند `Jaview <no-reply@your-domain.example>`.
+
+بدون این دو مقدار، مسیر بازیابی رمز همچنان پاسخ عمومی می‌دهد اما ایمیل ارسال نمی‌شود؛ در Production توکن استفاده‌نشده نیز نگه‌داری نخواهد شد.
+
+### ساخت اولین مدیر سیستم
+
+ابتدا حساب مالک را با ثبت‌نام عمومی بسازید و مالکیت ایمیل را خارج از این مسیر احراز کنید. سپس اپراتور دارای دسترسی مستقیم دیتابیس فرمان زیر را اجرا کند:
+
+```bash
+ADMIN_BOOTSTRAP_EMAIL="owner@example.com" \\
+CONFIRM_ADMIN_BOOTSTRAP_EMAIL="owner@example.com" \\
+DIRECT_URL="<postgres-direct-url>" npm run admin:promote
+```
+
+برای بررسی هدف بدون تغییر دیتابیس، `--dry-run` را به فرمان Node اضافه کنید. ثبت ارتقای مدیر در Activity Log ذخیره می‌شود. متغیر قدیمی `ADMIN_EMAILS` دیگر مسیر اعطای نقش نیست.
 
 ## ۵. دامنه
 

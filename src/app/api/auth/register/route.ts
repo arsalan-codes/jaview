@@ -17,7 +17,7 @@ const REGISTER_LIMIT = 10;
 const REGISTER_WINDOW_MS = 5 * 60_000;
 
 export const POST = apiHandler(async (request: Request) => {
-  enforceRateLimit(rateLimitKey("register", request), REGISTER_LIMIT, REGISTER_WINDOW_MS);
+  await enforceRateLimit(rateLimitKey("register", request), REGISTER_LIMIT, REGISTER_WINDOW_MS);
 
   const input = await parseBody(request, registerSchema);
   const user = await register(input);

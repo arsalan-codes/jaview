@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatPrice,
   formatRelativeTime,
+  tomanToRialString,
   getTehranGreeting,
   toEnglishDigits,
   toPersianDigits,
@@ -26,6 +27,25 @@ describe("toPersianDigits", () => {
 describe("toEnglishDigits", () => {
   it("round-trips Persian digits", () => {
     expect(toEnglishDigits("۱۲۳")).toBe("123");
+  });
+});
+
+describe("tomanToRialString", () => {
+  it("converts whole Toman amounts to Rials without precision loss", () => {
+    expect(tomanToRialString("1250000000")).toBe("12500000000");
+    expect(tomanToRialString(1850000000)).toBe("18500000000");
+    expect(tomanToRialString("999999999999999")).toBe("9999999999999990");
+  });
+
+  it("accepts Decimal strings with a zero fractional part", () => {
+    expect(tomanToRialString("1200.0")).toBe("12000");
+  });
+
+  it("rejects missing or non-integer money values", () => {
+    expect(tomanToRialString(null)).toBeUndefined();
+    expect(tomanToRialString("")).toBeUndefined();
+    expect(tomanToRialString("12.5")).toBeUndefined();
+    expect(tomanToRialString("not-money")).toBeUndefined();
   });
 });
 

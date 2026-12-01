@@ -25,7 +25,8 @@ export const registerSchema = z.object({
   /**
    * Self-declared account type (مشاور املاک، سرمایه‌گذار، خریدار/فروشنده،
    * معمار، مهندس عمران، نقشه‌بردار). ADMIN is never self-assignable —
-   * system admins are granted by an existing admin or ADMIN_EMAILS.
+   * the first administrator is promoted by an operator-only CLI; subsequent
+   * role changes are made by an active administrator.
    */
   role: z.enum(ACCOUNT_TYPE_VALUES).optional(),
 });

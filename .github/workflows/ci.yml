@@ -25,6 +25,9 @@ jobs:
       DATABASE_URL: postgresql://amlakplus:amlakplus@localhost:5432/amlakplus?schema=public
       DIRECT_URL: postgresql://amlakplus:amlakplus@localhost:5432/amlakplus?schema=public
       AUTH_SECRET: ci-test-secret-with-32-characters!!
+      POSTGRES_USER: amlakplus
+      POSTGRES_PASSWORD: ci-compose-password
+      POSTGRES_DB: amlakplus
       NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +36,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > /tmp/jaview-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/jaview-audit-production.json || true
+          node <<'NODE'
+          const fs = require("node:fs");
+          for (const [label, path] of [
+            ["all dependencies", "/tmp/jaview-audit-all.json"],
+            ["production dependencies", "/tmp/jaview-audit-production.json"],
+          ]) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log(`\n[npm-audit] ${label}: ${counts.total ?? 0} findings`, counts);
+            for (const [name, issue] of Object.entries(report.vulnerabilities ?? {})) {
+              const via = (issue.via ?? []).map((item) =>
+                typeof item === "string" ? item : `${item.name}: ${item.title ?? item.range ?? "advisory"}`,
+              ).join("; ");
+              console.log(
+                `[npm-audit] ${issue.severity.toUpperCase()} ${name} direct=${issue.isDirect} range=${issue.range} fix=${JSON.stringify(issue.fixAvailable)} via=${via}`,
+              );
+            }
+          }
+          NODE
       - run: npx prisma migrate deploy
       - run: npx prisma generate
       - run: npm run lint
@@ -40,5 +66,11 @@ jobs:
       - run: npm run test
       - run: npm run db:seed
       - run: npm run build
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Build production Docker targets
+        run: |
+          docker build --target migrator -t jaview-migrator:ci .
+          docker build --target runner -t jaview-app:ci .
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

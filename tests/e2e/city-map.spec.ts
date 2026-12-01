@@ -54,7 +54,7 @@ test.describe("merged city map", () => {
 
     await waitForMapLoaded(page);
     await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
-    await expect(page.getByText("نقشه املاک تهران")).toBeVisible();
+    await expect(page.getByText("نقشه املاک تهران").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "تغییر شهر" })).toBeVisible();
 
     // Clicking a property marker opens the property mini-card.

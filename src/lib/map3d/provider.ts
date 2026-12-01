@@ -19,15 +19,47 @@ export type TerrainProviderConfig = {
   exaggeration?: number;
 };
 
+export type MapStyleFallback = {
+  /** Secondary style URL, preferably self-hosted or covered by a provider plan. */
+  styleUrl: string;
+  /** Attribution required by the secondary style/tile source. */
+  attribution: string;
+};
+
 export type MapProvider = {
   id: string;
   name: string;
   styleUrl: string;
   /** Extra attribution HTML shown by the AttributionControl. */
   attribution: string;
+  /** Optional, operator-configured fallback style for unreliable tile networks. */
+  fallback?: MapStyleFallback;
   /** Terrain support is declared per provider; null → terrain disabled. */
   terrain: TerrainProviderConfig | null;
 };
+
+export function createMapStyleFallback(
+  styleUrl: string | undefined,
+  attribution: string | undefined,
+): MapStyleFallback | undefined {
+  const candidate = styleUrl?.trim();
+  const credit = attribution?.trim();
+  if (!candidate || !credit) return undefined;
+  const sameOriginPath = candidate.startsWith("/") && !candidate.startsWith("//");
+  if (!sameOriginPath) {
+    try {
+      if (new URL(candidate).protocol !== "https:") return undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return { styleUrl: candidate, attribution: credit };
+}
+
+const CONFIGURED_FALLBACK = createMapStyleFallback(
+  process.env.NEXT_PUBLIC_MAP_FALLBACK_STYLE_URL,
+  process.env.NEXT_PUBLIC_MAP_FALLBACK_ATTRIBUTION,
+);
 
 /** Mandatory OSM credit + the tile host credit. */
 export const OSM_ATTRIBUTION =
@@ -47,6 +79,7 @@ export const JAVIEW_MAP: MapProvider = {
   name: "نقشه جاویو",
   styleUrl: "/styles/jaview.json",
   attribution: OSM_ATTRIBUTION,
+  fallback: CONFIGURED_FALLBACK,
   terrain: null,
 };
 
@@ -68,6 +101,7 @@ export const SATELLITE_IMAGERY: MapProvider = {
   name: "ماهواره‌ای",
   styleUrl: "/styles/satellite.json",
   attribution: OSM_ATTRIBUTION,
+  fallback: CONFIGURED_FALLBACK,
   terrain: null,
 };
 

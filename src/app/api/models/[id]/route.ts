@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { deleteModelAsset, getModelAsset } from "@/services/model.service";
 
@@ -21,6 +22,7 @@ export const DELETE = apiHandler(
   async (_request: Request, ctx: { params: Promise<{ id: string }> }) => {
     const { id } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit(`user:${user.id}:model-delete`, 10, 60_000);
     await deleteModelAsset(user, id);
     return jsonOk({ success: true });
   },

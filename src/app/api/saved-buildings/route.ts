@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import {
   deleteSavedBuilding,
@@ -26,6 +27,7 @@ export const GET = apiHandler(async () => {
 
 export const POST = apiHandler(async (request: Request) => {
   const user = await requireUser();
+  await enforceRateLimit(`user:${user.id}:saved-building-write`, 40, 60_000);
   const body = await request.json().catch(() => null);
   const parsed = savedBuildingSchema.safeParse(body);
   if (!parsed.success) {
@@ -45,6 +47,7 @@ export const POST = apiHandler(async (request: Request) => {
 
 export const DELETE = apiHandler(async (request: Request) => {
   const user = await requireUser();
+  await enforceRateLimit(`user:${user.id}:saved-building-write`, 40, 60_000);
   const url = new URL(request.url);
   const parsed = deleteSavedBuildingSchema.safeParse({
     pinId: url.searchParams.get("pinId") ?? "",

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { SendHorizontal, Loader2 } from "lucide-react";
+import { SendHorizontal, Loader2, ChevronUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
@@ -23,44 +23,101 @@ export function ChatRoom({
   conversationId,
   currentUserId,
   initialMessages,
+  initialHasMore = false,
 }: {
   conversationId: string;
   currentUserId: string;
   initialMessages: ChatMessage[];
+  initialHasMore?: boolean;
 }) {
   const [messages, setMessages] = React.useState<ChatMessage[]>(
     initialMessages,
   );
   const [text, setText] = React.useState("");
   const [pending, setPending] = React.useState(false);
+  const [loadingOlder, setLoadingOlder] = React.useState(false);
+  const [hasMore, setHasMore] = React.useState(initialHasMore);
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const messagesRef = React.useRef(messages);
+  const prependAnchorRef = React.useRef<{ height: number; top: number } | null>(null);
+  const stickToBottomRef = React.useRef(true);
+  const pollingRef = React.useRef(false);
 
-  // Poll the thread for new messages.
+  React.useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // Poll only after the newest loaded message. This avoids replacing
+  // older pages with a fresh 100-message window and prevents overlap.
   React.useEffect(() => {
     const interval = setInterval(async () => {
+      if (pollingRef.current) return;
+      const current = messagesRef.current;
+      const latestId = current[current.length - 1]?.id;
+      const url = latestId
+        ? `/api/conversations/${conversationId}/messages?after=${encodeURIComponent(latestId)}&limit=100`
+        : `/api/conversations/${conversationId}/messages?limit=100`;
+      pollingRef.current = true;
       try {
-        const res = await fetch(`/api/conversations/${conversationId}/messages`, {
-          cache: "no-store",
-        });
+        const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) return;
         const payload = await res.json();
         const next: ChatMessage[] = payload.data?.messages ?? [];
-        setMessages((prev) =>
-          next.length !== prev.length ||
-          next[next.length - 1]?.id !== prev[prev.length - 1]?.id
-            ? next
-            : prev,
-        );
+        if (next.length) {
+          setMessages((prev) => {
+            const ids = new Set(prev.map((message) => message.id));
+            return [...prev, ...next.filter((message) => !ids.has(message.id))];
+          });
+        }
       } catch {
         // Transient — try again next tick.
+      } finally {
+        pollingRef.current = false;
       }
     }, 4000);
     return () => clearInterval(interval);
   }, [conversationId]);
 
-  React.useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  // Keep the viewport pinned to the bottom only when the user was already
+  // reading the latest messages. Prepending history preserves the scroll
+  // anchor rather than jumping back to the bottom.
+  React.useLayoutEffect(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const anchor = prependAnchorRef.current;
+    if (anchor) {
+      node.scrollTop = anchor.top + (node.scrollHeight - anchor.height);
+      prependAnchorRef.current = null;
+      return;
+    }
+    if (stickToBottomRef.current) {
+      node.scrollTop = node.scrollHeight;
+    }
   }, [messages.length]);
+
+  async function loadOlder() {
+    const oldestId = messagesRef.current[0]?.id;
+    const node = scrollRef.current;
+    if (!oldestId || !node || loadingOlder || !hasMore) return;
+    setLoadingOlder(true);
+    try {
+      const url = `/api/conversations/${conversationId}/messages?before=${encodeURIComponent(oldestId)}&limit=100`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return;
+      const payload = await res.json();
+      const older: ChatMessage[] = payload.data?.messages ?? [];
+      prependAnchorRef.current = { height: node.scrollHeight, top: node.scrollTop };
+      setMessages((prev) => {
+        const ids = new Set(prev.map((message) => message.id));
+        return [...older.filter((message) => !ids.has(message.id)), ...prev];
+      });
+      setHasMore(Boolean(payload.data?.hasMore));
+    } catch {
+      // Preserve current history; the user can retry.
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
 
   async function send() {
     const body = text.trim();
@@ -84,7 +141,33 @@ export function ChatRoom({
 
   return (
     <div className="flex h-[70vh] flex-col rounded-card border border-border-soft bg-surface shadow-card">
-      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div
+        ref={scrollRef}
+        onScroll={(event) => {
+          const node = event.currentTarget;
+          stickToBottomRef.current =
+            node.scrollHeight - node.scrollTop - node.clientHeight < 120;
+        }}
+        className="flex-1 space-y-3 overflow-y-auto p-4"
+      >
+        {hasMore ? (
+          <div className="flex justify-center pb-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loadingOlder}
+              onClick={() => void loadOlder()}
+            >
+              {loadingOlder ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ChevronUp className="size-4" aria-hidden="true" />
+              )}
+              پیام‌های قدیمی‌تر
+            </Button>
+          </div>
+        ) : null}
         {messages.length === 0 ? (
           <p className="mt-16 text-center text-sm text-muted">
             اولین پیام را برای شروع گفت‌وگو بفرستید.

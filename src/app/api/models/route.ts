@@ -12,7 +12,7 @@ import { z } from "zod";
  *
  * 1. multipart/form-data with one `file` entry — the classic server-side
  *    upload (used by drivers without presigning, e.g. local storage).
- * 2. JSON `{ key, name, size }` — step 2 of the direct-to-bucket flow:
+ * 2. JSON `{ key, name, size, uploadToken }` — step 2 of the direct-to-bucket flow:
  *    the bytes were already PUT to the bucket via a pre-authorized URL
  *    (models are too large for a serverless request body); the server
  *    downloads and validates the exact bytes before creating the record.
@@ -24,7 +24,7 @@ import { z } from "zod";
 export const POST = apiHandler(async (request: Request) => {
   // Rate-limit before auth so an anonymous flood cannot reach storage.
   // Models are large, so the budget is tighter than for images.
-  enforceRateLimit(rateLimitKey("model-upload", request), 10, 60_000);
+  await enforceRateLimit(rateLimitKey("model-upload", request), 10, 60_000);
   const user = await requireUser();
 
   const contentType = request.headers.get("content-type") ?? "";
@@ -36,6 +36,7 @@ export const POST = apiHandler(async (request: Request) => {
         key: z.string().min(1).max(255),
         name: z.string().min(1).max(255),
         size: z.number().int().positive(),
+        uploadToken: z.string().min(20).max(2048),
       }),
     );
     const asset = await confirmModelUpload(user, input);

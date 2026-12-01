@@ -12,7 +12,7 @@ import { uploadImage } from "@/services/upload.service";
 
 export const POST = apiHandler(async (request: Request) => {
   // The limit runs before auth so an anonymous flood cannot reach storage.
-  enforceRateLimit(rateLimitKey("upload", request), 20, 60_000);
+  await enforceRateLimit(rateLimitKey("upload", request), 20, 60_000);
   await requireUser();
 
   let formData: FormData;

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { toPropertyCard } from "@/lib/dto";
 import { AuthUser } from "@/lib/rbac";
 import type { Role } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
 
 /**
  * Admin domain service — every operation here requires ADMIN role,
@@ -11,9 +12,18 @@ import type { Role } from "@/generated/prisma/enums";
  */
 
 function requireAdmin(user: AuthUser) {
-  if (user.role !== "ADMIN") {
-    throw forbidden("فقط مدیر سیستم به این بخش دسترسی دارد.");
+  if (user.role !== "ADMIN" || user.status !== "ACTIVE") {
+    throw forbidden("فقط مدیر فعال سیستم به این بخش دسترسی دارد.");
   }
+}
+
+/**
+ * Serialize changes to the active-admin roster. The transaction-scoped
+ * PostgreSQL advisory lock prevents concurrent requests from demoting,
+ * disabling or deleting the last administrators at the same time.
+ */
+async function lockActiveAdminRoster(tx: Prisma.TransactionClient): Promise<void> {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(1246645833, 42)`;
 }
 
 // ---------------------------------------------------------------------------
@@ -61,7 +71,7 @@ export async function listUsersAdmin(
             properties: true,
           },
         },
-        agentProfile: { select: { id: true } },
+        agentProfile: { select: { id: true, isVerified: true, licenseNumber: true, officeName: true } },
       },
       orderBy: { createdAt: "desc" },
       skip: (input.page - 1) * input.limit,
@@ -75,6 +85,9 @@ export async function listUsersAdmin(
       ...row,
       listingCount: row._count.properties,
       isAgent: Boolean(row.agentProfile),
+      agentVerified: row.agentProfile?.isVerified ?? false,
+      agentLicenseNumber: row.agentProfile?.licenseNumber ?? null,
+      agentOfficeName: row.agentProfile?.officeName ?? null,
     })),
     total,
     page: input.page,
@@ -83,43 +96,108 @@ export async function listUsersAdmin(
   };
 }
 
+export async function setAgentVerification(
+  user: AuthUser,
+  targetId: string,
+  verified: boolean,
+) {
+  requireAdmin(user);
+  const target = await prisma.user.findUniqueOrThrow({
+    where: { id: targetId },
+    select: {
+      id: true,
+      role: true,
+      status: true,
+      agentProfile: {
+        select: { id: true, licenseNumber: true },
+      },
+    },
+  });
+
+  if (target.role !== "AGENT" || !target.agentProfile) {
+    throw validationError("این کاربر پروفایل مشاور املاک ندارد.");
+  }
+  if (verified && target.status !== "ACTIVE") {
+    throw validationError("فقط حساب فعال قابل تأیید است.");
+  }
+  if (verified && !target.agentProfile.licenseNumber?.trim()) {
+    throw validationError("پیش از تأیید، شماره مجوز مشاور باید ثبت شده باشد.");
+  }
+
+  const profile = await prisma.agentProfile.update({
+    where: { userId: targetId },
+    data: { isVerified: verified },
+    select: {
+      id: true,
+      isVerified: true,
+      licenseNumber: true,
+      officeName: true,
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      action: "VERIFY_AGENT",
+      actorId: user.id,
+      targetType: "USER",
+      targetId,
+      metadata: { isVerified: verified },
+    },
+  });
+
+  logger.info("Agent verification changed", {
+    targetId,
+    verified,
+    by: user.id,
+  });
+  return profile;
+}
+
 export async function changeUserRole(
   user: AuthUser,
   targetId: string,
   role: Role,
 ) {
   requireAdmin(user);
-  if (targetId === user.id) {
-    throw validationError("نقش خودتان را نمی‌توانید تغییر دهید.");
-  }
+  if (targetId === user.id) throw validationError("نقش خودتان را نمی‌توانید تغییر دهید.");
 
-  const target = await prisma.user.findUniqueOrThrow({
-    where: { id: targetId },
-  });
-
-  // The system must never be left without an active admin.
-  if (target.role === "ADMIN" && role !== "ADMIN") {
-    const activeAdmins = await prisma.user.count({
-      where: { role: "ADMIN", status: "ACTIVE" },
+  const updated = await prisma.$transaction(async (tx) => {
+    await lockActiveAdminRoster(tx);
+    const target = await tx.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { id: true, role: true, status: true },
     });
-    if (activeAdmins <= 1) {
-      throw validationError("آخرین مدیر سیستم را نمی‌توانید عزل کنید.");
+
+    if (target.role === "ADMIN" && target.status === "ACTIVE" && role !== "ADMIN") {
+      const activeAdmins = await tx.user.count({
+        where: { role: "ADMIN", status: "ACTIVE" },
+      });
+      if (activeAdmins <= 1) {
+        throw validationError("آخرین مدیر فعال سیستم را نمی‌توانید عزل کنید.");
+      }
     }
-  }
 
-  const updated = await prisma.user.update({
-    where: { id: targetId },
-    data: { role },
-  });
+    const result = await tx.user.update({
+      where: { id: targetId },
+      data: {
+        role,
+        ...(role === "AGENT"
+          ? { agentProfile: { upsert: { create: {}, update: {} } } }
+          : {}),
+      },
+      select: {
+        id: true, name: true, email: true, phone: true, role: true,
+        status: true, avatarUrl: true, createdAt: true, lastLoginAt: true,
+      },
+    });
 
-  await prisma.activityLog.create({
-    data: {
-      action: "CHANGE_ROLE",
-      actorId: user.id,
-      targetType: "USER",
-      targetId,
-      metadata: { from: target.role, to: role },
-    },
+    await tx.activityLog.create({
+      data: {
+        action: "CHANGE_ROLE", actorId: user.id, targetType: "USER", targetId,
+        metadata: { from: target.role, to: role },
+      },
+    });
+    return result;
   });
 
   logger.info("User role changed", { targetId, role, by: user.id });
@@ -132,25 +210,43 @@ export async function setUserStatus(
   status: "ACTIVE" | "PENDING" | "DISABLED",
 ) {
   requireAdmin(user);
-  if (targetId === user.id) {
-    throw validationError("وضعیت خودتان را نمی‌توانید تغییر دهید.");
-  }
+  if (targetId === user.id) throw validationError("وضعیت خودتان را نمی‌توانید تغییر دهید.");
 
-  const updated = await prisma.user.update({
-    where: { id: targetId },
-    data: {
-      status,
-      ...(status === "DISABLED" ? { sessions: { deleteMany: {} } } : {}),
-    },
-  });
+  const updated = await prisma.$transaction(async (tx) => {
+    await lockActiveAdminRoster(tx);
+    const target = await tx.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { id: true, role: true, status: true },
+    });
 
-  await prisma.activityLog.create({
-    data: {
-      action: status === "DISABLED" ? "DISABLE_USER" : "ENABLE_USER",
-      actorId: user.id,
-      targetType: "USER",
-      targetId,
-    },
+    if (target.role === "ADMIN" && target.status === "ACTIVE" && status !== "ACTIVE") {
+      const activeAdmins = await tx.user.count({
+        where: { role: "ADMIN", status: "ACTIVE" },
+      });
+      if (activeAdmins <= 1) {
+        throw validationError("آخرین مدیر فعال سیستم را نمی‌توانید غیرفعال کنید.");
+      }
+    }
+
+    const result = await tx.user.update({
+      where: { id: targetId },
+      data: {
+        status,
+        ...(status !== "ACTIVE" ? { sessions: { deleteMany: {} } } : {}),
+      },
+      select: {
+        id: true, name: true, email: true, phone: true, role: true,
+        status: true, avatarUrl: true, createdAt: true, lastLoginAt: true,
+      },
+    });
+
+    await tx.activityLog.create({
+      data: {
+        action: status === "ACTIVE" ? "ENABLE_USER" : "DISABLE_USER",
+        actorId: user.id, targetType: "USER", targetId,
+      },
+    });
+    return result;
   });
 
   logger.info("User status changed", { targetId, status, by: user.id });
@@ -159,22 +255,31 @@ export async function setUserStatus(
 
 export async function deleteUser(user: AuthUser, targetId: string) {
   requireAdmin(user);
-  if (targetId === user.id) {
-    throw validationError("خودتان را نمی‌توانید حذف کنید.");
-  }
+  if (targetId === user.id) throw validationError("خودتان را نمی‌توانید حذف کنید.");
 
-  const target = await prisma.user.findUnique({ where: { id: targetId } });
-  if (!target) throw notFound("کاربر پیدا نشد.");
+  await prisma.$transaction(async (tx) => {
+    await lockActiveAdminRoster(tx);
+    const target = await tx.user.findUnique({
+      where: { id: targetId },
+      select: { id: true, role: true, status: true },
+    });
+    if (!target) throw notFound("کاربر پیدا نشد.");
 
-  await prisma.user.delete({ where: { id: target.id } });
+    if (target.role === "ADMIN" && target.status === "ACTIVE") {
+      const activeAdmins = await tx.user.count({
+        where: { role: "ADMIN", status: "ACTIVE" },
+      });
+      if (activeAdmins <= 1) {
+        throw validationError("آخرین مدیر فعال سیستم را نمی‌توانید حذف کنید.");
+      }
+    }
 
-  await prisma.activityLog.create({
-    data: {
-      action: "DELETE_USER",
-      actorId: user.id,
-      targetType: "USER",
-      targetId,
-    },
+    await tx.user.delete({ where: { id: target.id } });
+    await tx.activityLog.create({
+      data: {
+        action: "DELETE_USER", actorId: user.id, targetType: "USER", targetId,
+      },
+    });
   });
 
   logger.info("User deleted", { targetId, by: user.id });
@@ -315,7 +420,12 @@ export async function moderateProperty(
     });
   }
 
-  await logModeration(user, property, action === "REJECT" ? "REJECT_PROPERTY" : "APPROVE_PROPERTY");
+  const auditAction =
+    action === "REJECT" ? "REJECT_PROPERTY"
+      : action === "ARCHIVE" ? "ARCHIVE_PROPERTY"
+        : action === "PUBLISH" ? "PUBLISH_PROPERTY"
+          : "APPROVE_PROPERTY";
+  await logModeration(user, property, auditAction);
 
   logger.info("Property moderated", { propertyId, action, by: user.id });
   return updated;

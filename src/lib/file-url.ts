@@ -12,6 +12,43 @@
 /** The proxy route prefix. */
 export const FILE_PROXY_PREFIX = "/api/files/";
 
+/** GLB/glTF objects are private until linked to a published property. */
+export function isPrivateModelKey(key: string): boolean {
+  return /\.(?:glb|gltf)$/i.test(key);
+}
+
+/**
+ * Public serving URL for a generated storage key. When a CDN/public bucket
+ * base URL is configured, honor it for public media; model files always
+ * remain behind the same-origin authorization proxy.
+ */
+export function publicStorageUrl(
+  key: string,
+  baseUrl?: string | null,
+): string {
+  if (!isStorableKey(key)) return "";
+  if (isPrivateModelKey(key)) return `${FILE_PROXY_PREFIX}${key}`;
+  if (!baseUrl) return `${FILE_PROXY_PREFIX}${key}`;
+
+  try {
+    const base = new URL(baseUrl);
+    if (
+      base.protocol !== "https:" &&
+      !(base.protocol === "http:" && ["localhost", "127.0.0.1"].includes(base.hostname))
+    ) return `${FILE_PROXY_PREFIX}${key}`;
+
+    const prefix = base.pathname.replace(/\/+$/, "");
+    const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+    base.pathname = `${prefix}/${encodedKey}`;
+    base.search = "";
+    base.hash = "";
+    return base.toString();
+  } catch {
+    // An invalid deployment setting must not break uploads or leak paths.
+    return `${FILE_PROXY_PREFIX}${key}`;
+  }
+}
+
 /**
  * Keys the proxy is willing to serve. Uploads use a stamp directory
  * (`<4-digit year>` on S3, `<6-digit year-month>` on the local driver)

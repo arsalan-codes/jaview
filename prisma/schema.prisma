@@ -93,6 +93,7 @@ enum ActivityAction {
   DELETE_USER
   ADMIN_BOOTSTRAP
   UPDATE_SETTINGS
+  VERIFY_AGENT
 }
 
 enum MessageStatus {
@@ -291,7 +292,7 @@ model Property {
   status          PropertyStatus  @default(DRAFT)
   featured        Boolean         @default(false)
 
-  // Money — stored in Iranian Rials as strings via Decimal.
+  // Money — entered and stored as whole Tomans via Decimal(20, 0). Convert to Rials only when emitting ISO currency metadata.
   price   Decimal  @db.Decimal(20, 0)
   rent    Decimal? @db.Decimal(20, 0)
   deposit Decimal? @db.Decimal(20, 0)

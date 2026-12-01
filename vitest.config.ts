@@ -8,6 +8,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Preserve Vitest 3 behavior during the v5 security upgrade.
+    clearMocks: false,
     environment: "node",
     include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
     coverage: {

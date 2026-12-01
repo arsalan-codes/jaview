@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import type { Role } from "@/generated/prisma/enums";
 import { forbidden, unauthenticated } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import type { AuthUser } from "@/lib/rbac";
+import { isActiveUser, type AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {
   SESSION_COOKIE,
@@ -128,7 +128,10 @@ export async function getSessionUser(): Promise<AuthUser | null> {
       .catch(() => undefined);
     return null;
   }
-  if (session.user.status === "DISABLED") return null;
+  if (!isActiveUser(session.user)) {
+    await prisma.session.deleteMany({ where: { id: session.id } }).catch(() => undefined);
+    return null;
+  }
 
   // Touch last seen (best effort, never blocks the request).
   prisma.session
@@ -145,7 +148,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
     role: session.user.role as Role,
     status: session.user.status,
     avatarUrl: session.user.avatarUrl,
-    agentProfileId: session.user.agentProfile?.id ?? null,
+    agentProfileId: session.user.role === "AGENT" ? session.user.agentProfile?.id ?? null : null,
   };
 }
 

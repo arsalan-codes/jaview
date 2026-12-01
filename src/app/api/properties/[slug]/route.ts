@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseBody } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import {
   deleteProperty,
@@ -39,6 +40,7 @@ export const PATCH = apiHandler(
   async (request: Request, ctx: { params: Promise<{ slug: string }> }) => {
     const { slug } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit(`user:${user.id}:property-update`, 20, 60_000);
     const input = await parseBody(request, updatePropertySchema);
     const property = await updateProperty(user, slug, input);
     return jsonOk({ property });
@@ -49,6 +51,7 @@ export const DELETE = apiHandler(
   async (_request: Request, ctx: { params: Promise<{ slug: string }> }) => {
     const { slug } = await ctx.params;
     const user = await requireUser();
+    await enforceRateLimit(`user:${user.id}:property-delete`, 10, 60_000);
     await deleteProperty(user, slug);
     return jsonOk({ success: true });
   },

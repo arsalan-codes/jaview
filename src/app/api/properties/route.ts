@@ -1,4 +1,5 @@
 import { apiHandler, jsonOk, parseBody, parseQuery } from "@/lib/api";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth";
 import { createProperty } from "@/services/property.service";
 import { searchPublicProperties } from "@/services/property.service";
@@ -17,6 +18,7 @@ export const GET = apiHandler(async (request: Request) => {
 
 export const POST = apiHandler(async (request: Request) => {
   const user = await requireUser();
+  await enforceRateLimit(`user:${user.id}:property-create`, 10, 60_000);
   const input = await parseBody(request, createPropertySchema);
   const property = await createProperty(user, input);
   return jsonOk({ property }, 201);

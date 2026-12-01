@@ -1,4 +1,5 @@
-import { notFound } from "@/lib/errors";
+import { forbidden, notFound } from "@/lib/errors";
+import type { AuthUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { toPropertyCard } from "@/lib/dto";
 import { isDemoAccount } from "@/config/demo";
@@ -10,7 +11,8 @@ import { isDemoAccount } from "@/config/demo";
 export async function listAgents(limit = 24) {
   const agents = await prisma.agentProfile.findMany({
     where: {
-      user: { status: "ACTIVE" },
+      isVerified: true,
+      user: { status: "ACTIVE", role: "AGENT" },
     },
     include: {
       user: {
@@ -48,8 +50,12 @@ export async function listAgents(limit = 24) {
 }
 
 export async function getAgentById(id: string) {
-  const agent = await prisma.agentProfile.findUnique({
-    where: { id },
+  const agent = await prisma.agentProfile.findFirst({
+    where: {
+      id,
+      isVerified: true,
+      user: { status: "ACTIVE", role: "AGENT" },
+    },
     include: {
       user: {
         select: { name: true, phone: true, avatarUrl: true, bio: true, email: true },
@@ -108,4 +114,84 @@ export async function getAgentProperties(agentId: string) {
   });
 
   return rows.map(toPropertyCard);
+}
+
+
+export type AgentProfileInput = {
+  officeName: string;
+  officeAddress: string;
+  licenseNumber: string;
+  whatsapp: string;
+  website: string;
+  bio: string;
+};
+
+function requireAgent(user: AuthUser): void {
+  if (user.role !== "AGENT" || !user.agentProfileId) {
+    throw forbidden("فقط حساب مشاور املاک می‌تواند پروفایل مشاور را مدیریت کند.");
+  }
+}
+
+export async function getOwnAgentProfile(user: AuthUser) {
+  requireAgent(user);
+  return prisma.agentProfile.findUnique({
+    where: { userId: user.id },
+    select: {
+      id: true,
+      officeName: true,
+      officeAddress: true,
+      licenseNumber: true,
+      whatsapp: true,
+      website: true,
+      bio: true,
+      isVerified: true,
+    },
+  });
+}
+
+export async function updateOwnAgentProfile(
+  user: AuthUser,
+  input: AgentProfileInput,
+) {
+  if (user.role !== "AGENT") {
+    throw forbidden("فقط حساب مشاور املاک می‌تواند پروفایل مشاور را مدیریت کند.");
+  }
+
+  const current = await prisma.agentProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true, licenseNumber: true },
+  });
+  const clean = {
+    officeName: input.officeName.trim() || null,
+    officeAddress: input.officeAddress.trim() || null,
+    licenseNumber: input.licenseNumber.trim() || null,
+    whatsapp: input.whatsapp.trim() || null,
+    website: input.website.trim() || null,
+    bio: input.bio.trim() || null,
+  };
+  const licenseChanged =
+    current !== null && current.licenseNumber !== clean.licenseNumber;
+
+  return prisma.agentProfile.upsert({
+    where: { userId: user.id },
+    create: {
+      userId: user.id,
+      ...clean,
+      isVerified: false,
+    },
+    update: {
+      ...clean,
+      ...(licenseChanged ? { isVerified: false } : {}),
+    },
+    select: {
+      id: true,
+      officeName: true,
+      officeAddress: true,
+      licenseNumber: true,
+      whatsapp: true,
+      website: true,
+      bio: true,
+      isVerified: true,
+    },
+  });
 }

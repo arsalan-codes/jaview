@@ -25,7 +25,7 @@ export const POST = apiHandler(async (request: Request) => {
   const key = rateLimitKey("login", request);
 
   // Reject an exhausted bucket *before* paying for a bcrypt comparison.
-  checkRateLimit(key, LOGIN_LIMIT, LOGIN_WINDOW_MS);
+  await checkRateLimit(key, LOGIN_LIMIT, LOGIN_WINDOW_MS);
 
   const input = await parseBody(request, loginSchema);
 
@@ -37,12 +37,12 @@ export const POST = apiHandler(async (request: Request) => {
     // meant successful sign-ins burned the budget, so a handful of ordinary
     // logins from one shared (NAT/office) address could lock every user
     // behind it out of the site.
-    recordRateLimitFailure(key, LOGIN_LIMIT, LOGIN_WINDOW_MS);
+    await recordRateLimitFailure(key, LOGIN_LIMIT, LOGIN_WINDOW_MS);
     throw error;
   }
 
   // A valid credential proves this client is who it claims to be.
-  clearRateLimit(key);
+  await clearRateLimit(key);
 
   await createSession(user.id, {
     userAgent: request.headers.get("user-agent"),

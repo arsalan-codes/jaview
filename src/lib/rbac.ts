@@ -25,8 +25,10 @@ type MinimalUser = {
   status: UserStatus;
 };
 
+export const isActiveUser = (user?: MinimalUser | null) => user?.status === "ACTIVE";
+
 export const isAdmin = (user?: MinimalUser | null) =>
-  user?.role === "ADMIN" && user.status === "ACTIVE";
+  user?.role === "ADMIN" && isActiveUser(user);
 
 /** Property ownership: owner, assigned agent, or admin only (spec §63). */
 export function canManageProperty(
@@ -36,17 +38,15 @@ export function canManageProperty(
     agent?: { userId: string | null } | null;
   },
 ): boolean {
-  if (!user) return false;
+  if (!user || !isActiveUser(user)) return false;
   if (isAdmin(user)) return true;
   if (property.createdById === user.id) return true;
-  if (property.agent?.userId && property.agent.userId === user.id) return true;
+  if (user.role === "AGENT" && property.agent?.userId && property.agent.userId === user.id) return true;
   return false;
 }
 
 /** Who is allowed to create listings at all. */
 export function canCreateProperty(user: MinimalUser | null): boolean {
-  if (!user) return false;
-  return (
-    user.role === "ADMIN" || user.role === "AGENT" || user.role === "USER"
-  );
+  if (!user || !isActiveUser(user)) return false;
+  return user.role === "ADMIN" || user.role === "AGENT" || user.role === "USER";
 }
