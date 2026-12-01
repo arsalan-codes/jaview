@@ -12,16 +12,22 @@
 /** The proxy route prefix. */
 export const FILE_PROXY_PREFIX = "/api/files/";
 
+/** GLB/glTF objects are private until linked to a published property. */
+export function isPrivateModelKey(key: string): boolean {
+  return /\.(?:glb|gltf)$/i.test(key);
+}
+
 /**
  * Public serving URL for a generated storage key. When a CDN/public bucket
- * base URL is configured, honor it; otherwise keep the private-bucket proxy.
- * Only our generated key shape is ever appended to the configured origin.
+ * base URL is configured, honor it for public media; model files always
+ * remain behind the same-origin authorization proxy.
  */
 export function publicStorageUrl(
   key: string,
   baseUrl?: string | null,
 ): string {
   if (!isStorableKey(key)) return "";
+  if (isPrivateModelKey(key)) return `${FILE_PROXY_PREFIX}${key}`;
   if (!baseUrl) return `${FILE_PROXY_PREFIX}${key}`;
 
   try {
@@ -42,7 +48,6 @@ export function publicStorageUrl(
     return `${FILE_PROXY_PREFIX}${key}`;
   }
 }
-
 
 /**
  * Keys the proxy is willing to serve. Uploads use a stamp directory

@@ -33,6 +33,42 @@ describe("local storage", () => {
     }
   });
 
+  it("stores model files outside the public directory and serves them via proxy URL", async () => {
+    const parent = await mkdtemp(join(tmpdir(), "jaview-private-model-"));
+    const publicDir = join(parent, "public-uploads");
+    const privateDir = join(parent, "private-models");
+    const adapter = new LocalStorageAdapter(publicDir, privateDir);
+    const { access } = await import("node:fs/promises");
+    try {
+      const stored = await adapter.store(Buffer.from("private-model"), {
+        originalName: "building.glb",
+        contentType: "model/gltf-binary",
+      });
+      expect(stored.url).toBe(`/api/files/${stored.key}`);
+      await expect(access(join(privateDir, stored.key))).resolves.toBeUndefined();
+      await expect(access(join(publicDir, stored.key))).rejects.toThrow();
+      await expect(adapter.readBuffer(stored.key)).resolves.toEqual(Buffer.from("private-model"));
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  });
+
+  it("can read legacy public models only through the storage adapter fallback", async () => {
+    const parent = await mkdtemp(join(tmpdir(), "jaview-legacy-model-"));
+    const publicDir = join(parent, "public-uploads");
+    const privateDir = join(parent, "private-models");
+    const adapter = new LocalStorageAdapter(publicDir, privateDir);
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    const key = "202612/1790000000000-legacy.glb";
+    try {
+      await mkdir(join(publicDir, "202612"), { recursive: true });
+      await writeFile(join(publicDir, key), "legacy-model");
+      await expect(adapter.readBuffer(key)).resolves.toEqual(Buffer.from("legacy-model"));
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  });
+
   it("rejects sibling-prefix traversal for read, write and delete", async () => {
     const parent = await mkdtemp(join(tmpdir(), "jaview-storage-root-"));
     const root = join(parent, "uploads");
@@ -66,13 +102,14 @@ describe("local storage", () => {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  it("hands out same-origin paths, not absolute URLs", () => {
-    const adapter = new LocalStorageAdapter("/srv/uploads");
 
-    // Absolute http://… URLs are rejected by next/image (400) and by
-    // the renderer's model-URL policy; a path is unambiguous on both.
+  it("hands out proxy URLs for models and relative paths for public media", () => {
+    const adapter = new LocalStorageAdapter("/srv/uploads", "/srv/private-models");
     expect(adapter.publicUrl("202610/17-abc.glb")).toBe(
-      "/uploads/202610/17-abc.glb",
+      "/api/files/202610/17-abc.glb",
+    );
+    expect(adapter.publicUrl("202610/17-abc.webp")).toBe(
+      "/uploads/202610/17-abc.webp",
     );
   });
 
@@ -81,8 +118,6 @@ describe("local storage", () => {
 
     const previous = process.env.STORAGE_UPLOAD_DIR;
     try {
-      // Absolute (the Docker volume) must stay absolute — `join` would
-      // glue it onto the cwd and write somewhere nothing serves.
       process.env.STORAGE_UPLOAD_DIR = "/srv/uploads";
       expect(localUploadDir()).toBe("/srv/uploads");
 

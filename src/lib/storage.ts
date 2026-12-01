@@ -7,15 +7,15 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { logger } from "@/lib/logger";
 import type { StorageByteRange } from "@/lib/byte-range";
-import { publicStorageUrl } from "@/lib/file-url";
+import { FILE_PROXY_PREFIX, isPrivateModelKey, publicStorageUrl } from "@/lib/file-url";
 
 /**
  * Storage abstraction (spec §File Storage).
  *
- * - LocalStorageAdapter: dev default — writes normalized WebP
- *   files under public/uploads and serves them through Next.js.
- * - S3StorageAdapter: production — works with AWS S3 and
- *   Cloudflare R2 (S3-compatible) via @aws-sdk/client-s3.
+ * - Local images remain under public/uploads.
+ * - Local GLB/glTF files are stored outside public/ and served by the
+ *   authorization-aware file proxy.
+ * - S3StorageAdapter works with AWS S3 and Cloudflare R2.
  *
  * Selected with STORAGE_DRIVER=local|s3.
  */
@@ -53,34 +53,17 @@ interface StorageAdapter {
   read(key: string, range?: StorageByteRange): Promise<StoredObject | null>;
   /** Read an object back as bytes. Returns null when it is missing. */
   readBuffer(key: string, range?: StorageByteRange): Promise<Buffer | null>;
-  /**
-   * Write bytes at an exact server-chosen key (temporary chunk objects
-   * for the chunked upload path). Unlike `store`, the key is given, not
-   * generated.
-   */
+  /** Write bytes at an exact server-chosen key (temporary chunks or final models). */
   put(key: string, buffer: Buffer, contentType: string): Promise<void>;
-  /**
-   * A short-lived pre-authorized PUT URL for direct browser→bucket
-   * uploads (bypasses the platform request-body limit). Only the S3
-   * driver implements it; others return null and the caller falls
-   * back to a server-side upload.
-   */
-  presignPut?(
-    key: string,
-    contentType: string,
-  ): Promise<string | null>;
-  /**
-   * Admin repair: install the fixed CORS policy (GET/HEAD/PUT from our
-   * origins) so presigned browser uploads are possible. Only the S3
-   * driver implements it.
-   */
+  /** A short-lived pre-authorized PUT URL for direct browser→bucket uploads. */
+  presignPut?(key: string, contentType: string): Promise<string | null>;
+  /** Admin repair: install the fixed CORS policy. */
   putCorsPolicy?(origins: string[]): Promise<void>;
 }
 
 /**
- * The shared upload key grammar: `<year>/<timestamp>-<random><ext>` on
- * S3-family drivers, `<year-month>/…` on the local driver. Both shapes
- * satisfy `isStorableKey`, so the file proxy serves either one.
+ * The shared upload key grammar: <year>/<timestamp>-<random><ext> on S3,
+ * <year-month>/… on local storage.
  */
 export function generateStorageKey(
   contentType: string,
@@ -116,32 +99,63 @@ function fileExtension(contentType: string, originalName: string): string {
 // Local
 // ---------------------------------------------------------------------------
 
-/**
- * Where the local driver writes — and where the `/uploads/[...path]`
- * route reads from. Exported so writer and server can never disagree,
- * e.g. when `STORAGE_UPLOAD_DIR` points outside `public/` (the Docker
- * image mounts a volume at `/app/uploads`).
- *
- * `resolve` rather than `join`: an absolute `STORAGE_UPLOAD_DIR` must
- * stay absolute (`/app/uploads`) instead of being glued onto the cwd
- * (`/app/app/uploads`); relative values behave identically either way.
- */
+/** Public images and other ordinary uploads. */
 export function localUploadDir(): string {
   return process.env.STORAGE_UPLOAD_DIR
     ? resolve(/* turbopackIgnore: true */ process.cwd(), process.env.STORAGE_UPLOAD_DIR)
     : join(process.cwd(), "public", "uploads");
 }
 
+/**
+ * Private local GLB/glTF objects. The default is outside public/ so neither
+ * Next's static file server nor a CDN can bypass the model authorization route.
+ */
+export function localModelUploadDir(): string {
+  return process.env.MODEL_STORAGE_UPLOAD_DIR
+    ? resolve(/* turbopackIgnore: true */ process.cwd(), process.env.MODEL_STORAGE_UPLOAD_DIR)
+    : join(process.cwd(), ".private", "model-uploads");
+}
+
 export class LocalStorageAdapter implements StorageAdapter {
-  constructor(private readonly uploadDir: string) {}
+  constructor(
+    private readonly uploadDir: string,
+    private readonly modelUploadDir: string = localModelUploadDir(),
+  ) {}
+
+  private rootsForKey(key: string): string[] {
+    if (!isPrivateModelKey(key)) return [this.uploadDir];
+    const roots = [this.modelUploadDir];
+    // Read/delete legacy model files that predate the private directory,
+    // but only through the API route after its owner/published-state check.
+    if (resolve(this.uploadDir) !== resolve(this.modelUploadDir)) {
+      roots.push(this.uploadDir);
+    }
+    return roots;
+  }
+
+  private resolveKeyInRoot(key: string, directory: string): string | null {
+    const root = resolve(directory);
+    const absolute = resolve(root, key);
+    const fromRoot = relative(root, absolute);
+    if (!fromRoot || fromRoot === ".." || fromRoot.startsWith(`..${sep}`) || absolute === root) {
+      return null;
+    }
+    return absolute;
+  }
+
+  private resolveKey(key: string): string | null {
+    return this.resolveKeyInRoot(key, this.rootsForKey(key)[0]);
+  }
 
   async store(
     buffer: Buffer,
     meta: { originalName: string; contentType: string },
   ): Promise<StoredFile> {
     const key = generateStorageKey(meta.contentType, meta.originalName);
+    const targetRoot = isPrivateModelKey(key) ? this.modelUploadDir : this.uploadDir;
+    const absolute = this.resolveKeyInRoot(key, targetRoot);
+    if (!absolute) throw new Error(`refusing to write outside the upload dir: ${key}`);
 
-    const absolute = join(this.uploadDir, key);
     mkdirSync(join(absolute, ".."), { recursive: true });
     const { writeFile } = await import("node:fs/promises");
     await writeFile(absolute, buffer);
@@ -156,78 +170,74 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   async delete(key: string): Promise<void> {
-    const absolute = this.resolveKey(key);
-    if (!absolute) return;
-    try {
-      rmSync(absolute, { force: true });
-    } catch (error) {
-      logger.warn("Local file delete failed", {
-        key,
-        message: error instanceof Error ? error.message : String(error),
-      });
+    for (const root of this.rootsForKey(key)) {
+      const absolute = this.resolveKeyInRoot(key, root);
+      if (!absolute) continue;
+      try {
+        rmSync(absolute, { force: true });
+      } catch (error) {
+        logger.warn("Local file delete failed", {
+          key,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
   }
 
   publicUrl(key: string): string {
-    // Deliberately relative: `next/image` rejects absolute same-origin
-    // URLs with a 400 (only paths or allow-listed remote hosts pass),
-    // and the renderer's model-URL policy recognises a path as our own
-    // origin without needing to know what that origin is.
-    return `/uploads/${key}`;
-  }
-
-  private resolveKey(key: string): string | null {
-    const root = resolve(this.uploadDir);
-    const absolute = resolve(root, key);
-    const fromRoot = relative(root, absolute);
-    if (!fromRoot || fromRoot === ".." || fromRoot.startsWith(`..${sep}`) || absolute === root) {
-      return null;
-    }
-    return absolute;
+    return isPrivateModelKey(key)
+      ? `${FILE_PROXY_PREFIX}${key}`
+      : `/uploads/${key}`;
   }
 
   async head(key: string): Promise<StorageMetadata | null> {
-    const absolute = this.resolveKey(key);
-    if (!absolute) return null;
-    try {
-      const { stat } = await import("node:fs/promises");
-      const info = await stat(absolute);
-      if (!info.isFile()) return null;
-      return { contentType: localContentType(key), contentLength: info.size };
-    } catch {
-      return null;
+    const { stat } = await import("node:fs/promises");
+    for (const root of this.rootsForKey(key)) {
+      const absolute = this.resolveKeyInRoot(key, root);
+      if (!absolute) continue;
+      try {
+        const info = await stat(absolute);
+        if (!info.isFile()) continue;
+        return { contentType: localContentType(key), contentLength: info.size };
+      } catch {
+        // Try the legacy public root for existing models.
+      }
     }
+    return null;
   }
 
   async read(key: string, range?: StorageByteRange): Promise<StoredObject | null> {
-    const absolute = this.resolveKey(key);
-    if (!absolute) return null;
-    try {
-      const { stat } = await import("node:fs/promises");
-      const info = await stat(absolute);
-      if (!info.isFile()) return null;
-      if (info.size === 0) {
-        return {
-          stream: new Blob([]).stream(),
-          contentType: localContentType(key),
-          contentLength: 0,
-          contentRange: null,
-        };
-      }
+    const { stat } = await import("node:fs/promises");
+    for (const root of this.rootsForKey(key)) {
+      const absolute = this.resolveKeyInRoot(key, root);
+      if (!absolute) continue;
+      try {
+        const info = await stat(absolute);
+        if (!info.isFile()) continue;
+        if (info.size === 0) {
+          return {
+            stream: new Blob([]).stream(),
+            contentType: localContentType(key),
+            contentLength: 0,
+            contentRange: null,
+          };
+        }
 
-      const start = range?.start ?? 0;
-      const end = Math.min(range?.end ?? info.size - 1, info.size - 1);
-      if (start < 0 || start >= info.size || end < start) return null;
-      const nodeStream = createReadStream(absolute, { start, end });
-      return {
-        stream: Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>,
-        contentType: localContentType(key),
-        contentLength: end - start + 1,
-        contentRange: range ? `bytes ${start}-${end}/${info.size}` : null,
-      };
-    } catch {
-      return null;
+        const start = range?.start ?? 0;
+        const end = Math.min(range?.end ?? info.size - 1, info.size - 1);
+        if (start < 0 || start >= info.size || end < start) return null;
+        const nodeStream = createReadStream(absolute, { start, end });
+        return {
+          stream: Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>,
+          contentType: localContentType(key),
+          contentLength: end - start + 1,
+          contentRange: range ? `bytes ${start}-${end}/${info.size}` : null,
+        };
+      } catch {
+        // Try the legacy public root for existing models.
+      }
     }
+    return null;
   }
 
   async readBuffer(key: string, range?: StorageByteRange): Promise<Buffer | null> {
@@ -254,7 +264,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
     mkdirSync(join(absolute, ".."), { recursive: true });
     const { writeFile } = await import("node:fs/promises");
-    await writeFile(absolute, buffer, { mode: 0o644 });
+    await writeFile(absolute, buffer, { mode: 0o600 });
     void contentType;
   }
 }
@@ -307,9 +317,6 @@ class S3StorageAdapter implements StorageAdapter {
         Key: key,
         Body: buffer,
         ContentType: meta.contentType,
-        // No per-object ACL: B2 and R2 reject canned ACLs outright, and on
-        // AWS S3 the modern "bucket owner enforced" ownership disables them.
-        // Public access comes from the bucket's own policy/visibility.
       }),
     );
 
@@ -325,9 +332,6 @@ class S3StorageAdapter implements StorageAdapter {
   }
 
   publicUrl(key: string): string {
-    // Private buckets use the authenticated same-origin file proxy.
-    // A configured public CDN/bucket base URL is honored for deployments
-    // that intentionally expose immutable object URLs.
     return publicStorageUrl(key, this.baseUrl);
   }
 
@@ -409,7 +413,6 @@ class S3StorageAdapter implements StorageAdapter {
     contentType: string,
   ): Promise<string | null> {
     try {
-      // 15 minutes is plenty for a 30 MiB PUT even on a slow connection.
       return await getSignedUrl(
         this.client,
         new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: contentType }),
@@ -424,11 +427,7 @@ class S3StorageAdapter implements StorageAdapter {
     }
   }
 
-  /**
-   * Install a fixed CORS policy so the browser can PUT presigned
-   * uploads straight to the bucket (and read models). Admin-repair
-   * utility — the policy is constant, never caller-controlled.
-   */
+  /** Install a fixed CORS policy so browser uploads can PUT to the bucket. */
   async putCorsPolicy(origins: string[]): Promise<void> {
     await this.client.send(
       new PutBucketCorsCommand({
@@ -489,6 +488,6 @@ export function getStorage(): StorageAdapter {
     return cached;
   }
 
-  cached = new LocalStorageAdapter(localUploadDir());
+  cached = new LocalStorageAdapter(localUploadDir(), localModelUploadDir());
   return cached;
 }
