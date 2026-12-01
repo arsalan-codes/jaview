@@ -84,17 +84,8 @@ const config: NextConfig = {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
-      {
-        // The file proxy serves immutable objects (unique key per upload);
-        // this rule stays AFTER the /api no-store rule so it wins.
-        source: "/api/files/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
+      // File proxy cache policy is selected per object in the route handler:
+      // private model assets are no-store, while public media may be immutable.
       {
         // Locally-served uploads use content-stamped filenames.
         source: "/uploads/:path*",
