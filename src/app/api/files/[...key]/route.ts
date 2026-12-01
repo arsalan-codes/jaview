@@ -75,7 +75,11 @@ async function serve(
         });
       }
 
-      if (ranges.length > 1) {
+      // Capture the validated, non-null values for use inside the lazy stream generator.
+      const selectedRanges: StorageByteRange[] = ranges;
+      const selectedMetadata = metadata;
+
+      if (selectedRanges.length > 1) {
         const boundary = randomBytes(12).toString("hex");
         const rangeHeaders = new Headers(baseHeaders);
         rangeHeaders.set(
@@ -87,9 +91,9 @@ async function serve(
           String(
             multipartContentLength(
               boundary,
-              metadata.contentType,
-              ranges,
-              metadata.contentLength,
+              selectedMetadata.contentType,
+              selectedRanges,
+              selectedMetadata.contentLength,
             ),
           ),
         );
@@ -101,14 +105,14 @@ async function serve(
 
         const encoder = new TextEncoder();
         async function* multipartBody(): AsyncGenerator<Uint8Array> {
-          for (const range of ranges) {
+          for (const range of selectedRanges) {
             const file = await storage.read(key, range);
             if (!file) throw new Error("A requested file range could not be read.");
 
             const partHeader =
               `--${boundary}\r\n` +
-              `Content-Type: ${metadata.contentType}\r\n` +
-              `Content-Range: bytes ${range.start}-${range.end}/${metadata.contentLength}\r\n\r\n`;
+              `Content-Type: ${selectedMetadata.contentType}\r\n` +
+              `Content-Range: bytes ${range.start}-${range.end}/${selectedMetadata.contentLength}\r\n\r\n`;
             yield encoder.encode(partHeader);
 
             const reader = file.stream.getReader();
