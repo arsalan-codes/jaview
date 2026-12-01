@@ -1,4 +1,4 @@
-import { createReadStream, mkdirSync, rmSync } from "node:fs";
+import { chmodSync, createReadStream, mkdirSync, rmSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 
@@ -156,9 +156,20 @@ export class LocalStorageAdapter implements StorageAdapter {
     const absolute = this.resolveKeyInRoot(key, targetRoot);
     if (!absolute) throw new Error(`refusing to write outside the upload dir: ${key}`);
 
-    mkdirSync(join(absolute, ".."), { recursive: true });
+    const privateModel = isPrivateModelKey(key);
+    if (privateModel) {
+      mkdirSync(targetRoot, { recursive: true, mode: 0o700 });
+      chmodSync(targetRoot, 0o700);
+    }
+    const parentDirectory = join(absolute, "..");
+    mkdirSync(parentDirectory, {
+      recursive: true,
+      mode: privateModel ? 0o700 : 0o755,
+    });
+    if (privateModel) chmodSync(parentDirectory, 0o700);
+
     const { writeFile } = await import("node:fs/promises");
-    await writeFile(absolute, buffer);
+    await writeFile(absolute, buffer, privateModel ? { mode: 0o600 } : {});
 
     return {
       key,

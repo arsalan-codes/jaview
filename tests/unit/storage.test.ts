@@ -38,7 +38,7 @@ describe("local storage", () => {
     const publicDir = join(parent, "public-uploads");
     const privateDir = join(parent, "private-models");
     const adapter = new LocalStorageAdapter(publicDir, privateDir);
-    const { access } = await import("node:fs/promises");
+    const { access, stat } = await import("node:fs/promises");
     try {
       const stored = await adapter.store(Buffer.from("private-model"), {
         originalName: "building.glb",
@@ -47,6 +47,10 @@ describe("local storage", () => {
       expect(stored.url).toBe(`/api/files/${stored.key}`);
       await expect(access(join(privateDir, stored.key))).resolves.toBeUndefined();
       await expect(access(join(publicDir, stored.key))).rejects.toThrow();
+      const modelFile = await stat(join(privateDir, stored.key));
+      const modelDirectory = await stat(join(privateDir, stored.key.split("/")[0]));
+      expect(modelFile.mode & 0o777).toBe(0o600);
+      expect(modelDirectory.mode & 0o777).toBe(0o700);
       await expect(adapter.readBuffer(stored.key)).resolves.toEqual(Buffer.from("private-model"));
     } finally {
       await rm(parent, { recursive: true, force: true });

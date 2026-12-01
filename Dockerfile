@@ -47,7 +47,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 RUN mkdir -p /app/uploads /app/model-uploads \
-  && chown -R nextjs:nodejs /app/uploads /app/model-uploads
+  && chown -R nextjs:nodejs /app/uploads /app/model-uploads \
+  && chmod 700 /app/model-uploads
 
 USER nextjs
 EXPOSE 3000
