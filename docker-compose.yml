@@ -46,6 +46,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
       DIRECT_URL: postgresql://${POSTGRES_USER:-amlakplus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-amlakplus}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      FILE_PROXY_SECRET: ${FILE_PROXY_SECRET:-}
+      NOTIFICATION_PUBSUB_DATABASE_URL: ${NOTIFICATION_PUBSUB_DATABASE_URL:-}
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       NODE_ENV: production
